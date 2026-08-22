@@ -60,8 +60,8 @@ export default function App() {
         {/* 3. Rising White Circle Portal Transition */}
         <PortalTransition />
 
-        {/* 4. Audio Workstation (Persistent Final Destination, slides up immediately with zero top gap) */}
-        <section className="relative w-full bg-black flex flex-col items-center justify-start -mt-8 sm:-mt-12 pt-0 pb-24 z-50">
+        {/* 4. Audio Workstation (Clean card stack up over the white section with no blur) */}
+        <section className="relative z-30 w-full min-h-screen bg-black flex flex-col items-center justify-center py-16 sm:py-24">
           <AudioSynthesizerSection />
         </section>
       </main>

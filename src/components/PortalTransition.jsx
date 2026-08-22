@@ -36,15 +36,6 @@ export default function PortalTransition() {
   const rollLeftToRight = useTransform(scrollYProgress, [0.18, 1], ['-65%', '10%'], { clamp: true });
   const rollRightToLeft = useTransform(scrollYProgress, [0.18, 1], ['10%', '-65%'], { clamp: true });
 
-  // Stage 4: 100% SOLID OPAQUE BLACK CIRCLE (Zero transparency, pure black #000000)
-  // Expands smoothly across 45% -> 98% so screen becomes solid black right as audio workstation slides up
-  const blackCircleScale = useTransform(
-    scrollYProgress,
-    [0.45, 0.62, 0.80, 0.98],
-    [0.001, 0.45, 2.8, 12],
-    { clamp: true }
-  );
-
   // Color constants
   const BLUE_COLOR = '#0055FF'; // Vibrant electric blue
   const BLACK_COLOR = '#000000';
@@ -187,33 +178,6 @@ export default function PortalTransition() {
           </div>
 
         </motion.div>
-
-        {/* 
-          3. 100% SOLID OPAQUE PURE BLACK CIRCLE (#000000)
-          - Locked to bottom edge line (bottom-0) and center-aligned (left-1/2)
-        */}
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 pointer-events-none z-20">
-          <motion.div
-            style={{
-              scale: blackCircleScale,
-            }}
-            className="w-[600px] h-[600px] -mb-[300px] flex items-center justify-center origin-center will-change-transform"
-          >
-            <svg
-              viewBox="0 0 600 600"
-              className="w-full h-full"
-              style={{ shapeRendering: 'geometricPrecision' }}
-            >
-              <circle
-                cx="300"
-                cy="300"
-                r="300"
-                fill="#000000"
-                opacity="1"
-              />
-            </svg>
-          </motion.div>
-        </div>
 
       </div>
     </div>
