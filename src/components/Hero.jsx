@@ -69,10 +69,17 @@ export default function Hero({ isRevealed }) {
       >
         <motion.div 
           style={{ opacity: gridOpacity }}
-          className="relative inline-block will-change-[opacity]"
+          className="relative inline-flex items-center justify-center px-4 py-2 sm:px-6 sm:py-3 will-change-[opacity]"
         >
-          {/* Template to lock grid lines strictly to initial text boundaries */}
-          <span className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-transparent font-inter leading-none inline-block select-none invisible">
+          {/* Template strictly locked to identical text boundaries & metrics */}
+          <span 
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-transparent leading-none inline-block select-none opacity-0 whitespace-nowrap pointer-events-none"
+            style={{
+              letterSpacing: '-0.025em',
+              fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif',
+            }}
+            aria-hidden="true"
+          >
             Govardhan
           </span>
 

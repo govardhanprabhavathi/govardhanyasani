@@ -18,7 +18,7 @@ export default function FloatingHeaderName({ isRevealed }) {
 
   return (
     <div
-      className={`fixed inset-0 flex items-center justify-center pointer-events-none z-[9999] transition-opacity duration-1000 ease-out ${
+      className={`fixed inset-0 h-[100dvh] flex items-center justify-center pointer-events-none z-[9999] transition-opacity duration-1000 ease-out ${
         isRevealed ? 'opacity-100' : 'opacity-0'
       }`}
       style={{
@@ -33,10 +33,10 @@ export default function FloatingHeaderName({ isRevealed }) {
           y: nameY,
           scale: nameScale,
         }}
-        className="flex items-center justify-center origin-center will-change-transform pointer-events-none text-white"
+        className="relative inline-flex items-center justify-center px-4 py-2 sm:px-6 sm:py-3 origin-center will-change-transform pointer-events-none text-white"
       >
         <span
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white font-inter leading-none inline-block select-none"
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-none inline-block select-none whitespace-nowrap"
           style={{
             letterSpacing: '-0.025em',
             fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif',
