@@ -56,7 +56,7 @@ export default function App() {
         {/* 2. Statement Section (Locked) */}
         <StatementSection />
 
-        {/* 3. Rising White Circle Portal Transition & Terminal Audio Workstation */}
+        {/* 3. Rising White Circle Portal Transition & Permanent Audio Workstation Finale */}
         <PortalTransition />
       </main>
     </div>
