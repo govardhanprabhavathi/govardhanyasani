@@ -1,7 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import whatIDoGif from '../what I do.gif';
-import AudioSynthesizerSection from './AudioSynthesizerSection';
 
 /**
  * Circle Portal Transition:
@@ -9,8 +8,6 @@ import AudioSynthesizerSection from './AudioSynthesizerSection';
  * 1. Upper Kinetic Rolling Typography (INTELLIGENCE / SYSTEMS / EXPERIENCES)
  * 2. Expanded Responsive GIF ("what I do.gif")
  * 3. 100% Solid Full Black Circle (●) expanding to black
- * 4. Modular Audio Workstation (Plays "Made In Andhra")
- *    - Fades in upon black transition and stays permanently (ZERO fade out!)
  */
 export default function PortalTransition() {
   const containerRef = useRef(null);
@@ -42,17 +39,10 @@ export default function PortalTransition() {
   // Stage 4: 100% SOLID OPAQUE BLACK CIRCLE (Zero transparency, pure black #000000)
   const blackCircleScale = useTransform(
     scrollYProgress,
-    [0.55, 0.64, 0.74, 0.86],
+    [0.55, 0.65, 0.76, 0.92],
     [0.001, 0.45, 2.8, 11.5],
     { clamp: true }
   );
-
-  // Stage 5: AUDIO WORKSTATION REVEAL (INSIDE EXPANDED BLACK CANVAS)
-  // Fades in cleanly as black expands (76% -> 86%) and stays permanently locked at 100% (ZERO fade-out)
-  const audioSectionOpacity = useTransform(scrollYProgress, [0.76, 0.86], [0, 1], { clamp: true });
-  const audioSectionY = useTransform(scrollYProgress, [0.76, 0.86], [35, 0], { clamp: true });
-  // Pointer events disabled when not yet revealed (< 76%), enabled when visible (>= 76%)
-  const audioPointerEvents = useTransform(scrollYProgress, (val) => val >= 0.76 ? 'auto' : 'none');
 
 
 
@@ -225,22 +215,6 @@ export default function PortalTransition() {
             </svg>
           </motion.div>
         </div>
-
-        {/* 
-          4. AUDIO WORKSTATION REVEAL (INSIDE EXPANDED BLACK CANVAS)
-          - Locked at 100% solid opacity with zero fade-out
-          - Pointer events only active when scrolled into view
-        */}
-        <motion.div
-          style={{
-            opacity: audioSectionOpacity,
-            y: audioSectionY,
-            pointerEvents: audioPointerEvents,
-          }}
-          className="absolute inset-0 flex items-center justify-center z-30 px-4 sm:px-6"
-        >
-          <AudioSynthesizerSection />
-        </motion.div>
 
       </div>
     </div>
