@@ -61,7 +61,7 @@ export default function App() {
         <PortalTransition />
 
         {/* 4. Audio Workstation (Persistent Final Destination, naturally scrolling, zero fade) */}
-        <section className="relative w-full min-h-[85vh] sm:min-h-[90vh] bg-black flex flex-col items-center justify-center pt-0 pb-24 z-50">
+        <section className="relative w-full bg-black flex flex-col items-center justify-start pt-2 sm:pt-4 pb-28 z-50 -mt-12 sm:-mt-16">
           <AudioSynthesizerSection />
         </section>
       </main>
