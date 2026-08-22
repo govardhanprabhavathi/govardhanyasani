@@ -49,7 +49,7 @@ export default function PortalTransition() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[180vh] bg-black select-none font-inter text-white -mt-[15vh] sm:-mt-[20vh]"
+      className="relative w-full h-[450vh] bg-black select-none font-inter text-white -mt-[15vh] sm:-mt-[20vh]"
     >
       {/* Sticky Viewport Container */}
       <div className="sticky top-0 w-full h-screen h-[100dvh] overflow-hidden flex flex-col justify-between bg-black">
