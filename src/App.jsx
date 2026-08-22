@@ -3,6 +3,7 @@ import Preloader from './components/Preloader';
 import Hero from './components/Hero';
 import StatementSection from './components/StatementSection';
 import PortalTransition from './components/PortalTransition';
+import AudioSynthesizerSection from './components/AudioSynthesizerSection';
 import FloatingHeaderName from './components/FloatingHeaderName';
 
 export default function App() {
@@ -56,8 +57,13 @@ export default function App() {
         {/* 2. Statement Section (Locked) */}
         <StatementSection />
 
-        {/* 3. Rising White Circle Portal Transition & Audio Workstation (Persistent Final Destination) */}
+        {/* 3. Rising White Circle Portal Transition */}
         <PortalTransition />
+
+        {/* 4. Audio Workstation (Persistent Final Destination, naturally scrolling, zero fade) */}
+        <section className="relative w-full min-h-[90vh] bg-black flex flex-col items-center justify-center pt-8 pb-32 z-50">
+          <AudioSynthesizerSection />
+        </section>
       </main>
     </div>
   );

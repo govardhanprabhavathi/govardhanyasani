@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import whatIDoGif from '../what I do.gif';
-import AudioSynthesizerSection from './AudioSynthesizerSection';
+
 
 /**
  * Circle Portal Transition:
@@ -47,10 +47,7 @@ export default function PortalTransition() {
     { clamp: true }
   );
 
-  // Stage 5: AUDIO WORKSTATION REVEAL (INSIDE EXPANDED BLACK CANVAS)
-  // Fades in cleanly as black expands (76% -> 86%) and stays permanently locked at 100% (ZERO fade-out)
-  const audioSectionOpacity = useTransform(scrollYProgress, [0.76, 0.86], [0, 1], { clamp: true });
-  const audioSectionY = useTransform(scrollYProgress, [0.76, 0.86], [35, 0], { clamp: true });
+
 
   // Color constants
   const BLUE_COLOR = '#0055FF'; // Vibrant electric blue
@@ -222,19 +219,7 @@ export default function PortalTransition() {
           </motion.div>
         </div>
 
-        {/* 
-          4. AUDIO WORKSTATION REVEAL (INSIDE EXPANDED BLACK CANVAS)
-          Stays permanently at 100% solid opacity with zero fade-out!
-        */}
-        <motion.div
-          style={{
-            opacity: audioSectionOpacity,
-            y: audioSectionY,
-          }}
-          className="absolute inset-0 flex items-center justify-center pointer-events-auto z-30 px-4 sm:px-6"
-        >
-          <AudioSynthesizerSection />
-        </motion.div>
+
 
       </div>
     </div>
