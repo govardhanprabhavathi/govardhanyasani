@@ -1,3 +1,5 @@
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import whatIDoGif from '../what I do.gif';
 
 /**
@@ -35,13 +37,14 @@ export default function PortalTransition() {
   const rollRightToLeft = useTransform(scrollYProgress, [0.18, 1], ['10%', '-65%'], { clamp: true });
 
   // Stage 4: 100% SOLID OPAQUE BLACK CIRCLE (Zero transparency, pure black #000000)
-  // Expands smoothly to completely black out the portal canvas before transitioning into the Audio Workstation
   const blackCircleScale = useTransform(
     scrollYProgress,
-    [0.55, 0.68, 0.82, 0.96],
-    [0.001, 0.45, 3.2, 12],
+    [0.55, 0.64, 0.74, 0.86],
+    [0.001, 0.45, 2.8, 11.5],
     { clamp: true }
   );
+
+
 
   // Color constants
   const BLUE_COLOR = '#0055FF'; // Vibrant electric blue
