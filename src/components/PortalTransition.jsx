@@ -1,15 +1,13 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import whatIDoGif from '../what I do.gif';
-import AudioSynthesizerSection from './AudioSynthesizerSection';
 
 /**
- * Circle Portal Transition & Permanent Audio Workstation Finale:
+ * Circle Portal Transition:
  * 
  * 1. Upper Kinetic Rolling Typography (INTELLIGENCE / SYSTEMS / EXPERIENCES)
  * 2. Expanded Responsive GIF ("what I do.gif")
  * 3. 100% Solid Full Black Circle (●) expanding to black
- * 4. Audio Workstation reveals directly as screen turns black with ZERO gap and ZERO fade-out
  */
 export default function PortalTransition() {
   const containerRef = useRef(null);
@@ -39,19 +37,13 @@ export default function PortalTransition() {
   const rollRightToLeft = useTransform(scrollYProgress, [0.18, 1], ['10%', '-65%'], { clamp: true });
 
   // Stage 4: 100% SOLID OPAQUE BLACK CIRCLE (Zero transparency, pure black #000000)
-  // Expands smoothly across 42% -> 68%
+  // Emerges at 60% and reaches top corners right at 99% so screen becomes black exactly as music console slides up
   const blackCircleScale = useTransform(
     scrollYProgress,
-    [0.42, 0.52, 0.60, 0.68],
-    [0.001, 0.45, 2.8, 12],
+    [0.60, 0.74, 0.88, 0.99],
+    [0.001, 0.35, 1.3, 4.2],
     { clamp: true }
   );
-
-  // Stage 5: AUDIO WORKSTATION REVEAL (EMERGES DIRECTLY AS SCREEN TURNS BLACK)
-  // Reaches solid 100% opacity at 68% scroll and STAYS PERMANENTLY AT 100% (ZERO FADE-OUT!)
-  const audioOpacity = useTransform(scrollYProgress, [0.48, 0.68], [0, 1], { clamp: true });
-  const audioY = useTransform(scrollYProgress, [0.48, 0.68], [30, 0], { clamp: true });
-  const audioPointerEvents = useTransform(scrollYProgress, (val) => val >= 0.48 ? 'auto' : 'none');
 
   // Color constants
   const BLUE_COLOR = '#0055FF'; // Vibrant electric blue
@@ -66,7 +58,7 @@ export default function PortalTransition() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[180vh] bg-black select-none font-inter text-white -mt-[15vh] sm:-mt-[20vh]"
+      className="relative w-full h-[130vh] sm:h-[160vh] bg-black select-none font-inter text-white -mt-[15vh] sm:-mt-[20vh]"
     >
       {/* Sticky Viewport Container */}
       <div className="sticky top-0 w-full h-screen h-[100dvh] overflow-hidden flex flex-col justify-between bg-black">
@@ -222,22 +214,6 @@ export default function PortalTransition() {
             </svg>
           </motion.div>
         </div>
-
-        {/* 
-          4. AUDIO WORKSTATION REVEAL (INSIDE EXPANDED BLACK CANVAS)
-          - Directly visible the instant the screen becomes black
-          - Stays permanently at solid 100% (ZERO FADE OUT!)
-        */}
-        <motion.div
-          style={{
-            opacity: audioOpacity,
-            y: audioY,
-            pointerEvents: audioPointerEvents,
-          }}
-          className="absolute inset-0 flex items-center justify-center z-30 px-4 sm:px-6"
-        >
-          <AudioSynthesizerSection />
-        </motion.div>
 
       </div>
     </div>
