@@ -12,6 +12,9 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 export default function FloatingHeaderName({ isRevealed }) {
   const { scrollY } = useScroll();
 
+  // Grid lines fade out smoothly on scroll (0px -> 180px)
+  const gridOpacity = useTransform(scrollY, [0, 180], [1, 0]);
+
   // Sequential scroll animation: Hero scrolls first (0 -> 120px), then name rises (120px -> 460px)
   const nameY = useTransform(scrollY, [0, 120, 460], ['0vh', '0vh', '-44vh'], { clamp: true });
   const nameScale = useTransform(scrollY, [0, 120, 460], [1, 1, 0.35], { clamp: true });
@@ -45,6 +48,32 @@ export default function FloatingHeaderName({ isRevealed }) {
         >
           Govardhan
         </span>
+
+        {/* 
+          RESPONSIVE STATIONARY DOUBLE GRID LINES
+          Directly wraps around the name container with exact symmetrical padding.
+          Fades out smoothly on scroll (0 -> 180px).
+        */}
+        <motion.div
+          style={{ opacity: gridOpacity }}
+          className="absolute inset-0 pointer-events-none"
+        >
+          {/* Left Double Vertical Line (0px & -3px) */}
+          <div className="absolute top-[-100vh] bottom-[-100vh] left-0 w-[1px] bg-white/20 pointer-events-none" />
+          <div className="absolute top-[-100vh] bottom-[-100vh] -left-[3px] w-[1px] bg-white/20 pointer-events-none" />
+
+          {/* Right Double Vertical Line (0px & +3px) */}
+          <div className="absolute top-[-100vh] bottom-[-100vh] right-0 w-[1px] bg-white/20 pointer-events-none" />
+          <div className="absolute top-[-100vh] bottom-[-100vh] -right-[3px] w-[1px] bg-white/20 pointer-events-none" />
+
+          {/* Top Double Horizontal Line (0px & -3px) */}
+          <div className="absolute top-0 -left-[100vw] -right-[100vw] h-[1px] bg-white/20 pointer-events-none" />
+          <div className="absolute -top-[3px] -left-[100vw] -right-[100vw] h-[1px] bg-white/20 pointer-events-none" />
+
+          {/* Bottom Double Horizontal Line (0px & +3px) */}
+          <div className="absolute bottom-0 -left-[100vw] -right-[100vw] h-[1px] bg-white/20 pointer-events-none" />
+          <div className="absolute -bottom-[3px] -left-[100vw] -right-[100vw] h-[1px] bg-white/20 pointer-events-none" />
+        </motion.div>
       </motion.div>
     </div>
   );
