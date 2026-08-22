@@ -3,7 +3,6 @@ import Preloader from './components/Preloader';
 import Hero from './components/Hero';
 import StatementSection from './components/StatementSection';
 import PortalTransition from './components/PortalTransition';
-import StackSection from './components/StackSection';
 import FloatingHeaderName from './components/FloatingHeaderName';
 
 export default function App() {
@@ -57,11 +56,8 @@ export default function App() {
         {/* 2. Statement Section (Locked) */}
         <StatementSection />
 
-        {/* 3. Rising White Circle Portal Transition (Locked Desktop + Scaled Mobile) */}
+        {/* 3. Rising White Circle Portal Transition & Audio Workstation (Persistent Final Destination) */}
         <PortalTransition />
-
-        {/* 4. Full Black Stack Section (Stacks over the white section with generous scroll room) */}
-        <StackSection />
       </main>
     </div>
   );

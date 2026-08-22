@@ -42,15 +42,15 @@ export default function PortalTransition() {
   // Stage 4: 100% SOLID OPAQUE BLACK CIRCLE (Zero transparency, pure black #000000)
   const blackCircleScale = useTransform(
     scrollYProgress,
-    [0.66, 0.72, 0.82, 0.94],
+    [0.55, 0.64, 0.74, 0.86],
     [0.001, 0.45, 2.8, 11.5],
     { clamp: true }
   );
 
   // Stage 5: AUDIO WORKSTATION REVEAL (INSIDE EXPANDED BLACK CANVAS)
-  // Fades in at 88% scroll and stays permanently at solid 100% (ZERO fade-out)
-  const audioSectionOpacity = useTransform(scrollYProgress, [0.86, 0.94], [0, 1], { clamp: true });
-  const audioSectionY = useTransform(scrollYProgress, [0.86, 0.94], [30, 0], { clamp: true });
+  // Fades in cleanly as black expands (76% -> 86%) and stays permanently locked at 100% (ZERO fade-out)
+  const audioSectionOpacity = useTransform(scrollYProgress, [0.76, 0.86], [0, 1], { clamp: true });
+  const audioSectionY = useTransform(scrollYProgress, [0.76, 0.86], [35, 0], { clamp: true });
 
   // Color constants
   const BLUE_COLOR = '#0055FF'; // Vibrant electric blue
