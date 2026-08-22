@@ -99,33 +99,39 @@ export default function AudioSynthesizerSection() {
     const newVol = 1 - (clampedY / rect.height);
     const roundedVol = Number(newVol.toFixed(2));
     setVolume(roundedVol);
-    
-    if (roundedVol > 0 && !isPlaying) {
-      initAudio();
-    }
+    // Paused state will NOT auto-resume audio when adjusting volume
   };
 
   const handlePointerDown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
     isDraggingRef.current = true;
+    if (e.currentTarget && e.currentTarget.setPointerCapture) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch (err) {}
+    }
     handleSliderMove(e.clientY);
   };
 
-  useEffect(() => {
-    const handlePointerMove = (e) => {
-      if (isDraggingRef.current) {
-        handleSliderMove(e.clientY);
-      }
-    };
-    const handlePointerUp = () => {
+  const handlePointerMove = (e) => {
+    if (isDraggingRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      handleSliderMove(e.clientY);
+    }
+  };
+
+  const handlePointerUp = (e) => {
+    if (isDraggingRef.current) {
       isDraggingRef.current = false;
-    };
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-    };
-  }, [isPlaying]);
+      if (e && e.currentTarget && e.currentTarget.releasePointerCapture) {
+        try {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+    }
+  };
 
   // Real-time Oscilloscope Drawing Loop
   useEffect(() => {
@@ -274,7 +280,15 @@ export default function AudioSynthesizerSection() {
           <div
             ref={sliderRef}
             onPointerDown={handlePointerDown}
-            className="w-full aspect-square bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between cursor-ns-resize relative overflow-hidden shadow-md"
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className="w-full aspect-square bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between cursor-ns-resize relative overflow-hidden shadow-md touch-none select-none"
+            style={{
+              touchAction: 'none',
+              userSelect: 'none',
+              WebkitUserSelect: 'none',
+            }}
           >
             {/* Top Screw Dot */}
             <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-neutral-400 flex items-center justify-center">

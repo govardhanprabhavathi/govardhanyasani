@@ -56,50 +56,9 @@ export default function Hero({ isRevealed }) {
       />
 
       {/* 
-        3. STATIONARY DOUBLE GRID LINES
-        Fixed in place at center, slowly and smoothly fades out on scroll (0px -> 220px)
+        3. STATIONARY DOUBLE GRID LINES (Disabled for now)
       */}
-      <div 
-        className={`absolute inset-0 flex items-center justify-center pointer-events-none z-10 ${
-          isRevealed ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{
-          transition: 'opacity 1200ms ease-out 150ms'
-        }}
-      >
-        <motion.div 
-          style={{ opacity: gridOpacity }}
-          className="relative inline-flex items-center justify-center px-4 py-2 sm:px-6 sm:py-3 will-change-[opacity]"
-        >
-          {/* Template strictly locked to identical text boundaries & metrics */}
-          <span 
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-transparent leading-none inline-block select-none opacity-0 whitespace-nowrap pointer-events-none"
-            style={{
-              letterSpacing: '-0.025em',
-              fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif',
-            }}
-            aria-hidden="true"
-          >
-            Govardhan
-          </span>
-
-          {/* Left Double Vertical Line (0px & -3px) */}
-          <div className="absolute top-[-100vh] bottom-[-100vh] left-0 w-[1px] bg-white/20" />
-          <div className="absolute top-[-100vh] bottom-[-100vh] -left-[3px] w-[1px] bg-white/20" />
-
-          {/* Right Double Vertical Line (0px & +3px) */}
-          <div className="absolute top-[-100vh] bottom-[-100vh] right-0 w-[1px] bg-white/20" />
-          <div className="absolute top-[-100vh] bottom-[-100vh] -right-[3px] w-[1px] bg-white/20" />
-
-          {/* Top Double Horizontal Line (0px & -3px) */}
-          <div className="absolute top-0 -left-[100vw] -right-[100vw] h-[1px] bg-white/20" />
-          <div className="absolute -top-[3px] -left-[100vw] -right-[100vw] h-[1px] bg-white/20" />
-
-          {/* Bottom Double Horizontal Line (0px & +3px) */}
-          <div className="absolute bottom-0 -left-[100vw] -right-[100vw] h-[1px] bg-white/20" />
-          <div className="absolute -bottom-[3px] -left-[100vw] -right-[100vw] h-[1px] bg-white/20" />
-        </motion.div>
-      </div>
+      {/* Grid lines temporarily disabled */}
 
       {/* 
         4. RESPONSIVE FLOWING BLACK GRADIENT
