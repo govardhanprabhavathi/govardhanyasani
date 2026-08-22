@@ -13,15 +13,20 @@ import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 export default function FloatingHeaderName({ isRevealed }) {
   const { scrollY } = useScroll();
 
-  // Grid lines fade out smoothly on scroll (0px -> 140px)
-  const gridOpacity = useTransform(scrollY, [0, 140], [1, 0], { clamp: true });
+  // High-performance spring damper eliminates mobile address bar jitter and sudden scroll reversal jumps
+  const smoothScrollY = useSpring(scrollY, {
+    stiffness: 380,
+    damping: 38,
+    mass: 0.1,
+    restDelta: 0.001,
+  });
 
-  // Perfectly locked scroll transformation:
-  // - 0px to 60px: Solidly anchored at hero center (y: 0px, scale: 1)
-  // - 60px to 320px: Smoothly glides to top header
-  // - >= 320px: PERMANENTLY LOCKED at navbar center (calc(-50vh + 40px), scale: 0.35)
-  const nameY = useTransform(scrollY, [0, 60, 320], ['0px', '0px', 'calc(-50vh + 40px)'], { clamp: true });
-  const nameScale = useTransform(scrollY, [0, 60, 320], [1, 1, 0.35], { clamp: true });
+  // Grid lines fade out smoothly on scroll (0px -> 160px)
+  const gridOpacity = useTransform(smoothScrollY, [0, 160], [1, 0]);
+
+  // Smooth continuous scroll progression: Stationary in hero (0 -> 80px), then glides to top header (80px -> 420px)
+  const nameY = useTransform(smoothScrollY, [0, 80, 420], ['0vh', '0vh', '-44vh'], { clamp: true });
+  const nameScale = useTransform(smoothScrollY, [0, 80, 420], [1, 1, 0.35], { clamp: true });
 
   return (
     <div
