@@ -60,8 +60,8 @@ export default function App() {
         {/* 3. Rising White Circle Portal Transition */}
         <PortalTransition />
 
-        {/* 4. Audio Workstation (Persistent Final Destination, naturally scrolling, zero fade) */}
-        <section className="relative w-full bg-black flex flex-col items-center justify-start pt-2 sm:pt-4 pb-28 z-50 -mt-12 sm:-mt-16">
+        {/* 4. Audio Workstation (Persistent Final Destination, slides up immediately with zero top gap) */}
+        <section className="relative w-full bg-black flex flex-col items-center justify-start pt-2 sm:pt-6 pb-28 z-50">
           <AudioSynthesizerSection />
         </section>
       </main>
