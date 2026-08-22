@@ -11,7 +11,7 @@ import songFile from '../Made In Andhra.mpeg';
  */
 export default function AudioSynthesizerSection() {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(0); // Default to 0 (100% Silent)
+  const [volume, setVolume] = useState(0.25); // Default to 10% (0.1)
 
   const audioRef = useRef(null);
   const audioCtxRef = useRef(null);
@@ -109,7 +109,7 @@ export default function AudioSynthesizerSection() {
     if (e.currentTarget && e.currentTarget.setPointerCapture) {
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
-      } catch (err) {}
+      } catch (err) { }
     }
     handleSliderMove(e.clientY);
   };
@@ -128,7 +128,7 @@ export default function AudioSynthesizerSection() {
       if (e && e.currentTarget && e.currentTarget.releasePointerCapture) {
         try {
           e.currentTarget.releasePointerCapture(e.pointerId);
-        } catch (err) {}
+        } catch (err) { }
       }
     }
   };
@@ -192,7 +192,7 @@ export default function AudioSynthesizerSection() {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col items-center select-none font-inter text-white">
-      
+
       {/* Hidden Audio Stream Element */}
       <audio
         ref={audioRef}
@@ -207,13 +207,13 @@ export default function AudioSynthesizerSection() {
         Row 2: signal (Full-width oscilloscope)
       */}
       <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 w-full max-w-[340px] sm:max-w-md md:max-w-2xl">
-        
+
         {/* ================= MODULE 1: SOURCE with PLAY/PAUSE ICONS ================= */}
         <div className="col-span-1 md:col-span-6 flex flex-col">
           <span className="text-[11px] sm:text-[13px] font-medium tracking-wide text-neutral-400 mb-1.5 sm:mb-2 pl-1 text-left">
             source
           </span>
-          <div 
+          <div
             onClick={togglePlay}
             className="w-full aspect-square bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between cursor-pointer hover:bg-white transition-all shadow-md active:scale-[0.98] group"
           >
@@ -297,7 +297,7 @@ export default function AudioSynthesizerSection() {
 
             {/* Slider Regulator Track & Arrow Indicator */}
             <div className="absolute inset-y-6 sm:inset-y-8 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between pointer-events-none">
-              
+
               {/* Arrow Regulator Handle */}
               <motion.div
                 style={{
@@ -332,7 +332,7 @@ export default function AudioSynthesizerSection() {
             <span className="text-[10px] sm:text-xs font-medium tracking-wide text-white/90 text-left">
               signal
             </span>
-            
+
             {/* Real-time Oscilloscope Canvas */}
             <div className="w-full flex-1 flex items-center justify-center">
               <canvas
