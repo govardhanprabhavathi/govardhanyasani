@@ -37,14 +37,13 @@ export default function PortalTransition() {
   const rollRightToLeft = useTransform(scrollYProgress, [0.18, 1], ['10%', '-65%'], { clamp: true });
 
   // Stage 4: 100% SOLID OPAQUE BLACK CIRCLE (Zero transparency, pure black #000000)
+  // Expands smoothly across 58% -> 96% so screen resolves into black right as audio console arrives
   const blackCircleScale = useTransform(
     scrollYProgress,
-    [0.55, 0.64, 0.74, 0.86],
+    [0.58, 0.70, 0.84, 0.96],
     [0.001, 0.45, 2.8, 11.5],
     { clamp: true }
   );
-
-
 
   // Color constants
   const BLUE_COLOR = '#0055FF'; // Vibrant electric blue
@@ -59,7 +58,7 @@ export default function PortalTransition() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[520vh] bg-black select-none font-inter text-white -mt-[15vh] sm:-mt-[20vh]"
+      className="relative w-full h-[340vh] bg-black select-none font-inter text-white -mt-[15vh] sm:-mt-[20vh]"
     >
       {/* Sticky Viewport Container */}
       <div className="sticky top-0 w-full h-screen h-[100dvh] overflow-hidden flex flex-col justify-between bg-black">
