@@ -12,7 +12,7 @@ import whatIDoGif from '../what I do.gif';
 export default function PortalTransition() {
   const containerRef = useRef(null);
 
-  // Compact scroll track so black circle expands quickly with zero empty scrolling
+  // Extended scroll track
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
@@ -37,11 +37,11 @@ export default function PortalTransition() {
   const rollRightToLeft = useTransform(scrollYProgress, [0.18, 1], ['10%', '-65%'], { clamp: true });
 
   // Stage 4: 100% SOLID OPAQUE BLACK CIRCLE (Zero transparency, pure black #000000)
-  // Expands smoothly from 35% -> 95% to fully blanket the screen in black
+  // Expands smoothly across 45% -> 98% so screen becomes solid black right as audio workstation slides up
   const blackCircleScale = useTransform(
     scrollYProgress,
-    [0.35, 0.55, 0.75, 0.95],
-    [0.001, 0.45, 2.8, 12.0],
+    [0.45, 0.62, 0.80, 0.98],
+    [0.001, 0.45, 2.8, 12],
     { clamp: true }
   );
 
@@ -58,7 +58,7 @@ export default function PortalTransition() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[120vh] bg-black select-none font-inter text-white -mt-[15vh] sm:-mt-[20vh]"
+      className="relative w-full h-[180vh] bg-black select-none font-inter text-white -mt-[15vh] sm:-mt-[20vh]"
     >
       {/* Sticky Viewport Container */}
       <div className="sticky top-0 w-full h-screen h-[100dvh] overflow-hidden flex flex-col justify-between bg-black">
