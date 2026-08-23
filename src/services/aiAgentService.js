@@ -3,20 +3,55 @@ import { GOVARDHAN_PROFILE, generateSystemPrompt } from '../data/govardhanProfil
 /**
  * AI Agent Service for Govardhan's Assistant (Friday)
  * 
- * - Integrates with Google Gemini Flash for live conversational reasoning.
- * - Robustly handles multi-turn conversation formatting (first message must be user, strict alternating roles).
- * - Automatic model fallback (gemini-2.0-flash -> gemini-1.5-flash).
- * - Enriches offline fallback with comprehensive knowledge answers.
+ * Features:
+ * - Multi-Key Load Balancing & Pool Rotation (Round-robin across multiple API keys)
+ * - Automatic Failover on 429 (Rate Limit / Quota Exceeded)
+ * - Sliding context window (limits history to last 4 messages to save tokens)
+ * - Multi-model fallback (gemini-2.0-flash -> gemini-1.5-flash)
+ * - Enriched offline fallback with zero downtime
  */
 
 const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash'];
+let currentKeyIndex = 0;
 
-export function getActiveGeminiKey() {
+/**
+ * Retrieves all configured Gemini API keys as an array
+ * Supports comma-separated keys in VITE_GEMINI_API_KEYS, VITE_GEMINI_API_KEY, and localStorage.
+ */
+export function getAllGeminiKeys() {
+  const keys = [];
+
   if (typeof window !== 'undefined') {
     const customKey = localStorage.getItem('govardhan_gemini_api_key');
-    if (customKey && customKey.trim()) return customKey.trim();
+    if (customKey && customKey.trim()) {
+      customKey.split(',').forEach(k => {
+        const trimmed = k.trim();
+        if (trimmed) keys.push(trimmed);
+      });
+    }
   }
-  return import.meta.env.VITE_GEMINI_API_KEY || '';
+
+  // Environment variables
+  const envMulti = import.meta.env.VITE_GEMINI_API_KEYS || '';
+  if (envMulti) {
+    envMulti.split(',').forEach(k => {
+      const trimmed = k.trim();
+      if (trimmed && !keys.includes(trimmed)) keys.push(trimmed);
+    });
+  }
+
+  const envSingle = import.meta.env.VITE_GEMINI_API_KEY || '';
+  if (envSingle && envSingle.trim() && !keys.includes(envSingle.trim())) {
+    keys.push(envSingle.trim());
+  }
+
+  return keys;
+}
+
+export function getActiveGeminiKey() {
+  const keys = getAllGeminiKeys();
+  if (keys.length === 0) return '';
+  return keys[currentKeyIndex % keys.length];
 }
 
 export function saveGeminiKey(key) {
@@ -33,12 +68,14 @@ export function saveGeminiKey(key) {
  * Formats multi-turn chat history strictly matching Gemini API requirements:
  * 1. Must start with role: 'user' (filters out initial assistant greetings).
  * 2. Roles must strictly alternate: user -> model -> user -> model.
+ * 3. Limits history to the last 4 turns to conserve token quota.
  */
 function formatGeminiContents(chatHistory, userMessage) {
+  const recentHistory = chatHistory.slice(-4); // Sliding window of recent 4 messages
   const contents = [];
   let lastRole = null;
 
-  for (const msg of chatHistory) {
+  for (const msg of recentHistory) {
     if (!msg.text || !msg.text.trim()) continue;
     const role = (msg.role === 'user' || msg.sender === 'user') ? 'user' : 'model';
 
@@ -92,7 +129,7 @@ function getOfflineFallbackResponse(userMessage) {
   }
 
   // 2. Projects & Work
-  if (query.includes('project') || query.includes('built') || query.includes('work') || query.includes('portfolio')) {
+  if (query.includes('project') || query.includes('built') || query.includes('work') || query.includes('portfolio') || query.includes('full stack') || query.includes('apps')) {
     return "Govardhan has architected several high-impact projects: FisherBowl (autonomous AI email triage with Gemini on GCP), PixInspect (Chrome extension for CSS isolation and GPT-4o component generation), AirMouse 2.0 (30+ FPS gesture OS interface via MediaPipe), VOYAGER (native Android flight booking app in Kotlin), and Pixcross (his design agency with 6+ live production web applications).";
   }
 
@@ -152,7 +189,7 @@ export function cleanTextForVoice(text) {
 }
 
 /**
- * Sends a message to Friday and returns live Google Gemini conversational response.
+ * Sends a message to Friday with Multi-Key Rotation and Automatic 429 Failover.
  * 
  * @param {string} userMessage - The user's input prompt
  * @param {Array<{role: 'user' | 'model', text: string}>} chatHistory - Previous messages
@@ -163,10 +200,10 @@ export async function sendAgentMessage(userMessage, chatHistory = []) {
     return { text: '', voiceText: '' };
   }
 
-  const activeKey = getActiveGeminiKey();
+  const allKeys = getAllGeminiKeys();
 
-  // If no Gemini API key is configured, use knowledge fallback
-  if (!activeKey) {
+  // If no keys configured, use knowledge fallback
+  if (allKeys.length === 0) {
     const fallbackText = getOfflineFallbackResponse(userMessage);
     return {
       text: fallbackText,
@@ -177,55 +214,67 @@ export async function sendAgentMessage(userMessage, chatHistory = []) {
   const systemInstruction = generateSystemPrompt();
   const formattedContents = formatGeminiContents(chatHistory, userMessage);
 
-  // Try candidate Gemini models in priority order
-  for (const model of GEMINI_MODELS) {
-    try {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: systemInstruction }]
+  // Try across available keys (Round-robin + failover)
+  const totalKeys = allKeys.length;
+  for (let keyAttempt = 0; keyAttempt < totalKeys; keyAttempt++) {
+    const currentKey = allKeys[(currentKeyIndex + keyAttempt) % totalKeys];
+
+    // Try candidate Gemini models
+    for (const model of GEMINI_MODELS) {
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${currentKey}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
             },
-            contents: formattedContents,
-            generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 1000,
-              topP: 0.95
-            }
-          })
-        }
-      );
+            body: JSON.stringify({
+              system_instruction: {
+                parts: [{ text: systemInstruction }]
+              },
+              contents: formattedContents,
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 1000,
+                topP: 0.95
+              }
+            })
+          }
+        );
 
-      if (response.ok) {
-        const data = await response.json();
-        const rawResponse = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        
-        if (rawResponse && rawResponse.trim()) {
-          // Enforce no exclamation marks rule
-          const cleanedText = rawResponse.replace(/!+/g, '.');
-          const voiceText = cleanTextForVoice(cleanedText);
+        if (response.ok) {
+          const data = await response.json();
+          const rawResponse = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          
+          if (rawResponse && rawResponse.trim()) {
+            // Rotate key index for next request to distribute load evenly
+            currentKeyIndex = (currentKeyIndex + 1) % totalKeys;
 
-          return {
-            text: cleanedText,
-            voiceText: voiceText
-          };
+            // Enforce no exclamation marks rule
+            const cleanedText = rawResponse.replace(/!+/g, '.');
+            const voiceText = cleanTextForVoice(cleanedText);
+
+            return {
+              text: cleanedText,
+              voiceText: voiceText
+            };
+          }
+        } else if (response.status === 429) {
+          console.warn(`Gemini Key at index ${(currentKeyIndex + keyAttempt) % totalKeys} hit rate limit (429). Rotating to next key in pool.`);
+          break; // Switch to next key in pool
+        } else {
+          const errorText = await response.text();
+          console.warn(`Gemini API model ${model} returned status ${response.status}:`, errorText);
         }
-      } else {
-        const errorText = await response.text();
-        console.warn(`Gemini API model ${model} failed with status ${response.status}:`, errorText);
+      } catch (err) {
+        console.warn(`Network/fetch error calling Gemini ${model}:`, err);
       }
-    } catch (err) {
-      console.warn(`Network/fetch error calling Gemini ${model}:`, err);
     }
   }
 
   // If all live API attempts fail, provide rich fallback response
-  console.warn('Falling back to knowledge base responses.');
+  console.warn('All API keys/models exhausted or rate limited. Using knowledge base response.');
   const fallbackText = getOfflineFallbackResponse(userMessage);
   return {
     text: fallbackText,
