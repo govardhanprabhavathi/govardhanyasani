@@ -301,11 +301,6 @@ export default function AudioSynthesizerSection() {
               WebkitUserSelect: 'none',
             }}
           >
-            {/* Top Screw Dot */}
-            <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-neutral-400 flex items-center justify-center">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#F4F4F4]" />
-            </div>
-
             {/* Slider Regulator Track & Arrow Indicator */}
             <div className="absolute inset-y-6 sm:inset-y-8 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between pointer-events-none">
 
