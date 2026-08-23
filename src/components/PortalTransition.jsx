@@ -164,7 +164,20 @@ export default function PortalTransition() {
                 </React.Fragment>
               ))}
             </motion.div>
+          </div>
 
+          {/* ================= MIDDLE SECTION: "Vibe On" (Equally Distanced in Funky Font) ================= */}
+          <div className="w-full flex items-center justify-center my-auto py-1 sm:py-2 md:py-3 pointer-events-none select-none">
+            <span
+              className="text-2xl sm:text-3xl md:text-4xl text-black font-extrabold select-none tracking-wider"
+              style={{
+                fontFamily: '"Righteous", "Fredoka", "Syne", cursive, sans-serif',
+                color: '#000000',
+                letterSpacing: '0.05em'
+              }}
+            >
+              Vibe On
+            </span>
           </div>
 
           {/* ================= LOWER SECTION: EXPANDED RESPONSIVE GIF ================= */}
