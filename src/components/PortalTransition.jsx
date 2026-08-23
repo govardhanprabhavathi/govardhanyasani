@@ -166,12 +166,12 @@ export default function PortalTransition() {
             </motion.div>
           </div>
 
-          {/* ================= MIDDLE SECTION: "Vibe On" (Spray Paint Graffiti Style) ================= */}
-          <div className="w-full flex items-center justify-center pt-8 pb-3 sm:pt-10 sm:pb-4 pointer-events-none select-none">
+          {/* ================= MIDDLE SECTION: "Vibe On" (Spray Paint Font, Moved Down on Mobile) ================= */}
+          <div className="w-full flex items-center justify-center pt-14 pb-2 sm:pt-9 sm:pb-4 pointer-events-none select-none">
             <span
-              className="text-3xl sm:text-4xl md:text-5xl text-black font-normal select-none tracking-wide transform translate-y-3 sm:translate-y-4"
+              className="text-4xl sm:text-4xl md:text-5xl text-black select-none tracking-normal sm:tracking-wide transform translate-y-7 sm:translate-y-3 md:translate-y-1"
               style={{
-                fontFamily: '"Sedgwick Ave Display", "Rubik Wet Paint", "Permanent Marker", cursive, sans-serif',
+                fontFamily: '"Rubik Spray Paint", "Sedgwick Ave Display", "Permanent Marker", cursive, sans-serif',
                 color: '#000000',
                 letterSpacing: '0.04em'
               }}
