@@ -166,14 +166,14 @@ export default function PortalTransition() {
             </motion.div>
           </div>
 
-          {/* ================= MIDDLE SECTION: "Vibe On" (Moved down into the visual center) ================= */}
+          {/* ================= MIDDLE SECTION: "Vibe On" (Spray Paint Graffiti Style) ================= */}
           <div className="w-full flex items-center justify-center pt-8 pb-3 sm:pt-10 sm:pb-4 pointer-events-none select-none">
             <span
-              className="text-2xl sm:text-3xl md:text-4xl text-black font-extrabold select-none tracking-wider transform translate-y-3 sm:translate-y-4"
+              className="text-3xl sm:text-4xl md:text-5xl text-black font-normal select-none tracking-wide transform translate-y-3 sm:translate-y-4"
               style={{
-                fontFamily: '"Righteous", "Fredoka", "Syne", cursive, sans-serif',
+                fontFamily: '"Sedgwick Ave Display", "Rubik Wet Paint", "Permanent Marker", cursive, sans-serif',
                 color: '#000000',
-                letterSpacing: '0.05em'
+                letterSpacing: '0.04em'
               }}
             >
               Vibe On
