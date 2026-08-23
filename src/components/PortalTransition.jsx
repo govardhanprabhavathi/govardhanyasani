@@ -166,14 +166,14 @@ export default function PortalTransition() {
             </motion.div>
           </div>
 
-          {/* ================= MIDDLE SECTION: "Vibe On" (Spray Paint Font, Moved Down on Mobile) ================= */}
-          <div className="w-full flex items-center justify-center pt-14 pb-2 sm:pt-9 sm:pb-4 pointer-events-none select-none">
+          {/* ================= MIDDLE SECTION: "Vibe On" (Equally Distanced in Funky Font) ================= */}
+          <div className="w-full flex items-center justify-center my-auto py-1 sm:py-2 md:py-3 pointer-events-none select-none">
             <span
-              className="text-4xl sm:text-4xl md:text-5xl text-black select-none tracking-normal sm:tracking-wide transform translate-y-7 sm:translate-y-3 md:translate-y-1"
+              className="text-2xl sm:text-3xl md:text-4xl text-black font-extrabold select-none tracking-wider"
               style={{
-                fontFamily: '"Rubik Spray Paint", "Sedgwick Ave Display", "Permanent Marker", cursive, sans-serif',
+                fontFamily: '"Righteous", "Fredoka", "Syne", cursive, sans-serif',
                 color: '#000000',
-                letterSpacing: '0.04em'
+                letterSpacing: '0.05em'
               }}
             >
               Vibe On
