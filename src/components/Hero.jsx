@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import HeroMob from '../Hero_Mob.png';
 import HeroDeskW from '../Hero_Desk_W.png';
 import HeroDeskUW from '../Hero_Desk_UW.png';
+import RollingTicker from './RollingTicker';
 
 /**
  * Editorial Monochrome Hero Section
@@ -10,6 +11,7 @@ import HeroDeskUW from '../Hero_Desk_UW.png';
  * - Pure continuous document scroll (No sticky sliding overlay)
  * - Responsive Background Photography (Mob, Wide Desktop, Ultrawide)
  * - Fixed Stationary 1-Unit Double Grid Lines (Slowly fades out as scroll starts)
+ * - Top Rolling Blue Container with White Marquee Text
  */
 export default function Hero({ isRevealed }) {
   const { scrollY } = useScroll();
@@ -22,6 +24,16 @@ export default function Hero({ isRevealed }) {
 
   return (
     <section className="relative w-full h-screen h-[100dvh] overflow-hidden bg-black select-none font-inter text-white flex items-center justify-center">
+      
+      {/* 0. Top Thin Blue Rolling Ticker Container */}
+      <motion.div
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: isRevealed ? 1 : 0, y: isRevealed ? 0 : -12 }}
+        transition={{ duration: 1, delay: 0.3, ease: [0.25, 1, 0.5, 1] }}
+        className="absolute top-4 sm:top-6 md:top-8 left-0 right-0 w-full z-30 pointer-events-auto"
+      >
+        <RollingTicker />
+      </motion.div>
       
       {/* 1. Responsive Background Photography */}
       <motion.div 

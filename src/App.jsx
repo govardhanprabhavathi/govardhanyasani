@@ -5,6 +5,7 @@ import StatementSection from './components/StatementSection';
 import PortalTransition from './components/PortalTransition';
 import AudioSynthesizerSection from './components/AudioSynthesizerSection';
 import FloatingHeaderName from './components/FloatingHeaderName';
+import VoiceChatWidget from './components/VoiceChatWidget';
 
 export default function App() {
   const [preloaderKey, setPreloaderKey] = useState(0);
@@ -65,6 +66,9 @@ export default function App() {
           <AudioSynthesizerSection />
         </section>
       </main>
+
+      {/* Floating Voice & Chat AI Agent (Pops up only after preloader completes and enters Hero) */}
+      <VoiceChatWidget isRevealed={isHeroRevealed} />
     </div>
   );
 }

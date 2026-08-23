@@ -1,0 +1,49 @@
+﻿YASANI VENKATA SIVA GOVARDHAN
+SOFTWARE ENGINEER  |  UI UX DEVELOPER 
+
+
++91 7981869172  | Email: govardhanprabhavathi@gmail.com | Portfolio: https://govardhanprabhavathi.github.io/portfolio  
+LinkedIn: https://www.linkedin.com/in/govardhan-yasani  | GitHub: https://github.com/govardhanprabhavathi
+
+
+PROFESSIONAL SUMMARY
+Artificial Intelligence and Machine Learning undergraduate with a strong interest in Software Engineering and building scalable, high-performance applications. Hands-on experience developing full-stack software applications, RESTful APIs, AI-powered tools, Chrome Extensions, and computer vision solutions. Proficient in JavaScript, React.js, Node.js, Express.js, Python, SQL, MongoDB, Git, and responsive web development, with a solid foundation in Data Structures & Algorithms, Object-Oriented Programming, DBMS, Operating Systems, and Software Development Lifecycle. Passionate about writing clean, maintainable code, solving real-world problems, and continuously learning modern software engineering practices.
+TECHNICAL SKILLS
+* Programming Languages: Python, JavaScript (ES6+), Java, SQL, 
+* Frameworks & Libraries: React.js, Node.js, Express.js, MediaPipe, TensorFlow, PyTorch
+* Web Technologies: HTML5, CSS3, Tailwind CSS, Chrome Extension APIs, Responsive Web Design
+* Databases & Storage: MongoDB, MySQL
+* Tools & Platforms: Git, GitHub, Postman, Google Cloud Platform, Google Analytics, Microsoft Clarity
+* Core Concepts: Data Structures & Algorithms, OOP, DBMS, Operating Systems, Software Engineering Principles, SDLC, Agile Methodologies
+PROJECTS
+FisherBowl - An Intelligent AI Powered Mail Assistance System
+* Built FisherBowl, an intelligent AI-powered email assistant using the Gmail API and Gemini, automatically classifying inbox messages, prioritizing user-defined important emails, and filtering promotional/junk content to maintain a clean inbox.
+* Deployed an automated email management system on Google Cloud Platform, enabling intelligent unsubscribe actions, spam/promotional cleanup, and personalized inbox organization through continuous AI-driven decision-making.
+Production Web Applications  |  6 Live Applications
+Portfolio: www.pixcross.com
+* Developed 4+ production-ready web applications, including a fully functional e-commerce platform with secure authentication, shopping cart, payment integration, responsive UI, and SEO-focused architecture, delivering a fast and reliable user experience.
+* Built scalable, performance-optimized web applications using modern frontend technologies, implementing responsive design, code splitting, lazy loading, image optimization, and accessibility best practices to achieve excellent Core Web Vitals and production-grade performance.
+PixInspect: AI-Powered Visual CSS Analyzer  |  Chrome Extension
+GitHub: https://github.com/govardhanprabhavathi/pixinspect
+* Built a Chrome Extension with a visual inspector engine that isolates user-authored CSS from browser defaults by mounting sandbox DOM nodes and mapping margins, padding, and viewport bounds in real time — reducing manual CSS inspection time by ~95%.
+* Integrated an OpenAI GPT-4o pipeline to reverse-engineer HTML/CSS elements into production-ready React + Tailwind components; implemented a Design Token Harvester that crawls pages to extract typography, colors, and assets into downloadable design kits.
+VOYAGER  |  Flight Booking Management System  |  Android App
+APK & GitHub: https://github.com/govardhanprabhavathi/voyager-airlines-app
+* Full-Stack Android App: Built a full-stack Android flight booking system in Kotlin with multi-destination search, seat selection, integrated payment checkout, and curated travel package bundling; packaged and published signed APK demonstrating full Android build pipeline ownership.
+* Production APK: Packaged and published a signed, installable APK to GitHub, demonstrating full Android build pipeline ownership from Kotlin development through Gradle compilation to deployment.
+AirMouse  |  Gesture-Controlled OS Interface
+GitHub: https://github.com/govardhanprabhavathi/airmouse   |   Live Demo: https://drive.google.com/drive/u/0/folders/1gsNUjY_LqTMLem3y72xEUTHvioVO7Mdz
+* Researched real-time hand landmark detection using MediaPipe's 21-point skeletal model, implementing coordinate mapping algorithms and adaptive frame handling for gesture-to-OS control — achieving 30+ FPS with sub-100ms latency without external hardware peripherals.
+* Implemented gesture recognition pipeline for multi-class commands (click, scroll, drag, system inputs) using landmark velocity thresholds and spatial heuristics, optimizing CPU performance via adaptive frame skipping.
+EXPERIENCE
+President  |  Rotaract Club of Bangalore Warriors                Jul 2025 - Jun 2026
+* Lead cross-functional teams in planning and executing community development initiatives, coordinating timelines, stakeholder communication, and resource allocation.
+* Strengthened leadership, project management, and organizational skills through hands-on team leadership and cross-department collaboration.
+Python Programming Intern  |  CodeMore                                                                                                                                 Aug 2024 - Sep 2024
+* Strengthened practical knowledge of Python, data structures, and OOP through real-world coding exercises and programming projects.
+EDUCATION
+Bachelor of Technology (B.Tech.) – Artificial Intelligence & Machine Learning                                                       Expected Graduation: 2027
+M. S. Ramaiah University of Applied Sciences
+* Relevant Coursework: Data Structures & Algorithms, DBMS, Distributed Systems, Software Engineering, Machine Learning, Artificial Intelligence
+ADDRESS
+5th Block HMT Layout, Nagasandra, Bangalore, 560073

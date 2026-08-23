@@ -47,6 +47,17 @@
   background: #555555;
 }
 
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
 /* =========================================================
    FEATHER-SOFT ORGANIC FLOWING BLACK GRADIENT
    Responsive fade strength: Stronger on mobile, gentle on desktop
@@ -206,4 +217,25 @@
     bottom: -10vh;
     right: 15vw;
   }
+}
+
+/* Rolling Marquee Ticker */
+@keyframes rollingTicker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-rolling-ticker {
+  display: flex;
+  width: max-content;
+  animation: rollingTicker 30s linear infinite;
+  will-change: transform;
+}
+
+.animate-rolling-ticker:hover {
+  animation-play-state: paused;
 }

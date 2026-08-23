@@ -1,0 +1,496 @@
+﻿AirMouse Project: 
+These notes provide a simple, one-sentence breakdown of every technology, language, and tool used in the AirMouse project and exactly what it was used for.
+
+
+Language
+Python: The core programming language used to structure the logic, manage the data flow between the webcam and the mouse, and run the entire application.
+Core Libraries & Tech Stack
+
+OpenCV (cv2): A computer vision library used to capture the live webcam feed, read the image frames, and render our custom graphical user interface (UI) dashboard.
+
+MediaPipe Tasks API (mp.tasks.vision): A machine learning framework used to process the webcam frames, detect the presence of hands, and extract the exact 21 spatial coordinates (landmarks) for the finger joints.
+
+PyAutoGUI: A system automation library used to translate the mathematical coordinates from the camera into physical operating system commands like moving the cursor, clicking, and scrolling.
+
+Supporting Utilities
+NumPy (np): A high-performance mathematical library used for interpolation (np.interp) to proportionally map the small camera coordinates to your large monitor resolution, and to generate the blank white canvas for the UI.
+
+Math (math): A built-in Python module used to calculate the exact distances (using the hypotenuse equation) between specific finger joints to determine if you are pinching, making a fist, or opening your palm.
+
+Time (time): A built-in Python module used to calculate the frames-per-second (FPS) for the UI and to create precise delay windows (like the 150ms lock) to distinguish a quick click from a long drag.
+
+
+Custom Project Modules (Our Code)
+main.py: The central brain of the application that orchestrates the camera loop, connects the detection modules, applies the anti-slip/smoothing logic, and renders the UI.
+hand_tracker.py: A dedicated wrapper class that initializes the MediaPipe machine learning model and returns the 21 finger coordinates from raw image frames.
+gesture_detector.py: The logic layer that analyzes the geometric relationships (distances and angles) between the finger coordinates to classify the current hand posture (e.g., Pinch, Fist, Scroll, Pointer).
+mouse_controller.py: The interface layer that takes the detected gesture and smoothed screen coordinates, and directly executes the corresponding PyAutoGUI commands.
+utils/smoothing.py: A mathematical utility containing our Exponential Moving Average (EMA) algorithm, used to stabilize the cursor and absorb the raw jitter from the webcam tracking.
+
+
+AirMouse Project: Quick Study Notes
+These notes provide a simple, one-sentence breakdown of every technology, language, and tool used in the AirMouse project and exactly what it was used for.
+
+
+Language
+Python: The core programming language used to structure the logic, manage the data flow between the webcam and the mouse, and run the entire application.
+Core Libraries & Tech Stack
+OpenCV (cv2): A computer vision library used to capture the live webcam feed, read the image frames, and render our custom graphical user interface (UI) dashboard.
+MediaPipe Tasks API (mp.tasks.vision): A machine learning framework used to process the webcam frames, detect the presence of hands, and extract the exact 21 spatial coordinates (landmarks) for the finger joints.
+PyAutoGUI: A system automation library used to translate the mathematical coordinates from the camera into physical operating system commands like moving the cursor, clicking, and scrolling.
+Supporting Utilities
+NumPy (np): A high-performance mathematical library used for interpolation (np.interp) to proportionally map the small camera coordinates to your large monitor resolution, and to generate the blank white canvas for the UI.
+Math (math): A built-in Python module used to calculate the exact distances (using the hypotenuse equation) between specific finger joints to determine if you are pinching, making a fist, or opening your palm.
+Time (time): A built-in Python module used to calculate the frames-per-second (FPS) for the UI and to create precise delay windows (like the 150ms lock) to distinguish a quick click from a long drag.
+Custom Project Modules (Our Code)
+main.py: The central brain of the application that orchestrates the camera loop, connects the detection modules, applies the anti-slip/smoothing logic, and renders the UI.
+hand_tracker.py: A dedicated wrapper class that initializes the MediaPipe machine learning model and returns the 21 finger coordinates from raw image frames.
+gesture_detector.py: The logic layer that analyzes the geometric relationships (distances and angles) between the finger coordinates to classify the current hand posture (e.g., Pinch, Fist, Scroll, Pointer).
+mouse_controller.py: The interface layer that takes the detected gesture and smoothed screen coordinates, and directly executes the corresponding PyAutoGUI commands.
+utils/smoothing.py: A mathematical utility containing our Exponential Moving Average (EMA) algorithm, used to stabilize the cursor and absorb the raw jitter from the webcam tracking.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+VisionGlobe: 
+
+
+Languages & Core Frameworks
+
+
+TypeScript: A statically typed superset of JavaScript used throughout the entire src/ folder to catch errors early and provide strict types for our hand landmarks and 3D properties.
+React: A frontend JavaScript library used to structure and render our user interface elements, specifically the CameraFeed and Overlay components.
+Vanilla CSS: Standard cascading style sheets used entirely in index.css to design the premium, black-and-white glassmorphic user interface.
+Build Tools
+
+
+Vite: A blazing-fast frontend build tool and local development server used to bundle our application and host it locally on port 5000.
+3D Rendering Engine
+
+
+Three.js: The underlying 3D graphics library used to calculate the 3D sphere geometry, materials, and lighting for our Earth model.
+@react-three/fiber (R3F): A React renderer for Three.js used in Globe.tsx and GlobeScene.tsx to let us build and update our 3D scene declaratively using standard React syntax.
+@react-three/drei: A helper library for R3F used in Globe.tsx and GlobeScene.tsx to easily load the high-resolution Earth textures (useTexture) and apply realistic environment lighting (Environment).
+Computer Vision & Machine Learning
+
+
+@mediapipe/tasks-vision: Google's browser-based machine learning library used in handTracking.ts to process the webcam feed and extract the exact 3D coordinates (landmarks) of your fingers and palms in real-time.
+State Management & Utilities
+
+
+Zustand: A minimalist, highly performant state management library used in store.ts to share the hand positions and gesture data instantly between the webcam loop and the 3D globe without causing heavy React re-renders.
+Lucide React: A clean, modern SVG icon library used in Overlay.tsx to display the visual icons (like the hand, magnifying glass, and pause symbol) in the instructions panel.
+Linear Interpolation (Lerp): A smoothing mathematical algorithm written in smoothing.ts and applied in Globe.tsx to ensure the globe's movement, spinning, and zooming glides smoothly rather than teleporting instantly.
+
+
+
+
+
+
+
+
+Air Canvas:
+
+Core Languages & Structure
+
+
+TypeScript: Used across the entire src folder as the primary programming language to build the app's logic with strong typing, reducing runtime errors.
+HTML5: Used in index.html to structure the user interface, including setting up the multiple layered canvases (3D scene, 2D drawing, hand tracking) and the webcam video feed.
+CSS3: Used within index.html to style the application, create the modern dark UI overlays, animate the loading spinner, and ensure the app is responsive across mobile and desktop devices.
+Core Functionality Libraries
+
+
+MediaPipe Hands: Google's AI machine learning model, used in src/handTracking.ts to detect and track human hands in real-time from the user's webcam.
+Three.js: A powerful 3D rendering library used in src/scene3D.ts and src/objectManager.ts to render the 3D environment, lighting, camera, and the inflated 3D balloon shapes you create.
+PeerJS: A WebRTC networking wrapper used in src/multiplayer.ts to handle the real-time multiplayer functionality, allowing users to share room codes and sync their 3D drawings peer-to-peer.
+GSAP: An advanced animation library used within the application logic to create smooth, high-performance visual transitions, such as the expanding pulse when a 2D drawing closes and inflates into a 3D balloon.
+Build & Deployment Tools
+
+
+Vite: The lightning-fast build tool and development server (configured via vite.config.ts) used to serve your code instantly during local development and bundle it into optimized files for production.
+Vercel: The cloud hosting platform used to deploy your application to the internet, configured via the vercel.json file to route traffic correctly for your Vite single-page application.
+Node Package Manager (npm): The dependency manager used via package.json to install, manage, and track all the external libraries (like Three.js and PeerJS) required to run the project.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PixInspect:
+
+
+Plasmo Framework: Used as the core build tool and framework to easily develop the Chrome extension, handle hot-reloading, and automatically generate the final zip file.
+React: Used as the primary UI library to build the interactive Side Panel interface and manage the state of the inspector tabs.
+TypeScript: Used as the main programming language across the entire project to provide strict type-checking and catch errors early during development.
+Tailwind CSS: Used for styling the entire extension interface quickly with utility classes, giving it a modern and polished look without writing raw CSS.
+Chrome Extension APIs: Used to bridge communication between the side panel and the active browser tab, inject the inspector overlay, save user settings to storage, and trigger the DNA file downloads.
+DOM & Web APIs (getComputedStyle): Used inside our custom extraction scripts to analyze the live webpage and perfectly extract the exact CSS properties, fonts, colors, and pseudo-elements.
+Lucide React: Used as the icon library to provide clean, consistent vector graphics (like the DNA, wand, and mouse pointer icons) throughout the Side Panel UI.
+Sharp (Node.js): Used in a custom backend script to process the high-resolution lightning bolt logo and automatically generate the exact 16px, 48px, and 128px icon sizes required by the Chrome Web Store.
+OpenAI API: Used in the background script to power the AI integration, allowing the extension to take the exact code we extracted and dynamically generate React components or plain English explanations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+AI Mail Cleaner:
+
+
+1. Core Programming Languages
+
+
+Python: The primary backend language used to handle the server logic, API endpoints, and data processing.
+JavaScript: Used on the frontend to add button interactivity, handle background animations, and make asynchronous API calls without reloading the page.
+HTML: Used to build the skeletal structure and layout of the dashboard and login pages.
+CSS: Used to style the web pages, making them responsive on mobile and adding modern visual effects like glassmorphism.
+2. Backend Framework & Server
+
+
+Flask: A lightweight Python web framework used to serve your web pages and create the /api endpoints that connect your frontend buttons to the backend logic.
+Gunicorn: A Python production server used to run the Flask application securely when deployed to the web (configured in the Procfile).
+Jinja2: Flask's built-in templating engine used to dynamically inject data into the HTML files (like showing error messages on the login page).
+3. AI & Data Processing
+
+
+Google GenAI (Gemini 2.5 Flash): The core AI engine used to analyze email subjects and snippets to intelligently classify them as "PROMOTIONAL" or "IMPORTANT" based on your strict rules.
+BeautifulSoup4: A Python library used to parse the raw HTML code of promotional emails to hunt down hidden "unsubscribe" links.
+4. Email & Authentication Integrations
+
+
+Google API Client: Used to connect directly to the Gmail API so the app can securely read inbox messages, permanently trash unwanted emails, and retrieve sender metadata.
+Google OAuth 2.0: The authentication protocol used to securely authorize the app to access your Gmail account without storing your actual Google password.
+Requests: A simple Python HTTP library used to silently visit the "unsubscribe" web links found inside promotional emails to automatically opt you out.
+5. Utilities & Automation
+
+
+APScheduler: A background task scheduling tool used to automatically trigger the email cleanup script every night at midnight without you having to click anything.
+Python-dotenv: A utility used to securely load sensitive configuration secrets (like your Gemini API Key and Flask secret key) from local environment files.
+HTML Canvas API: A frontend web tool used specifically to draw and animate the interactive magnetic dots floating in the background of the dashboard.
+JSON: The data format used to store the processed_emails.json memory bank so the app remembers exactly which emails it has already scanned and doesn't process them twice.
+
+
+
+
+
+
+Pixcross:
+
+
+PROJECT OVERVIEW This project is a multi-page, highly interactive, and visually dynamic portfolio website for the creative web design agency, Pixcross. It does not use heavy frameworks like React or Next.js; instead, it relies on a lightweight, fast, and highly customized vanilla stack.
+
+
+LANGUAGES, TOOLS, AND TECH STACK USED
+
+
+HTML5 (HyperText Markup Language) Use/Utility: Provides the core semantic structure, layout skeleton, and text content for the entire website. Where we used it: Used to build all the individual pages like index.html, about.html, work.html, contact.html, and the 404 error page.
+
+
+CSS3 (Vanilla Cascading Style Sheets) Use/Utility: Handles all the visual styling, responsive design (mobile-friendliness), complex layouts (like the Bento grids), and CSS-based animations (like the continuous logo carousel). Where we used it: Located entirely inside the css/style.css file, controlling the look and feel of every HTML page.
+
+
+JavaScript (Vanilla ES6) Use/Utility: Powers all the interactive elements, complex scroll-triggered animations, glitch effects, and dynamically generated elements. Where we used it: Inside js/script.js to handle the homepage preloader, custom full-screen menu wipe, text-fill on scroll, IntersectionObserver (for the Bento grid blur reveal), and the dynamic SVG path drawing in the "Why Choose Us" section.
+
+
+HTML5 Canvas API Use/Utility: Allows for programmatic drawing of 2D graphics directly inside the browser using JavaScript. Where we used it: Used in js/script.js to dynamically generate the massive "PIXCROSS" ASCII art logo out of tiny random characters at the bottom of the homepage.
+
+
+Canvas-Confetti (Third-Party JS Library) Use/Utility: A lightweight script used to trigger a high-performance, physics-based confetti explosion effect. Where we used it: Injected via CDN in the HTML and executed in js/script.js when a user successfully submits the newsletter form in the footer to create a delightful user experience.
+
+
+Python Use/Utility: Acts as an automation and scripting tool to perform bulk find-and-replace operations across multiple static files, saving us from manual data entry. Where we used it: Used as utility scripts (like inject_menu.py, replace_footer.py, remove_sections.py) to update the header, menu, or footer components uniformly across all HTML pages since we aren't using a component-based framework.
+
+
+Google Fonts Use/Utility: A web typography service used to import high-quality, modern fonts without needing to host the font files locally. Where we used it: Linked in the of the HTML files to import the "Anton", "Montserrat", and "Pinyon Script" typefaces used throughout the CSS.
+
+
+Web Manifest & Favicon Assets Use/Utility: Provides the browser and operating system with the correct icons and metadata to display the website properly in browser tabs, bookmarks, and mobile home screens. Where we used it: We used files like site.webmanifest, apple-touch-icon.png, and favicon.ico in the root directory, linked in the HTML head.
+
+
+SEO & GEO Files (Robots.txt, Sitemap.xml, LLMs.txt) Use/Utility: Acts as a set of rules and roadmaps to tell traditional search engines (Googlebot) and Generative AI engines (ChatGPT, AI Overviews) how to crawl, read, and understand the website's content. Where we used it: Stored in the root directory (robots.txt, sitemap.xml, llms.txt, llms-full.txt) to optimize the site's visibility for queries related to "Design Agency" and "Logo Design".
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+HealthTracker
+
+
+This document provides a comprehensive overview of the technologies, languages, and tools used to build the HealthTracker (GoFit) Full-Stack Application.
+
+
+🌐 Frontend (Client)
+React: A JavaScript library for building user interfaces, used as the core framework to create all interactive pages and components (e.g., Dashboard, Health Logs, Nutrition).
+Vite: A blazing-fast frontend build tool and development server, used to compile the React code and serve the client application efficiently during development.
+Tailwind CSS: A utility-first CSS framework, used to style the entire application with modern, responsive, and consistent designs without writing custom CSS files.
+React Router (react-router-dom): A standard routing library for React, used to manage navigation between different pages without reloading the browser (e.g., navigating from /dashboard to /profile).
+Axios: A promise-based HTTP client, used in src/api/axios.js to send requests to the backend API (or intercept them for local storage when running offline in the APK).
+Recharts: A composable charting library built on React components, used in the Dashboard to render the interactive "Weekly Activity" line charts.
+📱 Mobile App Conversion (Capacitor)
+Capacitor (@capacitor/core, @capacitor/android): A cross-platform native runtime, used to wrap the compiled Vite web application into a fully functioning native Android APK file.
+Capacitor App Plugin (@capacitor/app): A native API plugin, used in App.jsx to intercept the physical hardware back button on Android devices so it navigates back instead of abruptly closing the app.
+⚙️ Backend (Server)
+Node.js: A cross-platform JavaScript runtime environment, used to execute the backend server logic outside of a web browser.
+Express: A fast, unopinionated web framework for Node.js, used in server.js to define API endpoints (routes) and handle HTTP requests/responses.
+MongoDB (Atlas): A NoSQL cloud database, used to permanently and securely store all application data, including user accounts and daily health logs.
+Mongoose: An Object Data Modeling (ODM) library for MongoDB and Node.js, used in the models/ directory to define strict schemas (structure) for the User, Water, Sleep, and Nutrition data.
+JSON Web Token (JWT): An open standard for securely transmitting information, used to generate authentication tokens upon login and verify user identity on protected API routes.
+Bcrypt.js (bcryptjs): A password-hashing function, used within the User model to securely encrypt user passwords before saving them to the database.
+Cors: A Node.js middleware, used to enable Cross-Origin Resource Sharing so that your React frontend (running on a different port/IP) is allowed to communicate with the Express backend.
+Dotenv: A zero-dependency module, used to load environment variables from a .env file to keep sensitive data like the MONGO_URI and JWT_SECRET secure and out of the source code.
+
+
+
+
+Voyager Airlines App
+
+
+This break down every single technology, language, and tool we used, explaining exactly what it does and where it was applied in the project.
+
+
+💻 Language & Core Framework
+1. Kotlin
+What it is: A modern, concise, and safe programming language officially recommended by Google for Android development.
+Where we used it: We used Kotlin to write 100% of the application's source code, encompassing all data models, user interface logic, and backend simulation.
+2. Jetpack Compose
+What it is: Android's modern, declarative UI toolkit that allows you to build app interfaces by describing what they should look like rather than manually placing elements on a screen.
+Where we used it: We used Compose to construct every visual element in the app, from the scrollable Home Dashboard and text inputs to the highly complex, interactive airplane cabin seat map.
+🎨 Design & Navigation
+3. Material Design 3 (Material You)
+What it is: Google's open-source design system that provides standardized, accessible UI components, typography, and dynamic color tokens.
+Where we used it: We used it heavily within the ui/theme folder to define our premium color palette (e.g., using tertiary_fixed for premium seats) and to style our rounded cards, buttons, and top navigation bars.
+4. Jetpack Navigation Compose
+What it is: The official library used to safely move users between different screens in a Compose application while passing necessary data along the way.
+Where we used it: We used it centrally in AppNavigation.kt to define our screen routes, ensuring that clicking the "Confirm" button smoothly transitions the user from the Seat Selection screen to the Booking Confirmation screen.
+5. Coil
+What it is: A lightning-fast, lightweight image loading library specifically built for Kotlin and Jetpack Compose.
+Where we used it: We used Coil's AsyncImage composable to load all remote images from the web, such as the beautiful destination cards (Sydney, Paris) on the Home Dashboard and the user's profile avatar.
+🏗️ Architecture & State Management
+6. MVVM Architecture (Model-View-ViewModel)
+What it is: A software design pattern that strictly separates the visual interface (View) from the business logic and data handling (Model) using a central manager (ViewModel).
+Where we used it: We used this structure to keep the codebase organized, routing all database queries and pricing calculations through VoyagerViewModel.kt rather than cluttering up the UI files.
+7. StateFlow
+What it is: A reactive data holder native to Kotlin that automatically updates the user interface the exact millisecond its underlying data changes.
+Where we used it: We used StateFlows inside the ViewModel to track selectedSeats and passengerCount, allowing the Seat Selection screen's total fare to dynamically calculate and update instantly when you tap a seat.
+🗄️ Backend Simulation & Concurrency
+8. Room Database
+What it is: An Android library that provides a clean, secure, and easy-to-use abstraction layer over a local SQLite database stored directly on the device.
+Where we used it: We used Room to create the MockData.kt infrastructure (flights, cities, and airlines), allowing us to simulate a fully functioning backend flight search without needing a live internet server.
+9. Kotlin Coroutines
+What it is: A tool for running heavy background tasks asynchronously so they don't freeze, block, or lag the main user interface thread.
+Where we used it: We used Coroutines in the ViewModel to silently query the Room database for complex flight routes in the background while the UI remains perfectly smooth and responsive.
+🛠️ Build Tools & Environment
+10. Gradle
+What it is: The automated build system that manages project dependencies, compiles the Kotlin code, and packages everything into an installable APK file.
+Where we used it: We used the build.gradle.kts files to import our external libraries (like Room and Coil) and to execute the final build commands that generated your finished app.
+11. Android Studio
+What it is: The official Integrated Development Environment (IDE) built by JetBrains and Google specifically for Android app development.
+Where we used it: We used Android Studio as our primary software environment to structure the project folders, write the code, and compile the final Voyager Airlines App.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+HireNova AI - Project Architecture & Tech Stack
+
+
+HireNova AI is a fully functional, production-ready, AI-driven hiring platform tailored for recruiting Digital Marketing professionals. Below is a comprehensive study guide detailing every technology, language, and tool used to build this platform.
+
+
+Core Framework & Languages
+Next.js 15 (App Router): The core full-stack React framework used to handle our routing, server-side rendering, and API endpoints.
+React 19: The primary JavaScript library used for building interactive UI components like the Dashboard and Landing Page.
+TypeScript: The programming language used across the entire codebase to provide strict type safety and catch errors during development.
+UI, Styling & Components
+Tailwind CSS (v4): A utility-first CSS framework used for rapidly styling the application with responsive design, glassmorphism, and a premium light theme.
+Shadcn UI (Base UI): A collection of re-usable UI components used to instantly add accessible Buttons, Cards, and layout elements.
+Lucide React: An open-source icon library used to provide all the sleek, modern icons seen in the sidebar and landing page.
+Recharts: A composable charting library used specifically on the Dashboard to render the "Application Volume" data graph.
+@hello-pangea/dnd: A drag-and-drop library used to build the interactive ATS (Applicant Tracking System) Kanban pipeline for moving candidates between stages.
+Authentication & Database
+Clerk (@clerk/nextjs): The authentication provider used to secure the application, protect the dashboard with middleware, and handle the sign-in/sign-up pages.
+Prisma ORM: A modern database toolkit used to define our data models (Jobs, Candidates) and interact with our database.
+PostgreSQL: The relational database utilized via Prisma to persistently store application, user, and hiring pipeline data.
+Artificial Intelligence & Parsing
+OpenAI (gpt-4-turbo): The Large Language Model (LLM) engine used to semantically parse resumes, calculate candidate match scores, and extract skill sets.
+LangChain (@langchain/openai): An AI framework used in src/lib/ai.ts to orchestrate our prompts and manage structured outputs from OpenAI.
+Pinecone: A vector database used in src/lib/pinecone.ts to store candidate skill embeddings and perform semantic similarity searches for job matching.
+pdf-parse: A specialized backend utility used to extract raw text content from uploaded candidate resume PDF files.
+Payments
+Stripe: The payment processing integration used to construct the /billing Subscription Management interface and handle SaaS tier logic.
