@@ -166,10 +166,10 @@ export default function PortalTransition() {
             </motion.div>
           </div>
 
-          {/* ================= MIDDLE SECTION: "Vibe On" (Equally Distanced in Funky Font) ================= */}
-          <div className="w-full flex items-center justify-center my-auto py-1 sm:py-2 md:py-3 pointer-events-none select-none">
+          {/* ================= MIDDLE SECTION: "Vibe On" (Moved down into the visual center) ================= */}
+          <div className="w-full flex items-center justify-center pt-8 pb-3 sm:pt-10 sm:pb-4 pointer-events-none select-none">
             <span
-              className="text-2xl sm:text-3xl md:text-4xl text-black font-extrabold select-none tracking-wider"
+              className="text-2xl sm:text-3xl md:text-4xl text-black font-extrabold select-none tracking-wider transform translate-y-3 sm:translate-y-4"
               style={{
                 fontFamily: '"Righteous", "Fredoka", "Syne", cursive, sans-serif',
                 color: '#000000',
