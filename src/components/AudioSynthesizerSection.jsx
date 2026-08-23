@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import songFile from '../Made In Andhra.mpeg';
+import musicGif from '../music.gif';
 
 /**
  * Editorial Audio Workstation
@@ -200,6 +201,16 @@ export default function AudioSynthesizerSection() {
         loop
         preload="auto"
       />
+
+      {/* Visualizer Music GIF (Expanded to exact width of the console panel) */}
+      <div className="w-full max-w-[340px] sm:max-w-md md:max-w-2xl mb-4 sm:mb-6 rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 shadow-lg">
+        <img
+          src={musicGif}
+          alt="Music Visualizer Animation"
+          className="w-full h-auto aspect-[16/9] sm:aspect-[2/1] md:aspect-[2.2/1] object-cover select-none pointer-events-none block"
+          loading="eager"
+        />
+      </div>
 
       {/* 
         RESPONSIVE CONSOLE:
