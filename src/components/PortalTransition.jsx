@@ -94,7 +94,7 @@ export default function PortalTransition() {
         >
           
           {/* ================= UPPER SECTION: 3-LINE KINETIC ROLLING TYPOGRAPHY ================= */}
-          <div className="w-full flex flex-col gap-1 sm:gap-1.5 md:gap-1 overflow-hidden pointer-events-none">
+          <div className="w-full flex-shrink-0 flex flex-col gap-1 sm:gap-1.5 md:gap-1 overflow-hidden pointer-events-none">
             
             {/* Line 1: INTELLIGENCE (Left to Right) */}
             <motion.div
@@ -166,10 +166,10 @@ export default function PortalTransition() {
             </motion.div>
           </div>
 
-          {/* ================= MIDDLE SECTION: "Vibe On" (Equally Distanced in Funky Font) ================= */}
-          <div className="w-full flex items-center justify-center my-auto py-1 sm:py-2 md:py-3 pointer-events-none select-none">
+          {/* ================= MIDDLE SECTION: "Vibe On" (Strictly Mobile-Only & Equi-Distanced) ================= */}
+          <div className="flex md:hidden flex-1 w-full items-center justify-center pointer-events-none select-none my-auto">
             <span
-              className="text-2xl sm:text-3xl md:text-4xl text-black font-extrabold select-none tracking-wider"
+              className="text-2xl sm:text-3xl text-black font-extrabold select-none tracking-wider text-center"
               style={{
                 fontFamily: '"Righteous", "Fredoka", "Syne", cursive, sans-serif',
                 color: '#000000',
@@ -181,11 +181,11 @@ export default function PortalTransition() {
           </div>
 
           {/* ================= LOWER SECTION: EXPANDED RESPONSIVE GIF ================= */}
-          <div className="flex-1 w-full flex items-end justify-center px-4 sm:px-8 md:px-12 pt-2 sm:pt-4 md:pt-6 pb-0 overflow-hidden">
+          <div className="flex-shrink-0 md:flex-1 w-full flex items-end justify-center px-4 sm:px-8 md:px-12 pt-0 pb-0 overflow-hidden">
             <img
               src={whatIDoGif}
               alt="What I Do Showcase"
-              className="w-full h-full max-h-[48vh] sm:max-h-[52vh] md:max-h-[64vh] object-contain object-bottom pointer-events-none select-none rounded-t-2xl sm:rounded-t-3xl"
+              className="w-full h-auto max-h-[46vh] sm:max-h-[50vh] md:max-h-[64vh] object-contain object-bottom pointer-events-none select-none rounded-t-2xl sm:rounded-t-3xl"
               loading="eager"
             />
           </div>
