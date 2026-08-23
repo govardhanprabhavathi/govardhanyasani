@@ -7,15 +7,6 @@ import {
   VolumeX
 } from 'lucide-react';
 
-/**
- * Exact ChatGPT-Style 3D Blue Luminous Voice Orb: "Friday"
- * 
- * Features:
- * - Ultra-smooth, slow, and heavily blurred blue and white mixed fluid waves.
- * - Seamlessly blended into the 3D spherical orb (zero harsh edges or rapid movement).
- * - Multi-directional drifting (Left->Right, Diagonal, Top->Bottom, Right->Left).
- * - Hypnotic, calm, and premium aura.
- */
 export default function ChatGPTVoiceMode({
   isOpen,
   agentState, // 'idle' | 'listening' | 'thinking' | 'speaking'
@@ -181,7 +172,7 @@ export default function ChatGPTVoiceMode({
             />
 
             {/* 
-              WAVE LAYER 3: Soft Ambient Inner Glow (Seamlessly blends waves into sphere core)
+              WAVE LAYER 3: Soft Ambient Inner Glow
             */}
             <motion.div
               className="absolute inset-0 rounded-full opacity-50 mix-blend-soft-light blur-md pointer-events-none"
@@ -200,7 +191,7 @@ export default function ChatGPTVoiceMode({
             />
 
             {/* 
-              LAYER 4: Pinned 3D Specular Highlight (Maintains Glass Spherical Form)
+              LAYER 4: Pinned 3D Specular Highlight
             */}
             <div
               className="absolute inset-0 rounded-full pointer-events-none"

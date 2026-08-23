@@ -5,6 +5,7 @@ import StatementSection from './components/StatementSection';
 import PortalTransition from './components/PortalTransition';
 import AudioSynthesizerSection from './components/AudioSynthesizerSection';
 import FloatingHeaderName from './components/FloatingHeaderName';
+import RollingTicker from './components/RollingTicker';
 import VoiceChatWidget from './components/VoiceChatWidget';
 
 export default function App() {
@@ -50,6 +51,12 @@ export default function App() {
       */}
       <FloatingHeaderName isRevealed={isHeroRevealed} />
 
+      {/* 
+        TOP SOLID ROLLING TICKER BANNER:
+        Rendered at z-[10000] cleanly OVER the vertical grid lines
+      */}
+      <RollingTicker isRevealed={isHeroRevealed} />
+
       {/* Main Content Sections */}
       <main className="w-full">
         {/* 1. Hero Section (Locked) */}
@@ -67,7 +74,7 @@ export default function App() {
         </section>
       </main>
 
-      {/* Floating Voice & Chat AI Agent (Pops up only after preloader completes and enters Hero) */}
+      {/* Floating Voice & Chat AI Agent (Friday) */}
       <VoiceChatWidget isRevealed={isHeroRevealed} />
     </div>
   );

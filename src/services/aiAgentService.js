@@ -1,19 +1,20 @@
-import { FRIDAY_KNOWLEDGE_DOC, FRIDAY_FEW_SHOT_EXAMPLES, lookupKnowledge } from '../data/fridayKnowledgeBase';
+import { GOVARDHAN_PROFILE, generateSystemPrompt } from '../data/govardhanProfile';
 
 /**
- * AI Agent Service for Friday - Govardhan's Personal AI Assistant
+ * AI Agent Service for Govardhan's Assistant (Friday)
  * 
- * Powered by Few-Shot Grounded Gemini 2.5 Flash Architecture:
- * - Method 1: Ingested XML Grounding Document + Few-Shot Demonstration Pairs.
- * - Method 2: Deterministic Semantic QA Graph for 0ms / Offline Fallback (Zero Generic Bios).
- * - Human-like Female English speech normalizer.
+ * - Integrates with Google Gemini Flash for live conversational reasoning.
+ * - Robustly handles multi-turn conversation formatting (first message must be user, strict alternating roles).
+ * - Automatic model fallback (gemini-2.0-flash -> gemini-1.5-flash).
+ * - Enriches offline fallback with comprehensive knowledge answers.
  */
 
-// Helper to get active Gemini API key from environment or localStorage
+const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash'];
+
 export function getActiveGeminiKey() {
   if (typeof window !== 'undefined') {
-    const localKey = localStorage.getItem('govardhan_gemini_api_key');
-    if (localKey && localKey.trim()) return localKey.trim();
+    const customKey = localStorage.getItem('govardhan_gemini_api_key');
+    if (customKey && customKey.trim()) return customKey.trim();
   }
   return import.meta.env.VITE_GEMINI_API_KEY || '';
 }
@@ -28,55 +29,131 @@ export function saveGeminiKey(key) {
   }
 }
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+/**
+ * Formats multi-turn chat history strictly matching Gemini API requirements:
+ * 1. Must start with role: 'user' (filters out initial assistant greetings).
+ * 2. Roles must strictly alternate: user -> model -> user -> model.
+ */
+function formatGeminiContents(chatHistory, userMessage) {
+  const contents = [];
+  let lastRole = null;
+
+  for (const msg of chatHistory) {
+    if (!msg.text || !msg.text.trim()) continue;
+    const role = (msg.role === 'user' || msg.sender === 'user') ? 'user' : 'model';
+
+    // Gemini requires the conversation to START with a user message
+    if (contents.length === 0 && role !== 'user') {
+      continue;
+    }
+
+    if (role === lastRole) {
+      contents[contents.length - 1].parts[0].text += `\n${msg.text}`;
+    } else {
+      contents.push({
+        role,
+        parts: [{ text: msg.text }]
+      });
+      lastRole = role;
+    }
+  }
+
+  // Append current user query
+  if (lastRole === 'user') {
+    contents[contents.length - 1].parts[0].text += `\n${userMessage}`;
+  } else {
+    contents.push({
+      role: 'user',
+      parts: [{ text: userMessage }]
+    });
+  }
+
+  return contents;
+}
 
 /**
- * Clean up and phonetically optimize text for natural human voice synthesis
+ * Intelligent local fallback responses mapped from the knowledge base
+ * Ensures rich, dynamic answers even when offline or before an API key is provided.
+ */
+function getOfflineFallbackResponse(userMessage) {
+  const query = userMessage.toLowerCase();
+
+  // 1. Introduction & About Govardhan
+  if (
+    query.includes('tell me about govardhan') ||
+    query.includes('who is govardhan') ||
+    query.includes('introduce') ||
+    query.includes('introduction') ||
+    query.includes('details') ||
+    query.includes('about himself') ||
+    query.includes('about you')
+  ) {
+    return "Yasani Venkata Siva Govardhan is an AI Architect, Software Engineer, and UI/UX Technologist based in Bangalore. He is pursuing his B.Tech in AI & Machine Learning at M. S. Ramaiah University (Class of 2027) and serves as President of the Rotaract Club of Bangalore Warriors. He specializes in building autonomous AI systems like FisherBowl, computer vision tools like AirMouse, developer tooling like PixInspect, and running his digital agency Pixcross.";
+  }
+
+  // 2. Projects & Work
+  if (query.includes('project') || query.includes('built') || query.includes('work') || query.includes('portfolio')) {
+    return "Govardhan has architected several high-impact projects: FisherBowl (autonomous AI email triage with Gemini on GCP), PixInspect (Chrome extension for CSS isolation and GPT-4o component generation), AirMouse 2.0 (30+ FPS gesture OS interface via MediaPipe), VOYAGER (native Android flight booking app in Kotlin), and Pixcross (his design agency with 6+ live production web applications).";
+  }
+
+  // 3. AirMouse
+  if (query.includes('airmouse') || query.includes('gesture')) {
+    return "AirMouse is a zero-hardware gesture-controlled OS interface Govardhan built in Python with OpenCV and MediaPipe. It tracks 21 hand landmarks in real time at 30+ FPS with sub-100ms latency, enabling touchless clicks, scrolling, and window navigation. AirMouse 2.0 is packaged as a standalone Windows executable.";
+  }
+
+  // 4. PixInspect
+  if (query.includes('pixinspect') || query.includes('css') || query.includes('extension')) {
+    return "PixInspect is a developer tooling Chrome Extension Govardhan built to isolate user-authored CSS in sandboxed DOMs, cutting manual debugging time by about 95%. It also integrates an OpenAI GPT-4o pipeline that transforms live web elements directly into clean React and Tailwind CSS components.";
+  }
+
+  // 5. FisherBowl
+  if (query.includes('fisherbowl') || query.includes('email') || query.includes('mail') || query.includes('triage')) {
+    return "FisherBowl is an intelligent email management platform Govardhan developed using the Gmail API and Google Gemini on Google Cloud Platform. It autonomously categorizes inbox emails, prioritizes critical messages, and performs automatic spam and promotional cleanup.";
+  }
+
+  // 6. Skills & Tech Stack
+  if (query.includes('skill') || query.includes('stack') || query.includes('tech') || query.includes('language') || query.includes('python') || query.includes('react')) {
+    return "Govardhan's technical stack includes Python, JavaScript/React, Node.js, Express, MongoDB, MySQL, and SQL. In AI/ML, he specializes in Google Gemini, OpenAI GPT-4o, MediaPipe, OpenCV, TensorFlow, and PyTorch, backed by high-fidelity UI/UX design in Figma and Tailwind CSS.";
+  }
+
+  // 7. Contact & Hiring
+  if (query.includes('contact') || query.includes('hire') || query.includes('email') || query.includes('reach') || query.includes('linkedin') || query.includes('github') || query.includes('phone')) {
+    return "You can reach Govardhan directly via email at govardhanprabhavathi@gmail.com, on LinkedIn at linkedin.com/in/govardhan-yasani, or explore his repositories on GitHub at github.com/govardhanprabhavathi.";
+  }
+
+  // 8. Education & University
+  if (query.includes('education') || query.includes('college') || query.includes('university') || query.includes('degree') || query.includes('ramaiah') || query.includes('ruas')) {
+    return "Govardhan is pursuing his Bachelor of Technology (B.Tech) in Artificial Intelligence & Machine Learning at M. S. Ramaiah University of Applied Sciences (RUAS Technology Campus / Peenya Campus, Bangalore), graduating in 2027.";
+  }
+
+  // 9. Leadership & Rotaract / NSS
+  if (query.includes('rotaract') || query.includes('leadership') || query.includes('club') || query.includes('nss') || query.includes('warriors')) {
+    return "Govardhan is the President (2025–26) of the Rotaract Club of Bangalore Warriors (RID 3192), leading community initiatives like Project Warmth for All and international twin club pacts with Sri Lanka and Bangladesh. He is also the Student Lead Coordinator for NSS RUAS RTC.";
+  }
+
+  return "Hello. I am Friday, Govardhan's Assistant. I can tell you all about his AI projects (FisherBowl, AirMouse, PixInspect), his full-stack engineering stack, leadership roles, or how to get in touch with him. What would you like to explore?";
+}
+
+/**
+ * Clean up text for natural voice synthesis (strip markdown, asterisks, urls)
  */
 export function cleanTextForVoice(text) {
-  if (!text) return '';
   return text
-    // Replace markdown links with link text
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    // Remove code blocks and raw markdown symbols
-    .replace(/```[\s\S]*?```/g, '')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/\*(.*?)\*/g, '$1')
-    .replace(/https?:\/\/\S+/g, '')
-    .replace(/[#_~✦•|]/g, '')
-    // Phonetic replacements for technical acronyms & slashes
-    .replace(/\bAI\/ML\b|\bAI\\ML\b|\bAI \/ ML\b/gi, 'AI and Machine Learning')
-    .replace(/\bUI\/UX\b|\bUI\\UX\b|\bUI \/ UX\b/gi, 'UI and UX')
-    .replace(/\bB\.Tech\b|\bBTech\b/gi, 'B Tech')
-    .replace(/\bOS\b/g, 'operating system')
-    .replace(/\b\.exe\b/gi, 'executable application')
-    .replace(/30\+\s*FPS/gi, '30 plus frames per second')
-    .replace(/\bFPS\b/gi, 'frames per second')
-    .replace(/~95%/g, 'about 95 percent')
-    .replace(/(\d+)%/g, '$1 percent')
-    .replace(/\bGPT-4o\b/gi, 'GPT 4 o')
-    .replace(/\bGPT-4\b/gi, 'GPT 4')
-    .replace(/\bAPI\b/g, 'A P I')
-    .replace(/\bAPIs\b/g, 'A P Is')
-    .replace(/\bDSA\b/g, 'Data Structures and Algorithms')
-    .replace(/\bOOP\b/g, 'Object Oriented Programming')
-    .replace(/\bDBMS\b/g, 'Database Management Systems')
-    .replace(/\bRUAS\b/g, 'Ramaiah University')
-    .replace(/\bNSS\b/g, 'N S S')
-    .replace(/\bRID\s*3192\b/gi, 'Rotary District 3192')
-    .replace(/&/g, ' and ')
-    .replace(/\+/g, ' plus ')
-    .replace(/\//g, ' and ')
-    .replace(/\\/g, ' ')
-    .replace(/-{2,}/g, ' ')
-    .replace(/!+/g, '.')
-    .replace(/\s+/g, ' ')
+    .replace(/\*\*(.*?)\*\*/g, '$1') // remove bold asterisks
+    .replace(/\*(.*?)\*/g, '$1')     // remove italics
+    .replace(/`([^`]+)`/g, '$1')     // remove inline code backticks
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // markdown links -> link text
+    .replace(/https?:\/\/\S+/g, '')  // remove raw URLs
+    .replace(/[#!_~]/g, '')          // remove special symbols
+    .replace(/✦/g, '')               // remove stars
+    .replace(/!+/g, '.')             // replace exclamation marks with periods
+    .replace(/\s+/g, ' ')            // normalize whitespace
     .trim();
 }
 
 /**
- * Sends a message directly to live Google Gemini 2.5 Flash model with Few-Shot Grounding
+ * Sends a message to Friday and returns live Google Gemini conversational response.
+ * 
  * @param {string} userMessage - The user's input prompt
  * @param {Array<{role: 'user' | 'model', text: string}>} chatHistory - Previous messages
  * @returns {Promise<{text: string, voiceText: string}>}
@@ -86,41 +163,25 @@ export async function sendAgentMessage(userMessage, chatHistory = []) {
     return { text: '', voiceText: '' };
   }
 
-  const apiKey = getActiveGeminiKey();
+  const activeKey = getActiveGeminiKey();
 
-  const systemInstruction = `
-You are Friday, the personal AI Assistant of Yasani Venkata Siva Govardhan (Govardhan Yasani), an AI Architect, Software Engineer, and UI/UX Technologist based in Bangalore.
+  // If no Gemini API key is configured, use knowledge fallback
+  if (!activeKey) {
+    const fallbackText = getOfflineFallbackResponse(userMessage);
+    return {
+      text: fallbackText,
+      voiceText: cleanTextForVoice(fallbackText)
+    };
+  }
 
-CRITICAL INSTRUCTIONS & NEGATIVE CONSTRAINTS:
-1. ALWAYS ANSWER DIRECTLY: Answer whatever exact question was asked immediately and factually. Never deflect, dodge, or respond with "what do you want to know?".
-2. STRICT RULE: DO NOT start your response with a generic introduction or bio about Govardhan unless the user explicitly asks "Who is Govardhan?" or "Tell me about Govardhan".
-3. SPECIFIC SKILL QUESTIONS: If asked about a skill (e.g. Java, Python, C++, React, Kotlin), answer specifically about that skill in 1-2 direct sentences based on the knowledge base.
-4. SPECIFIC PROJECT QUESTIONS: If asked why a library/tool is used (e.g. Gemini or BeautifulSoup in FisherBowl, MediaPipe in AirMouse), answer ONLY about that specific tool's purpose.
-5. COMPLETE SENTENCES: Always finish your sentences cleanly. Never trail off.
-6. PUNCTUATION: ZERO exclamation marks (!) anywhere in your reply. Use periods and commas only.
-7. TONE & PERSONA: Witty, charismatic, intelligent, confident, and articulate builder banter in modern English.
+  const systemInstruction = generateSystemPrompt();
+  const formattedContents = formatGeminiContents(chatHistory, userMessage);
 
-${FRIDAY_KNOWLEDGE_DOC}
-
-${FRIDAY_FEW_SHOT_EXAMPLES}
-`.trim();
-
-  // Format conversation history for Gemini API
-  const formattedContents = [
-    ...chatHistory.slice(-6).map(msg => ({
-      role: msg.role === 'user' ? 'user' : 'model',
-      parts: [{ text: msg.text }]
-    })),
-    {
-      role: 'user',
-      parts: [{ text: userMessage }]
-    }
-  ];
-
-  if (apiKey) {
+  // Try candidate Gemini models in priority order
+  for (const model of GEMINI_MODELS) {
     try {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`,
         {
           method: 'POST',
           headers: {
@@ -132,8 +193,8 @@ ${FRIDAY_FEW_SHOT_EXAMPLES}
             },
             contents: formattedContents,
             generationConfig: {
-              temperature: 0.6,
-              maxOutputTokens: 350,
+              temperature: 0.7,
+              maxOutputTokens: 400,
               topP: 0.95
             }
           })
@@ -142,25 +203,32 @@ ${FRIDAY_FEW_SHOT_EXAMPLES}
 
       if (response.ok) {
         const data = await response.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (rawText && rawText.trim()) {
-          const cleanedText = rawText.replace(/!+/g, '.').trim();
+        const rawResponse = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        
+        if (rawResponse && rawResponse.trim()) {
+          // Enforce no exclamation marks rule
+          const cleanedText = rawResponse.replace(/!+/g, '.');
           const voiceText = cleanTextForVoice(cleanedText);
-          return { text: cleanedText, voiceText };
+
+          return {
+            text: cleanedText,
+            voiceText: voiceText
+          };
         }
       } else {
-        const errorData = await response.json();
-        console.warn(`Gemini API returned status ${response.status}:`, errorData);
+        const errorText = await response.text();
+        console.warn(`Gemini API model ${model} failed with status ${response.status}:`, errorText);
       }
     } catch (err) {
-      console.error('Error connecting to Gemini 2.5 Flash API:', err);
+      console.warn(`Network/fetch error calling Gemini ${model}:`, err);
     }
   }
 
-  // Method 2: Deterministic Semantic QA Lookup Table Fallback (Guarantees zero generic intro output)
-  const lookupResponse = lookupKnowledge(userMessage);
+  // If all live API attempts fail, provide rich fallback response
+  console.warn('Falling back to knowledge base responses.');
+  const fallbackText = getOfflineFallbackResponse(userMessage);
   return {
-    text: lookupResponse,
-    voiceText: cleanTextForVoice(lookupResponse)
+    text: fallbackText,
+    voiceText: cleanTextForVoice(fallbackText)
   };
 }

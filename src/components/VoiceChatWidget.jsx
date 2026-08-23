@@ -24,6 +24,97 @@ const CAPSULE_PROMPTS = [
   { label: "Contact / Hire", query: "How can I contact or hire Govardhan?" }
 ];
 
+/**
+ * Lightweight Markdown Parser: converts **bold**, *italics*, `code`, and list bullets into styled React elements
+ */
+function FormattedMessage({ text, isUser }) {
+  if (!text) return null;
+  if (isUser) {
+    return <p className="whitespace-pre-wrap">{text}</p>;
+  }
+
+  // Parse inline markdown tokens
+  const renderInline = (str) => {
+    const parts = [];
+    const regex = /(\*\*.*?\*\*|\*.*?\*|`.*?`)/g;
+    let lastIdx = 0;
+    let match;
+
+    while ((match = regex.exec(str)) !== null) {
+      if (match.index > lastIdx) {
+        parts.push(str.substring(lastIdx, match.index));
+      }
+      const token = match[0];
+      if (token.startsWith('**') && token.endsWith('**')) {
+        parts.push(
+          <strong key={match.index} className="font-bold text-zinc-950">
+            {token.slice(2, -2)}
+          </strong>
+        );
+      } else if (token.startsWith('*') && token.endsWith('*')) {
+        parts.push(
+          <em key={match.index} className="italic text-zinc-800">
+            {token.slice(1, -1)}
+          </em>
+        );
+      } else if (token.startsWith('`') && token.endsWith('`')) {
+        parts.push(
+          <code key={match.index} className="px-1.5 py-0.5 rounded bg-zinc-200/90 font-mono text-[11px] text-blue-600 font-semibold">
+            {token.slice(1, -1)}
+          </code>
+        );
+      }
+      lastIdx = regex.lastIndex;
+    }
+
+    if (lastIdx < str.length) {
+      parts.push(str.substring(lastIdx));
+    }
+
+    return parts;
+  };
+
+  const lines = text.split('\n');
+
+  return (
+    <div className="space-y-1.5">
+      {lines.map((line, lineIdx) => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          return <div key={lineIdx} className="h-1" />;
+        }
+
+        // Bullet list item
+        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+          return (
+            <div key={lineIdx} className="flex items-start space-x-2 pl-1">
+              <span className="text-blue-500 font-bold leading-relaxed">•</span>
+              <span className="flex-1 leading-relaxed">{renderInline(trimmed.substring(2))}</span>
+            </div>
+          );
+        }
+
+        // Numbered list item e.g. "1. "
+        const numMatch = trimmed.match(/^(\d+)\.\s+(.*)/);
+        if (numMatch) {
+          return (
+            <div key={lineIdx} className="flex items-start space-x-2 pl-1">
+              <span className="text-blue-500 font-bold text-xs leading-relaxed">{numMatch[1]}.</span>
+              <span className="flex-1 leading-relaxed">{renderInline(numMatch[2])}</span>
+            </div>
+          );
+        }
+
+        return (
+          <p key={lineIdx} className="leading-relaxed">
+            {renderInline(line)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function VoiceChatWidget({ isRevealed = true }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputText, setInputText] = useState('');
@@ -67,7 +158,6 @@ export default function VoiceChatWidget({ isRevealed = true }) {
       const originalHtmlOverflow = document.documentElement.style.overflow;
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
-
       return () => {
         document.body.style.overflow = originalBodyOverflow || 'unset';
         document.documentElement.style.overflow = originalHtmlOverflow || 'unset';
@@ -212,7 +302,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                           : 'bg-zinc-100 border border-zinc-200/80 text-zinc-800 rounded-2xl rounded-bl-sm shadow-sm'
                       }`}
                     >
-                      <p className="whitespace-pre-wrap">{msg.text}</p>
+                      <FormattedMessage text={msg.text} isUser={msg.sender === 'user'} />
                     </div>
                   </div>
                 ))}
@@ -227,11 +317,10 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                     </div>
                   </div>
                 )}
-
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* 4 Capsule Prompts (No Topics Prefix) */}
+              {/* 4 Capsule Prompts */}
               <div className="px-4 sm:px-5 py-2.5 bg-zinc-50/80 border-t border-zinc-100 overflow-x-auto whitespace-nowrap no-scrollbar flex items-center space-x-2">
                 {CAPSULE_PROMPTS.map((item, idx) => (
                   <button
@@ -245,7 +334,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                 ))}
               </div>
 
-              {/* Bottom Input Dock: Deep Solid Black (Matching Reference Image) */}
+              {/* Bottom Input Dock: Deep Solid Black */}
               <div className="p-3 sm:p-4 bg-white border-t border-zinc-100">
                 <form
                   onSubmit={handleSubmit}
@@ -272,7 +361,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                     className="flex-1 bg-transparent border-none text-xs sm:text-[13px] text-white placeholder-zinc-500 outline-none px-2"
                   />
 
-                  {/* Right Action: Solid White Circle with Mic (Starts Fullscreen Voice Mode) or Send (Text) */}
+                  {/* Right Action: Solid White Circle with Mic (Starts Voice Mode) or Send (Text) */}
                   {inputText.trim() ? (
                     <button
                       type="submit"
@@ -314,6 +403,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                       <RotateCcw className="w-3.5 h-3.5 text-zinc-500" />
                       <span>New Conversation</span>
                     </button>
+
                     <button
                       onClick={() => {
                         toggleVoiceMute();
@@ -324,6 +414,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                       {isVoiceMuted ? <Volume2 className="w-3.5 h-3.5 text-zinc-500" /> : <VolumeX className="w-3.5 h-3.5 text-zinc-500" />}
                       <span>{isVoiceMuted ? "Unmute Voice" : "Mute Voice"}</span>
                     </button>
+
                     <button
                       onClick={() => {
                         setShowOptions(false);
@@ -342,6 +433,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                   </motion.div>
                 )}
               </AnimatePresence>
+
             </div>
           </motion.div>
         )}
