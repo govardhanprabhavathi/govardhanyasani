@@ -95,6 +95,11 @@ export const FRIDAY_KNOWLEDGE_DOC = `
       <tech_stack>Next.js 15, React 19, TypeScript, OpenAI gpt-4-turbo, LangChain, Pinecone vector search for resume skill embeddings, Prisma ORM, PostgreSQL, Clerk auth, and Stripe billing.</tech_stack>
     </project>
 
+    <project name="HealthTracker (GoFit)">
+      <purpose>Full-stack fitness and nutrition dashboard wrapped into an Android APK with Capacitor.</purpose>
+      <tech_stack>React, Vite, Tailwind CSS, Node.js, Express, MongoDB Atlas, and Capacitor native Android bridge.</tech_stack>
+    </project>
+
     <project name="Pixcross Agency">
       <purpose>Creative design and web engineering agency (pixcross.com) delivering high-performance platforms like Andhra Treats e-commerce store.</purpose>
     </project>
@@ -113,6 +118,10 @@ export const FRIDAY_KNOWLEDGE_DOC = `
  */
 export const FRIDAY_FEW_SHOT_EXAMPLES = `
 <few_shot_examples>
+  <example>
+    <user>What are Govardhan's top AI projects?</user>
+    <assistant>Govardhan's flagship AI projects include FisherBowl (an autonomous email triage assistant powered by Gemini 2.5 Flash on GCP), AirMouse 2.0 (a touchless gesture-controlled OS interface using MediaPipe 21-point tracking), PixInspect (a Chrome extension that reverse-engineers live CSS into React components via GPT-4o), VisionGlobe (an interactive 3D gesture Earth globe), and HireNova AI (an AI recruitment platform with Pinecone vector embeddings).</assistant>
+  </example>
   <example>
     <user>Can he code in Java?</user>
     <assistant>Yes, Govardhan is proficient in Java, specifically for Object-Oriented Programming, Data Structures, and algorithm design.</assistant>
@@ -152,7 +161,20 @@ export function lookupKnowledge(query) {
   if (!query) return null;
   const q = query.toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
-  // 1. Specific Language / Skill Queries
+  // 1. TOP AI PROJECTS / ALL PROJECTS (Handles "Top AI Projects", "What are Govardhan's top AI projects?", "AI projects", "projects")
+  if (
+    (q.includes('ai') && (q.includes('project') || q.includes('built') || q.includes('work') || q.includes('top'))) ||
+    q.includes('top ai projects') ||
+    q.includes('top projects') ||
+    q.includes('all projects') ||
+    q.includes('show me projects') ||
+    q.includes('what projects') ||
+    q.includes('list projects')
+  ) {
+    return "Govardhan's flagship AI projects include FisherBowl (an autonomous email triage assistant powered by Gemini 2.5 Flash on GCP), AirMouse 2.0 (a touchless gesture-controlled OS interface using MediaPipe 21-point tracking), PixInspect (a Chrome extension that reverse-engineers live CSS into React components via GPT-4o), VisionGlobe (an interactive 3D gesture Earth globe), and HireNova AI (an AI recruitment platform with Pinecone vector embeddings).";
+  }
+
+  // 2. Specific Language / Skill Queries
   if (q.includes('java') && !q.includes('script')) {
     return "Yes, Govardhan is proficient in Java, specifically for Object-Oriented Programming, Data Structures, and algorithm design.";
   }
@@ -178,7 +200,7 @@ export function lookupKnowledge(query) {
     return "Yes, Govardhan specializes in computer vision using MediaPipe Tasks API and OpenCV, having engineered gesture-controlled systems like AirMouse 2.0 and VisionGlobe.";
   }
 
-  // 2. FisherBowl Specifics
+  // 3. FisherBowl Specifics
   if (q.includes('fisher') || q.includes('bowl') || (q.includes('email') && (q.includes('clean') || q.includes('triage') || q.includes('agent')))) {
     if (q.includes('gemini') || q.includes('llm') || q.includes('ai')) {
       return "In FisherBowl, Google Gemini 2.5 Flash is used as the core reasoning engine to analyze incoming email subjects and snippets, classifying them into PROMOTIONAL or IMPORTANT based on semantic urgency.";
@@ -192,10 +214,10 @@ export function lookupKnowledge(query) {
     if (q.includes('scheduler') || q.includes('apscheduler') || q.includes('cron') || q.includes('midnight')) {
       return "APScheduler acts as the background task automation scheduler in FisherBowl, triggering the email cleanup and triage script automatically every night at midnight.";
     }
-    return "FisherBowl is an autonomous AI email triage assistant Govardhan engineered using Google Gemini 2.5 Flash and the Gmail REST API on Google Cloud Platform to eliminate inbox clutter.";
+    return "FisherBowl is an autonomous AI email triage assistant Govardhan engineered using Google Gemini 2.5 Flash and the Gmail REST API on Google Cloud Platform to eliminate inbox clutter and highlight priority threads.";
   }
 
-  // 3. AirMouse Specifics
+  // 4. AirMouse Specifics
   if (q.includes('airmouse') || q.includes('air mouse') || (q.includes('mouse') && q.includes('gesture'))) {
     if (q.includes('smooth') || q.includes('ema') || q.includes('jitter')) {
       return "AirMouse uses an Exponential Moving Average (EMA) smoothing algorithm in utils/smoothing.py along with adaptive frame skipping to absorb raw webcam tracking jitter and stabilize cursor movement.";
@@ -209,10 +231,10 @@ export function lookupKnowledge(query) {
     if (q.includes('exe') || q.includes('executable') || q.includes('windows')) {
       return "AirMouse 2.0 is packaged as a standalone Windows executable (.exe), allowing users to run the zero-hardware gesture controller directly on Windows without installing Python.";
     }
-    return "AirMouse is a zero-hardware gesture-controlled OS interface Govardhan built with Python, OpenCV, and MediaPipe, translating hand gestures into real-time mouse actions with sub-100 millisecond latency.";
+    return "AirMouse 2.0 is a zero-hardware gesture-controlled OS interface Govardhan built with Python, OpenCV, and MediaPipe, translating hand gestures into real-time mouse actions with sub-100 millisecond latency.";
   }
 
-  // 4. PixInspect Specifics
+  // 5. PixInspect Specifics
   if (q.includes('pixinspect') || q.includes('pix inspect') || (q.includes('css') && q.includes('extension'))) {
     if (q.includes('gpt') || q.includes('openai') || q.includes('component')) {
       return "PixInspect connects to an OpenAI GPT-4o pipeline in its background script, taking live extracted CSS and DOM elements to automatically generate clean React and Tailwind CSS components.";
@@ -223,7 +245,7 @@ export function lookupKnowledge(query) {
     return "PixInspect is a Chrome developer extension Govardhan engineered to isolate and debug CSS in a sandboxed DOM, cutting debugging time by about 95 percent, with GPT-4o component harvesting.";
   }
 
-  // 5. VisionGlobe & Air Canvas Specifics
+  // 6. VisionGlobe & Air Canvas Specifics
   if (q.includes('visionglobe') || q.includes('vision globe') || (q.includes('globe') && q.includes('3d'))) {
     return "VisionGlobe is an interactive 3D Earth globe Govardhan built using TypeScript, React Three Fiber, Three.js, and MediaPipe, controlled via webcam hand gestures.";
   }
@@ -234,7 +256,7 @@ export function lookupKnowledge(query) {
     return "Air Canvas is a touchless drawing application Govardhan created with TypeScript, Three.js, and MediaPipe, inflating 2D hand drawings into 3D balloon geometries with real-time multiplayer.";
   }
 
-  // 6. HireNova & Voyager Specifics
+  // 7. HireNova & Voyager Specifics
   if (q.includes('hirenova') || q.includes('hire nova') || q.includes('recruitment')) {
     return "HireNova AI is an AI-driven recruitment SaaS platform Govardhan engineered with Next.js 15, React 19, TypeScript, OpenAI gpt-4-turbo, LangChain, and Pinecone vector search.";
   }
@@ -242,7 +264,7 @@ export function lookupKnowledge(query) {
     return "VOYAGER is a native Android flight booking application Govardhan engineered in 100 percent Kotlin using Jetpack Compose, MVVM architecture, Material Design 3, and Room Database.";
   }
 
-  // 7. Leadership, Education & Contact
+  // 8. Leadership, Education & Contact
   if (q.includes('rotaract') || q.includes('president') || q.includes('nss') || q.includes('tedx') || q.includes('leadership')) {
     return "Govardhan is the President of the Rotaract Club of Bangalore Warriors (RID 3192) for 2025-2026, leading 60 plus active members. He is also the Student Lead Coordinator for NSS RUAS RTC and was the Lead Graphic Designer for TEDxRUAS 2025.";
   }
@@ -253,7 +275,7 @@ export function lookupKnowledge(query) {
     return "You can reach Govardhan directly via email at govardhanprabhavathi@gmail.com, by phone at plus 91 7981869172, or on LinkedIn at linkedin.com/in/govardhan-yasani.";
   }
 
-  // 8. Identity Specifics
+  // 9. Identity Specifics
   if (q.includes('who are you') || q.includes('your name') || q.includes('what is your name')) {
     return "I am Friday, Govardhan's personal AI assistant.";
   }
@@ -261,5 +283,5 @@ export function lookupKnowledge(query) {
     return "Govardhan is an AI Architect, Software Engineer, and UI/UX Technologist based in Bangalore. He builds autonomous AI systems and computer vision applications like FisherBowl and AirMouse, while serving as President of the Rotaract Club of Bangalore Warriors.";
   }
 
-  return "Govardhan is an AI Architect and Software Engineer from Bangalore building autonomous AI systems, computer vision tools, and modern web platforms. Feel free to ask about his specific projects or technical stack.";
+  return "Govardhan is an AI Architect and Software Engineer from Bangalore building autonomous AI systems, computer vision tools, and modern web platforms. Ask me about his projects like FisherBowl or AirMouse, his technical stack, or his leadership.";
 }
