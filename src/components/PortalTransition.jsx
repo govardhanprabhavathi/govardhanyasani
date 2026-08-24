@@ -166,17 +166,17 @@ export default function PortalTransition() {
             </motion.div>
           </div>
 
-          {/* ================= MIDDLE SECTION: "Vibe On" (Strictly Mobile-Only & Equi-Distanced) ================= */}
+          {/* ================= MIDDLE SECTION: "VIBE ON" (Strictly Mobile-Only & Equi-Distanced) ================= */}
           <div className="flex md:hidden flex-1 w-full items-center justify-center pointer-events-none select-none my-auto">
             <span
-              className="text-2xl sm:text-3xl text-black font-extrabold select-none tracking-wider text-center"
+              className="text-3xl sm:text-4xl text-black select-none tracking-wide text-center"
               style={{
-                fontFamily: '"Righteous", "Fredoka", "Syne", cursive, sans-serif',
+                fontFamily: '"Sedgwick Ave Display", "Permanent Marker", cursive, sans-serif',
                 color: '#000000',
-                letterSpacing: '0.05em'
+                letterSpacing: '0.04em'
               }}
             >
-              Vibe On
+              VIBE ON
             </span>
           </div>
 

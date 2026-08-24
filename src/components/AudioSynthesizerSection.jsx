@@ -39,10 +39,10 @@ export default function AudioSynthesizerSection() {
         gainNode.gain.setValueAtTime(volume, ctx.currentTime);
         gainNodeRef.current = gainNode;
 
-        // Analyser for real-time frequency/oscilloscope
+        // Analyser for real-time frequency/oscilloscope (High FFT size for zoomed-out detailed wave)
         const analyser = ctx.createAnalyser();
-        analyser.fftSize = 256;
-        analyser.smoothingTimeConstant = 0.82;
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.85;
         analyserRef.current = analyser;
 
         // Connect: Audio Element -> MediaElementSource -> Gain -> Analyser -> Destination
@@ -140,34 +140,42 @@ export default function AudioSynthesizerSection() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
+    let animationFrameId;
+
     const render = () => {
-      const width = canvas.width;
-      const height = canvas.height;
+      const width = canvas.width || 1000;
+      const height = canvas.height || 120;
+      const centerY = height / 2;
 
       ctx.clearRect(0, 0, width, height);
 
-      let bufferLength = 128;
+      let bufferLength = 256;
       let dataArray = new Uint8Array(bufferLength);
 
       if (analyserRef.current && isPlaying && volume > 0) {
+        bufferLength = analyserRef.current.frequencyBinCount;
+        dataArray = new Uint8Array(bufferLength);
         analyserRef.current.getByteTimeDomainData(dataArray);
       } else {
-        // Flat resting line when muted or paused
+        // Flat resting line centered at centerY
         for (let i = 0; i < bufferLength; i++) {
           dataArray[i] = 128;
         }
       }
 
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2;
       ctx.strokeStyle = '#FFFFFF';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
 
-      const sliceWidth = (width * 1.0) / bufferLength;
+      const sliceWidth = (width * 1.0) / (bufferLength - 1);
       let x = 0;
 
       for (let i = 0; i < bufferLength; i++) {
-        const v = dataArray[i] / 128.0;
-        const y = (v * height) / 2;
+        const norm = (dataArray[i] - 128) / 128.0;
+        // Vertically centered and scaled with healthy visible frequency wave
+        const y = centerY + (norm * (height * 0.42));
 
         if (i === 0) {
           ctx.moveTo(x, y);
@@ -179,20 +187,20 @@ export default function AudioSynthesizerSection() {
       }
 
       ctx.stroke();
-      animationFrameRef.current = requestAnimationFrame(render);
+      animationFrameId = requestAnimationFrame(render);
     };
 
     render();
 
     return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
       }
     };
   }, [isPlaying, volume]);
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 flex flex-col items-center select-none font-inter text-white">
+    <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col items-center select-none font-inter text-white">
 
       {/* Hidden Audio Stream Element */}
       <audio
@@ -202,31 +210,26 @@ export default function AudioSynthesizerSection() {
         preload="auto"
       />
 
-      {/* Visualizer Music GIF (Expanded to exact width of the console panel) */}
-      <div className="w-full max-w-[340px] sm:max-w-md md:max-w-2xl mb-4 sm:mb-6 rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 shadow-lg">
-        <img
-          src={musicGif}
-          alt="Music Visualizer Animation"
-          className="w-full h-auto aspect-[16/9] sm:aspect-[2/1] md:aspect-[2.2/1] object-cover select-none pointer-events-none block"
-          loading="eager"
-        />
-      </div>
-
       {/* 
         RESPONSIVE CONSOLE:
-        Row 1: source (Play/Pause) + volume
-        Row 2: signal (Full-width oscilloscope)
+        - Mobile:
+            1. GIF (Full width on top, order-1)
+            2. source (order-2) + volume (order-3)
+            3. signal (Full width underneath, order-4)
+        - Desktop:
+            Row 1: source (3 cols) + GIF (6 cols) + volume (3 cols) [ALL EXACT SAME HEIGHT]
+            Row 2: signal (12 cols, full width underneath)
       */}
-      <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 w-full max-w-[340px] sm:max-w-md md:max-w-2xl">
+      <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 md:gap-5 w-full max-w-[340px] sm:max-w-md md:max-w-4xl lg:max-w-5xl">
 
-        {/* ================= MODULE 1: SOURCE with PLAY/PAUSE ICONS ================= */}
-        <div className="col-span-1 md:col-span-6 flex flex-col">
+        {/* ================= MODULE 1: SOURCE (Play/Pause) ================= */}
+        <div className="col-span-1 order-2 md:order-1 md:col-span-3 flex flex-col">
           <span className="text-[11px] sm:text-[13px] font-medium tracking-wide text-neutral-400 mb-1.5 sm:mb-2 pl-1 text-left">
             source
           </span>
           <div
             onClick={togglePlay}
-            className="w-full aspect-square bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between cursor-pointer hover:bg-white transition-all shadow-md active:scale-[0.98] group"
+            className="w-full aspect-square md:aspect-auto md:h-[250px] lg:h-[270px] bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between cursor-pointer hover:bg-white transition-all shadow-md active:scale-[0.98] group"
           >
             {/* Top Row: Screw Dot & Play Status */}
             <div className="flex items-center justify-between">
@@ -277,8 +280,29 @@ export default function AudioSynthesizerSection() {
           </div>
         </div>
 
-        {/* ================= MODULE 2: VOLUME ================= */}
-        <div className="col-span-1 md:col-span-6 flex flex-col">
+        {/* ================= MODULE 2: VISUALIZER MUSIC GIF ================= */}
+        <div className="col-span-2 order-1 md:order-2 md:col-span-6 flex flex-col mb-1.5 sm:mb-2 md:mb-0">
+          <span
+            className="text-2xl sm:text-3xl font-normal tracking-wide text-white mb-1.5 sm:mb-2 pl-1 select-none text-left"
+            style={{
+              fontFamily: '"Sedgwick Ave Display", "Permanent Marker", cursive, sans-serif',
+              letterSpacing: '0.04em'
+            }}
+          >
+            My Vibe
+          </span>
+          <div className="w-full aspect-[16/9] sm:aspect-[2/1] md:aspect-auto md:h-[250px] lg:h-[270px] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 shadow-lg bg-neutral-950 flex items-center justify-center">
+            <img
+              src={musicGif}
+              alt="Music Visualizer Animation"
+              className="w-full h-full object-cover select-none pointer-events-none block"
+              loading="eager"
+            />
+          </div>
+        </div>
+
+        {/* ================= MODULE 3: VOLUME ================= */}
+        <div className="col-span-1 order-3 md:order-3 md:col-span-3 flex flex-col">
           <div className="flex items-center justify-between mb-1.5 sm:mb-2 px-1">
             <span className="text-[11px] sm:text-[13px] font-medium tracking-wide text-neutral-400">
               volume
@@ -294,7 +318,7 @@ export default function AudioSynthesizerSection() {
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className="w-full aspect-square bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between cursor-ns-resize relative overflow-hidden shadow-md touch-none select-none"
+            className="w-full aspect-square md:aspect-auto md:h-[250px] lg:h-[270px] bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between cursor-ns-resize relative overflow-hidden shadow-md touch-none select-none"
             style={{
               touchAction: 'none',
               userSelect: 'none',
@@ -329,22 +353,22 @@ export default function AudioSynthesizerSection() {
           </div>
         </div>
 
-        {/* ================= MODULE 3: SIGNAL (Full-Width Oscilloscope Monitor) ================= */}
-        <div className="col-span-2 md:col-span-12 flex flex-col">
+        {/* ================= MODULE 4: SIGNAL (Full-Width Oscilloscope Monitor) ================= */}
+        <div className="col-span-2 order-4 md:order-4 md:col-span-12 flex flex-col mt-0 sm:mt-1 md:mt-2">
           <span className="text-[11px] sm:text-[13px] font-medium tracking-wide text-neutral-400 mb-1.5 sm:mb-2 pl-1 text-left">
             signal
           </span>
-          <div className="w-full h-28 sm:h-32 md:h-36 bg-black border border-white/25 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden shadow-inner">
+          <div className="w-full h-24 sm:h-28 md:h-32 bg-black border border-white/25 rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden shadow-inner">
             <span className="text-[10px] sm:text-xs font-medium tracking-wide text-white/90 text-left">
               signal
             </span>
 
             {/* Real-time Oscilloscope Canvas */}
-            <div className="w-full flex-1 flex items-center justify-center">
+            <div className="w-full flex-1 flex items-center justify-center my-auto min-h-[50px]">
               <canvas
                 ref={canvasRef}
-                width={500}
-                height={90}
+                width={1000}
+                height={120}
                 className="w-full h-full object-contain"
               />
             </div>
