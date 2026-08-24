@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
  * - Pure Black Backdrop (#000000) at top-layer z-[999999]
  * - 100% razor-sharp, flat crisp monochrome edges
  * - "GOV" emerges with a gentle fade-in (1200ms)
- * - Metallic silver-to-white shimmer sweeps across G -> ● -> V TWICE (2200ms)
+ * - Electric blue & diamond white shimmer sweeps across G -> ● -> V TWICE (2200ms)
  * - Solid white layer smoothly transitions to 100% brilliant white (#FFFFFF)
  * - Holds steady in pure white for 800ms
  * - GPU-safe optical zoom-in (1700ms) into the solid white '●', blanketing the viewport in white
@@ -253,13 +253,15 @@ export default function Preloader({ onComplete }) {
                 />
               </mask>
 
-              {/* Shimmer Light Beam Gradient */}
+              {/* Electric Blue Shimmer Light Beam Gradient */}
               <linearGradient id="shimmerBeam" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                <stop offset="35%" stopColor="#ffffff" stopOpacity="0.4" />
-                <stop offset="50%" stopColor="#ffffff" stopOpacity="1" />
-                <stop offset="65%" stopColor="#ffffff" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="0%" stopColor="#0066FF" stopOpacity="0" />
+                <stop offset="20%" stopColor="#0066FF" stopOpacity="0.7" />
+                <stop offset="40%" stopColor="#38BDF8" stopOpacity="0.95" />
+                <stop offset="50%" stopColor="#FFFFFF" stopOpacity="1" />
+                <stop offset="60%" stopColor="#38BDF8" stopOpacity="0.95" />
+                <stop offset="80%" stopColor="#0066FF" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="#0066FF" stopOpacity="0" />
               </linearGradient>
             </defs>
 
