@@ -3,114 +3,160 @@ import React, { useEffect, useRef, useState } from 'react';
 /**
  * Premium GOV Shimmer (Dual Cycle) + Cinematic Optical Zoom Preloader
  * 
- * - Pure Black Backdrop (#000000)
- * - Zero outer glow/shadow — 100% razor-sharp, flat crisp monochrome edges
+ * - Pure Black Backdrop (#000000) at top-layer z-[999999]
+ * - 100% razor-sharp, flat crisp monochrome edges
  * - "GOV" emerges with a gentle fade-in (1200ms)
- * - Metallic silver-to-white shimmer sweeps across G -> ● -> V TWICE
- * - Resolves into crisp, solid pure white (#FFFFFF)
- * - Holds steady for 800ms
- * - Paced, majestic exponential zoom-in (1700ms) directly into the solid white '●',
- *   completely blanketing the viewport in white before seamlessly revealing the website.
+ * - Metallic silver-to-white shimmer sweeps across G -> ● -> V TWICE (2200ms)
+ * - Solid white layer smoothly transitions to 100% brilliant white (#FFFFFF)
+ * - Holds steady in pure white for 800ms
+ * - GPU-safe optical zoom-in (1700ms) into the solid white '●', blanketing the viewport in white
+ * - Full cross-browser SVG mask compatibility (WebKit, Safari, iOS, Chrome, Firefox)
+ * - Built-in safety fallback watchdog so it never traps the user on backgrounded tabs or slow devices
  */
 export default function Preloader({ onComplete }) {
   const logoRef = useRef(null);
-  const baseRectRef = useRef(null);
+  const whiteLayerRef = useRef(null);
   const shimmerRectRef = useRef(null);
-  const backdropRef = useRef(null);
+  const whiteFlashRef = useRef(null);
   const [isFinished, setIsFinished] = useState(false);
 
   useEffect(() => {
     const el = logoRef.current;
-    const base = baseRectRef.current;
+    const whiteLayer = whiteLayerRef.current;
     const shimmer = shimmerRectRef.current;
-    if (!el || !shimmer || !base) return;
+    const whiteFlash = whiteFlashRef.current;
+    if (!el || !shimmer || !whiteLayer) return;
 
     let isMounted = true;
+    let fallbackTimeout = null;
+    let holdTimeout = null;
+    const activeAnimations = [];
 
-    // Step 1: Gentle container emergence (1200ms)
-    const fadeAnimation = el.animate(
-      [
-        { opacity: 0, transform: 'scale(0.88)' },
-        { opacity: 1, transform: 'scale(1)' },
-      ],
-      {
-        duration: 1200,
-        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        fill: 'forwards',
-      }
-    );
-
-    // Step 2: Base layer transitions to solid brilliant white across the 2 shimmer cycles
-    const baseColorAnimation = base.animate(
-      [
-        { fill: '#242424' },
-        { fill: '#555555', offset: 0.3 },
-        { fill: '#999999', offset: 0.6 },
-        { fill: '#ffffff', offset: 0.9 },
-        { fill: '#ffffff', offset: 1.0 },
-      ],
-      {
-        duration: 2200,
-        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        fill: 'forwards',
-      }
-    );
-
-    // Step 3: Shimmer beam sweeps from left to right TWICE (2 iterations of 1100ms each)
-    const shimmerAnimation = shimmer.animate(
-      [
-        { transform: 'translateX(-420px)', opacity: 0 },
-        { transform: 'translateX(-120px)', opacity: 1, offset: 0.25 },
-        { transform: 'translateX(180px)', opacity: 1, offset: 0.75 },
-        { transform: 'translateX(450px)', opacity: 0 },
-      ],
-      {
-        duration: 1100,
-        iterations: 2,
-        easing: 'cubic-bezier(0.35, 0, 0.25, 1)',
-        fill: 'forwards',
-      }
-    );
-
-    shimmerAnimation.onfinish = () => {
+    const safeComplete = () => {
       if (!isMounted) return;
+      setIsFinished(true);
+      if (onComplete) onComplete();
+    };
 
-      // Step 4: Steady hold in solid pure white for 800ms
-      const holdTimeout = setTimeout(() => {
+    // Safety watchdog: ensure preloader never hangs indefinitely (e.g. background tab throttling)
+    fallbackTimeout = setTimeout(() => {
+      safeComplete();
+    }, 6500);
+
+    try {
+      // Step 1: Gentle container emergence (1200ms)
+      const fadeAnimation = el.animate(
+        [
+          { opacity: 0, transform: 'scale(0.88)' },
+          { opacity: 1, transform: 'scale(1)' },
+        ],
+        {
+          duration: 1200,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          fill: 'forwards',
+        }
+      );
+      activeAnimations.push(fadeAnimation);
+
+      // Step 2: Solid white layer fades in over the dark metallic base (2200ms)
+      // Uses opacity transition on pure white vector paths for 100% GPU / WebKit compatibility
+      const whiteFadeAnimation = whiteLayer.animate(
+        [
+          { opacity: 0 },
+          { opacity: 0.25, offset: 0.3 },
+          { opacity: 0.65, offset: 0.6 },
+          { opacity: 1, offset: 0.9 },
+          { opacity: 1, offset: 1.0 },
+        ],
+        {
+          duration: 2200,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          fill: 'forwards',
+        }
+      );
+      activeAnimations.push(whiteFadeAnimation);
+
+      // Step 3: Shimmer beam sweeps from left to right TWICE (2 iterations of 1100ms each = 2200ms)
+      const shimmerAnimation = shimmer.animate(
+        [
+          { transform: 'translateX(-420px)', opacity: 0 },
+          { transform: 'translateX(-120px)', opacity: 1, offset: 0.25 },
+          { transform: 'translateX(180px)', opacity: 1, offset: 0.75 },
+          { transform: 'translateX(450px)', opacity: 0 },
+        ],
+        {
+          duration: 1100,
+          iterations: 2,
+          easing: 'cubic-bezier(0.35, 0, 0.25, 1)',
+          fill: 'forwards',
+        }
+      );
+      activeAnimations.push(shimmerAnimation);
+
+      shimmerAnimation.onfinish = () => {
         if (!isMounted) return;
 
-        // Step 5: Cinematic zoom-in (1700ms) directly into the solid white '●'
-        const zoomAnimation = el.animate(
-          [
-            { transform: 'scale(1)', opacity: 1 },
-            { transform: 'scale(700)', opacity: 1 },
-          ],
-          {
-            duration: 1700,
-            easing: 'cubic-bezier(0.65, 0, 0.18, 1)', // Smooth exponential acceleration
-            fill: 'forwards',
-          }
-        );
-
-        zoomAnimation.onfinish = () => {
+        // Step 4: Steady hold in solid pure white (400ms)
+        holdTimeout = setTimeout(() => {
           if (!isMounted) return;
-          setIsFinished(true);
-          if (onComplete) onComplete();
-        };
-      }, 800);
 
-      return () => clearTimeout(holdTimeout);
-    };
+          // Step 5: High-speed cinematic optical zoom directly into the solid white '●'
+          // Fast, explosive exponential curve that rapidly blankets the screen in white
+          const zoomAnimation = el.animate(
+            [
+              { transform: 'scale(1)', opacity: 1 },
+              { transform: 'scale(350)', opacity: 1 },
+            ],
+            {
+              duration: 1100,
+              easing: 'cubic-bezier(0.7, 0, 0.15, 1)', // Fast, punchy exponential rush
+              fill: 'forwards',
+            }
+          );
+          activeAnimations.push(zoomAnimation);
+
+          // White blanket overlay triggers in sync with the high-speed rush
+          if (whiteFlash) {
+            const flashAnimation = whiteFlash.animate(
+              [
+                { opacity: 0 },
+                { opacity: 0, offset: 0.5 },
+                { opacity: 1, offset: 0.9 },
+                { opacity: 1, offset: 1.0 },
+              ],
+              {
+                duration: 1100,
+                easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
+                fill: 'forwards',
+              }
+            );
+            activeAnimations.push(flashAnimation);
+          }
+
+          zoomAnimation.onfinish = () => {
+            if (!isMounted) return;
+            if (fallbackTimeout) clearTimeout(fallbackTimeout);
+            safeComplete();
+          };
+        }, 500);
+      };
+    } catch (err) {
+      // Fallback in case browser does not support Web Animations API
+      console.error('Preloader animation error, triggering fallback:', err);
+      safeComplete();
+    }
 
     return () => {
       isMounted = false;
-      try {
-        fadeAnimation.cancel();
-        baseColorAnimation.cancel();
-        shimmerAnimation.cancel();
-      } catch (e) {
-        // ignore on unmount
-      }
+      if (fallbackTimeout) clearTimeout(fallbackTimeout);
+      if (holdTimeout) clearTimeout(holdTimeout);
+      activeAnimations.forEach(anim => {
+        try {
+          anim.cancel();
+        } catch (e) {
+          // ignore on unmount
+        }
+      });
     };
   }, [onComplete]);
 
@@ -118,14 +164,20 @@ export default function Preloader({ onComplete }) {
 
   return (
     <div
-      ref={backdropRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black overflow-hidden pointer-events-none select-none"
+      className="fixed inset-0 z-[999999] flex items-center justify-center bg-black overflow-hidden pointer-events-auto select-none"
       style={{
         backgroundColor: '#000000',
       }}
     >
+      {/* Full-viewport white blanket layer for seamless handoff during optical zoom */}
+      <div
+        ref={whiteFlashRef}
+        className="absolute inset-0 bg-white pointer-events-none"
+        style={{ opacity: 0 }}
+      />
+
       {/* Centered Scalable Vector "GOV" Container */}
-      <div className="relative flex items-center justify-center w-full h-full">
+      <div className="relative flex items-center justify-center w-full h-full pointer-events-none">
         <div
           ref={logoRef}
           className="flex items-center justify-center"
@@ -148,8 +200,16 @@ export default function Preloader({ onComplete }) {
             }}
           >
             <defs>
-              {/* Exact Geometric Mask of G, ●, and V */}
-              <mask id="govMask">
+              {/* Exact Geometric Mask of G, ●, and V with userSpaceOnUse units for WebKit/Safari compatibility */}
+              <mask
+                id="govMask"
+                maskUnits="userSpaceOnUse"
+                maskContentUnits="userSpaceOnUse"
+                x="0"
+                y="0"
+                width="420"
+                height="160"
+              >
                 {/* Letter 'G' */}
                 <g transform="translate(8.57, 8.57) scale(0.285714)">
                   <path
@@ -203,15 +263,26 @@ export default function Preloader({ onComplete }) {
               </linearGradient>
             </defs>
 
-            {/* Base Layer: Animates from metallic dark to solid pure white */}
+            {/* Base Layer: Metallic dark #242424 */}
             <rect
-              ref={baseRectRef}
               x="0"
               y="0"
               width="420"
               height="160"
               fill="#242424"
               mask="url(#govMask)"
+            />
+
+            {/* Solid Pure White Layer: Fades in smoothly to solid pure white */}
+            <rect
+              ref={whiteLayerRef}
+              x="0"
+              y="0"
+              width="420"
+              height="160"
+              fill="#FFFFFF"
+              mask="url(#govMask)"
+              style={{ opacity: 0, willChange: 'opacity' }}
             />
 
             {/* Shimmer Layer: Sweeping radiant light beam from left to right (2 Cycles) */}

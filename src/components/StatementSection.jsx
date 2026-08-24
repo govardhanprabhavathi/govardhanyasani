@@ -1,11 +1,11 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
-import icon1 from '../icon1.png';
-import icon2 from '../icon2.png';
-import icon3 from '../icon3.png';
-import icon4 from '../icon4.png';
-import icon5 from '../icon5.png';
+import icon1 from '../icon1.webp';
+import icon2 from '../icon2.webp';
+import icon3 from '../icon3.webp';
+import icon4 from '../icon4.webp';
+import icon5 from '../icon5.webp';
 
 /**
  * Tuned Desktop Icon Configuration
