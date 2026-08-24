@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /**
- * Premium GOV Shimmer (Dual Cycle) + Cinematic Optical Zoom Preloader
+ * Premium 1O9 Shimmer (Dual Cycle) + Cinematic Optical Zoom Preloader
  * 
  * - Pure Black Backdrop (#000000) at top-layer z-[999999]
  * - 100% razor-sharp, flat crisp monochrome edges
- * - "GOV" emerges with a gentle fade-in (1200ms)
- * - Electric blue & diamond white shimmer sweeps across G -> ● -> V TWICE (2200ms)
+ * - "1O9" emerges with a gentle fade-in (1200ms)
+ * - Electric blue & diamond white shimmer sweeps across 1 -> ● -> 9 TWICE (2200ms)
  * - Solid white layer smoothly transitions to 100% brilliant white (#FFFFFF)
- * - Holds steady in pure white for 800ms
- * - GPU-safe optical zoom-in (1700ms) into the solid white '●', blanketing the viewport in white
+ * - Holds steady in pure white for 500ms
+ * - GPU-safe optical zoom-in (1100ms) into the solid white '●', blanketing the viewport in white
  * - Full cross-browser SVG mask compatibility (WebKit, Safari, iOS, Chrome, Firefox)
  * - Built-in safety fallback watchdog so it never traps the user on backgrounded tabs or slow devices
  */
@@ -200,7 +200,7 @@ export default function Preloader({ onComplete }) {
             }}
           >
             <defs>
-              {/* Exact Geometric Mask of G, ●, and V with userSpaceOnUse units for WebKit/Safari compatibility */}
+              {/* Exact Geometric Mask of 1, ● (O), and 9 with userSpaceOnUse units for WebKit/Safari compatibility */}
               <mask
                 id="govMask"
                 maskUnits="userSpaceOnUse"
@@ -210,47 +210,52 @@ export default function Preloader({ onComplete }) {
                 width="420"
                 height="160"
               >
-                {/* Letter 'G' */}
-                <g transform="translate(8.57, 8.57) scale(0.285714)">
-                  <path
-                    d="M 250 40 
-                       C 134 40, 40 134, 40 250 
-                       C 40 366, 134 460, 250 460 
-                       C 334 460, 405 410, 436 338 
-                       C 445 316, 450 293, 450 268 
-                       L 450 232 
-                       L 250 232 
-                       L 250 310 
-                       L 368 310 
-                       C 350 355, 305 385, 250 385 
-                       C 175.5 385, 115 324.5, 115 250 
-                       C 115 175.5, 175.5 115, 250 115 
-                       C 287 115, 320 129.5, 344.5 153.5 
-                       L 398 99.5 
-                       C 359 63, 307.5 40, 250 40 Z"
-                    fill="#FFFFFF"
-                  />
-                </g>
+                {/* Digit '1' */}
+                <text
+                  x="130"
+                  y="118"
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
+                  fontWeight="800"
+                  fontSize="120"
+                >
+                  1
+                </text>
 
-                {/* Solid White Filled Circle 'O' */}
+                {/* Center Letter 'O' from Open Sauce Sans */}
+                <text
+                  x="210"
+                  y="118"
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
+                  fontWeight="800"
+                  fontSize="120"
+                >
+                  O
+                </text>
+
+                {/* Solid white fill for inner counter of 'O' */}
                 <circle
                   cx="210"
-                  cy="80"
-                  r="59"
+                  cy="74"
+                  r="37"
                   fill="#FFFFFF"
                 />
 
-                {/* Letter 'V' */}
-                <path
-                  d="M 283 20 
-                     L 312 20 
-                     L 341.5 105 
-                     L 371 20 
-                     L 400 20 
-                     L 355 140 
-                     L 328 140 Z"
+                {/* Digit '9' with matching optical gap from O */}
+                <text
+                  x="306"
+                  y="118"
+                  textAnchor="middle"
                   fill="#FFFFFF"
-                />
+                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
+                  fontWeight="800"
+                  fontSize="120"
+                >
+                  9
+                </text>
               </mask>
 
               {/* Electric Blue Shimmer Light Beam Gradient */}
