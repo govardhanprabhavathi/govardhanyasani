@@ -29,9 +29,15 @@
   }
 }
 
-/* Custom scrollbar in monochrome style */
+/* Custom scrollbar in electric blue style */
+html {
+  scrollbar-color: #0066FF #000000;
+  scrollbar-width: thin;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -39,12 +45,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333333;
+  background: #0066FF;
   border-radius: 9999px;
+  box-shadow: 0 0 8px rgba(0, 102, 255, 0.6);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555555;
+  background: #3388FF;
+  box-shadow: 0 0 12px rgba(0, 102, 255, 0.9);
 }
 
 /* =========================================================
