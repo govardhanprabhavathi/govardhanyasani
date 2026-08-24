@@ -23,7 +23,11 @@ export default function RollingTicker({ isRevealed = true }) {
 
   return (
     <motion.div
-      style={{ y }}
+      style={{ 
+        y,
+        transform: 'translate3d(0, 0, 0)',
+        backfaceVisibility: 'hidden',
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: isRevealed ? 1 : 0 }}
       transition={{ duration: 0.8, delay: 0.2 }}

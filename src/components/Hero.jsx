@@ -25,12 +25,17 @@ export default function Hero({ isRevealed }) {
   return (
     <section className="relative w-full h-screen h-[100dvh] overflow-hidden bg-black select-none font-inter text-white flex items-center justify-center">
       
-      {/* 1. Responsive Background Photography */}
+      {/* 1. Responsive Background Photography with Dedicated GPU Layer */}
       <motion.div 
-        style={{ opacity: bgOpacity }}
+        style={{ 
+          opacity: bgOpacity,
+          transform: 'translate3d(0, 0, 0)',
+          backfaceVisibility: 'hidden',
+          willChange: 'opacity',
+        }}
         className="absolute inset-0 w-full h-full pointer-events-none"
       >
-        <picture className="w-full h-full">
+        <picture className="w-full h-full block">
           <source
             media="(min-width: 1921px), (min-aspect-ratio: 21/9)"
             srcSet={HeroDeskUW}
@@ -42,30 +47,23 @@ export default function Hero({ isRevealed }) {
           <img
             src={HeroMob}
             alt="Govardhan Yasani Portrait"
-            className="w-full h-full object-cover object-center pointer-events-none"
+            className="w-full h-full object-cover object-center pointer-events-none select-none block"
             loading="eager"
-            decoding="async"
+            style={{
+              transform: 'translate3d(0, 0, 0)',
+              backfaceVisibility: 'hidden',
+            }}
           />
         </picture>
       </motion.div>
 
-      {/* 2. Fine Film Grain Overlay */}
+      {/* 
+        2. RESPONSIVE FLOWING BLACK GRADIENT
+      */}
       <div 
-        className="absolute inset-0 opacity-[0.035] pointer-events-none mix-blend-overlay"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
-        }}
-      />
-
-      {/* 
-        3. STATIONARY DOUBLE GRID LINES (Disabled for now)
-      */}
-      {/* Grid lines temporarily disabled */}
-
-      {/* 
-        4. RESPONSIVE FLOWING BLACK GRADIENT
-      */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
+        className="absolute inset-0 pointer-events-none overflow-hidden z-10"
+        style={{ transform: 'translate3d(0, 0, 0)', backfaceVisibility: 'hidden' }}
+      >
         <div 
           className="absolute bottom-0 left-0 right-0 h-24 md:h-20 pointer-events-none"
           style={{
@@ -81,16 +79,18 @@ export default function Hero({ isRevealed }) {
       </div>
 
       {/* 
-        5. White Dissolve Overlay:
+        3. White Dissolve Overlay:
         Fades out smoothly after preloader zoom-in
       */}
       <div
         className={`absolute inset-0 bg-white pointer-events-none transition-opacity duration-1000 ease-out z-40 ${
-          isRevealed ? 'opacity-0' : 'opacity-100'
+          isRevealed ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
         style={{
           transitionDuration: '1400ms',
           transitionTimingFunction: 'cubic-bezier(0.25, 1, 0.5, 1)',
+          visibility: isRevealed ? 'hidden' : 'visible',
+          transitionProperty: 'opacity, visibility',
         }}
       />
     </section>

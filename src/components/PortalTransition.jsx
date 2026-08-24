@@ -62,6 +62,8 @@ export default function PortalTransition() {
           style={{
             y: whiteCircleY,
             scale: whiteCircleScale,
+            transform: 'translate3d(0, 0, 0)',
+            backfaceVisibility: 'hidden',
           }}
           className="absolute inset-0 flex items-center justify-center origin-center will-change-transform pointer-events-none z-0"
         >

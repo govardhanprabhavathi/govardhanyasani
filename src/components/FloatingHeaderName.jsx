@@ -30,7 +30,7 @@ export default function FloatingHeaderName({ isRevealed }) {
 
   return (
     <div
-      className={`fixed inset-0 w-full h-full flex items-center justify-center pointer-events-none z-[9999] transition-opacity duration-1000 ease-out ${
+      className={`fixed inset-0 w-full h-full overflow-hidden flex items-center justify-center pointer-events-none z-[9999] transition-opacity duration-1000 ease-out ${
         isRevealed ? 'opacity-100' : 'opacity-0'
       }`}
       style={{
@@ -38,6 +38,8 @@ export default function FloatingHeaderName({ isRevealed }) {
         color: '#ffffff',
         transitionDuration: '1200ms',
         transitionDelay: '150ms',
+        transform: 'translate3d(0,0,0)',
+        backfaceVisibility: 'hidden',
       }}
     >
       <motion.div
