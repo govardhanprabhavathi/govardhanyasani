@@ -75,41 +75,54 @@ export default function ProjectDisplay({
   const btnScaleRef = useRef(1);
   const btnGroupRef = useRef();
 
-  // Load custom card texture
-  const texture = useTexture(project.image);
-  useMemo(() => {
-    if (texture) {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.minFilter = THREE.LinearMipmapLinearFilter;
-      texture.magFilter = THREE.LinearFilter;
-      texture.generateMipmaps = true;
-      texture.anisotropy = 16;
-      texture.needsUpdate = true;
-    }
-  }, [texture]);
+  // Load custom desktop and mobile card textures
+  const deskTexture = useTexture(project.deskImage || project.image);
+  const mobTexture = useTexture(project.mobImage || project.image);
+  const texture = isMobile ? mobTexture : deskTexture;
 
-  const cardWidth = 12.8;
-  const cardHeight = 7.2;
-  const cardRadius = 0.36;
+  useMemo(() => {
+    [deskTexture, mobTexture].forEach(tex => {
+      if (tex) {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = true;
+        tex.anisotropy = 16;
+        tex.needsUpdate = true;
+      }
+    });
+  }, [deskTexture, mobTexture]);
+
+  // Card dimensions: Desktop is 16:9 (12.8 x 7.2), Mobile is 4:5 vertical (6.4 x 8.0)
+  const cardWidth = isMobile ? 6.4 : 12.8;
+  const cardHeight = isMobile ? 8.0 : 7.2;
+  const cardRadius = isMobile ? 0.28 : 0.36;
 
   // Exact rounded front face geometry with perfect 0..1 UV mapping
   const frontGeo = useMemo(() => {
     return createRoundedRectGeometry(cardWidth, cardHeight, cardRadius, 32);
   }, [cardWidth, cardHeight, cardRadius]);
 
-  // Layout tech stack pills cleanly across 1 or 2 rows
+  // Desktop Content Layout (Right half of 16:9 card)
   const contentStartX = 0.55;
   const contentWidth = 5.25;
 
-  // Dynamic title size based on character count so long titles like "VOYAGER AIRLINES" never overflow
+  // Dynamic title sizes
   const titleFontSize = useMemo(() => {
     const len = (project.name || "").length;
+    if (isMobile) {
+      if (len >= 15) return 0.48;
+      if (len >= 12) return 0.56;
+      if (len >= 10) return 0.62;
+      return 0.70;
+    }
     if (len >= 15) return 0.54;
     if (len >= 12) return 0.62;
     if (len >= 10) return 0.70;
     return 0.76;
-  }, [project.name]);
+  }, [project.name, isMobile]);
 
+  // Desktop Pill Rows
   const pillRows = useMemo(() => {
     const rows = [];
     let currentRow = [];
@@ -117,7 +130,6 @@ export default function ProjectDisplay({
     const maxRowWidth = contentStartX + contentWidth;
 
     (project.tech || []).forEach((t) => {
-      // Dynamic pill width based on text length
       const pillWidth = Math.max(0.88, Math.min(1.65, t.length * 0.08 + 0.38));
       
       if (currentX + pillWidth > maxRowWidth && currentRow.length > 0) {
@@ -142,6 +154,39 @@ export default function ProjectDisplay({
     return rows;
   }, [project.tech, contentStartX, contentWidth]);
 
+  // Mobile Pill Rows (Centered/Left-aligned across top section)
+  const mobPillRows = useMemo(() => {
+    const rows = [];
+    let currentRow = [];
+    const mobStartX = -2.50;
+    const mobMaxWidth = 5.0;
+    let currentX = mobStartX;
+
+    (project.tech || []).forEach((t) => {
+      const pillWidth = Math.max(0.82, Math.min(1.50, t.length * 0.072 + 0.32));
+      
+      if (currentX + pillWidth > mobStartX + mobMaxWidth && currentRow.length > 0) {
+        rows.push(currentRow);
+        currentRow = [];
+        currentX = mobStartX;
+      }
+
+      const centerX = currentX + pillWidth / 2;
+      currentRow.push({
+        text: t,
+        width: pillWidth,
+        centerX: centerX,
+        geo: createRoundedRectPlane(pillWidth, 0.30, 0.06, 12)
+      });
+      currentX += pillWidth + 0.12;
+    });
+
+    if (currentRow.length > 0) {
+      rows.push(currentRow);
+    }
+    return rows;
+  }, [project.tech]);
+
   // Smooth hover physics for button
   useFrame((state, delta) => {
     if (btnGroupRef.current) {
@@ -151,6 +196,7 @@ export default function ProjectDisplay({
     }
   });
 
+  // Desktop Button Specs
   const btnWidth = contentWidth;
   const btnHeight = 0.74;
   const btnCenterX = contentStartX + btnWidth / 2;
@@ -160,12 +206,19 @@ export default function ProjectDisplay({
     return createRoundedRectPlane(btnWidth, btnHeight, 0.12, 16);
   }, [btnWidth, btnHeight]);
 
+  // Mobile Button Specs
+  const mobBtnWidth = 5.0;
+  const mobBtnHeight = 0.68;
+  const mobBtnGeo = useMemo(() => {
+    return createRoundedRectPlane(mobBtnWidth, mobBtnHeight, 0.12, 16);
+  }, [mobBtnWidth, mobBtnHeight]);
+
   return (
     <group 
       ref={groupRef} 
       position={position} 
       rotation={rotation} 
-      scale={isMobile ? 0.64 : 1}
+      scale={isMobile ? 0.72 : 1}
     >
       {/* ========================================================================= */}
       {/* 1. SOLID 3D BACKPLATE                                                     */}
@@ -184,7 +237,7 @@ export default function ProjectDisplay({
       </RoundedBox>
 
       {/* ========================================================================= */}
-      {/* 2. FRONT FACE WITH 100% UNWRAPPED DESKPROJECT ARTWORK TEXTURE             */}
+      {/* 2. FRONT FACE WITH UNWRAPPED 16:9 OR 4:5 ARTWORK TEXTURE                  */}
       {/* ========================================================================= */}
       <mesh 
         geometry={frontGeo} 
@@ -210,136 +263,260 @@ export default function ProjectDisplay({
       </mesh>
 
       {/* ========================================================================= */}
-      {/* 3. RIGHT-SIDE CONTENT OVERLAY: CRISP VECTOR TYPOGRAPHY & SKILL TILES      */}
+      {/* 3. CONTENT OVERLAYS: DESKTOP & MOBILE RESPECTIVE LAYOUTS                  */}
       {/* ========================================================================= */}
-      <group position={[0, 0, 0.015]}>
-        
-        {/* Category / Subtitle */}
-        <Text
-          position={[contentStartX, 2.05, 0.005]}
-          fontSize={0.165}
-          color="#71717A"
-          anchorX="left"
-          anchorY="middle"
-          letterSpacing={0.06}
-          font={FONT_SEMIBOLD}
-          sdfGlyphSize={64}
-          outlineWidth={0}
-          material-toneMapped={false}
-        >
-          {project.category.toUpperCase()}
-        </Text>
-
-        {/* Project Name (Crisp Deep Black with Dynamic Fit) */}
-        <Text
-          position={[contentStartX, 1.44, 0.005]}
-          fontSize={titleFontSize}
-          color="#000000"
-          anchorX="left"
-          anchorY="middle"
-          letterSpacing={-0.035}
-          font={FONT_BLACK}
-          sdfGlyphSize={64}
-          outlineWidth={0}
-          material-toneMapped={false}
-        >
-          {project.name.toUpperCase()}
-        </Text>
-
-        {/* Project Description (Readable & Balanced) */}
-        <Text
-          position={[contentStartX, 0.66, 0.005]}
-          fontSize={0.21}
-          color="#27272A"
-          anchorX="left"
-          anchorY="top"
-          maxWidth={contentWidth}
-          lineHeight={1.42}
-          font={FONT_REGULAR}
-          sdfGlyphSize={64}
-          outlineWidth={0}
-          material-toneMapped={false}
-        >
-          {project.desc}
-        </Text>
-
-        {/* Skills / Tech Stack Tiles (Clean 2D Flat Rounded Pills - NO double lines) */}
-        {pillRows.map((row, rIdx) => {
-          const rowY = pillRows.length === 1 ? -0.88 : -0.68 - rIdx * 0.46;
-          return (
-            <group key={rIdx} position={[0, rowY, 0.005]}>
-              {row.map((pill, pIdx) => (
-                <group key={pIdx} position={[pill.centerX, 0, 0]}>
-                  {/* Flat Clean Pill Background */}
-                  <mesh geometry={pill.geo} position={[0, 0, 0]}>
-                    <meshBasicMaterial color="#EDF0F4" toneMapped={false} />
-                  </mesh>
-                  {/* Pill Text */}
-                  <Text
-                    position={[0, 0, 0.005]}
-                    fontSize={0.125}
-                    color="#1E293B"
-                    anchorX="center"
-                    anchorY="middle"
-                    letterSpacing={0.035}
-                    font={FONT_BOLD}
-                    sdfGlyphSize={64}
-                    outlineWidth={0}
-                    material-toneMapped={false}
-                  >
-                    {pill.text.toUpperCase()}
-                  </Text>
-                </group>
-              ))}
-            </group>
-          );
-        })}
-
-        {/* Action Button (Clean 2D Flat Rounded Action Button - NO double lines) */}
-        <group 
-          ref={btnGroupRef}
-          position={[btnCenterX, btnCenterY, 0.01]}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setBtnHovered(true);
-            document.body.style.cursor = 'pointer';
-          }}
-          onPointerOut={(e) => {
-            e.stopPropagation();
-            setBtnHovered(false);
-            document.body.style.cursor = 'auto';
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            window.open(project.link, '_blank');
-          }}
-        >
-          {/* Main Flat Button Body */}
-          <mesh geometry={btnGeo} position={[0, 0, 0]}>
-            <meshBasicMaterial 
-              color={btnHovered ? "#18181B" : "#000000"} 
-              toneMapped={false} 
-            />
-          </mesh>
-
-          {/* Button Text */}
+      {isMobile ? (
+        /* ================= MOBILE 4:5 CARD OVERLAY LAYOUT ================= */
+        <group position={[0, 0, 0.015]}>
+          
+          {/* Top Right Serial Number (01, 02, etc.) */}
           <Text
-            position={[0, 0, 0.005]}
-            fontSize={0.25}
-            color="#FFFFFF"
-            anchorX="center"
-            anchorY="middle"
-            letterSpacing={0.065}
-            font={FONT_BOLD}
+            position={[2.45, 3.42, 0.005]}
+            fontSize={0.28}
+            color="#000000"
+            anchorX="right"
+            anchorY="top"
+            font={FONT_MEDIUM}
             sdfGlyphSize={64}
             outlineWidth={0}
             material-toneMapped={false}
           >
-            {project.buttonLabel.toUpperCase()}
+            {project.number}
           </Text>
-        </group>
 
-      </group>
+          {/* Project Title */}
+          <Text
+            position={[-2.50, 2.30, 0.005]}
+            fontSize={titleFontSize}
+            color="#000000"
+            anchorX="left"
+            anchorY="middle"
+            letterSpacing={-0.035}
+            font={FONT_BLACK}
+            sdfGlyphSize={64}
+            outlineWidth={0}
+            material-toneMapped={false}
+          >
+            {project.name.toUpperCase()}
+          </Text>
+
+          {/* Project Description */}
+          <Text
+            position={[-2.50, 1.70, 0.005]}
+            fontSize={0.195}
+            color="#18181B"
+            anchorX="left"
+            anchorY="top"
+            maxWidth={5.0}
+            lineHeight={1.38}
+            font={FONT_REGULAR}
+            sdfGlyphSize={64}
+            outlineWidth={0}
+            material-toneMapped={false}
+          >
+            {project.desc}
+          </Text>
+
+          {/* Skills / Tech Stack Pills */}
+          {mobPillRows.map((row, rIdx) => {
+            const rowY = mobPillRows.length === 1 ? 0.38 : 0.50 - rIdx * 0.40;
+            return (
+              <group key={rIdx} position={[0, rowY, 0.005]}>
+                {row.map((pill, pIdx) => (
+                  <group key={pIdx} position={[pill.centerX, 0, 0]}>
+                    <mesh geometry={pill.geo} position={[0, 0, 0]}>
+                      <meshBasicMaterial color="#EDF0F4" toneMapped={false} />
+                    </mesh>
+                    <Text
+                      position={[0, 0, 0.005]}
+                      fontSize={0.11}
+                      color="#1E293B"
+                      anchorX="center"
+                      anchorY="middle"
+                      letterSpacing={0.03}
+                      font={FONT_BOLD}
+                      sdfGlyphSize={64}
+                      outlineWidth={0}
+                      material-toneMapped={false}
+                    >
+                      {pill.text.toUpperCase()}
+                    </Text>
+                  </group>
+                ))}
+              </group>
+            );
+          })}
+
+          {/* Action Button */}
+          <group 
+            ref={btnGroupRef}
+            position={[0, -0.45, 0.01]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setBtnHovered(true);
+              document.body.style.cursor = 'pointer';
+            }}
+            onPointerOut={(e) => {
+              e.stopPropagation();
+              setBtnHovered(false);
+              document.body.style.cursor = 'auto';
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open(project.link, '_blank');
+            }}
+          >
+            <mesh geometry={mobBtnGeo} position={[0, 0, 0]}>
+              <meshBasicMaterial 
+                color={btnHovered ? "#18181B" : "#000000"} 
+                toneMapped={false} 
+              />
+            </mesh>
+
+            <Text
+              position={[0, 0, 0.005]}
+              fontSize={0.23}
+              color="#FFFFFF"
+              anchorX="center"
+              anchorY="middle"
+              letterSpacing={0.06}
+              font={FONT_BOLD}
+              sdfGlyphSize={64}
+              outlineWidth={0}
+              material-toneMapped={false}
+            >
+              {project.buttonLabel.toUpperCase()}
+            </Text>
+          </group>
+
+        </group>
+      ) : (
+        /* ================= DESKTOP 16:9 CARD OVERLAY LAYOUT ================= */
+        <group position={[0, 0, 0.015]}>
+          
+          {/* Category / Subtitle */}
+          <Text
+            position={[contentStartX, 2.05, 0.005]}
+            fontSize={0.165}
+            color="#71717A"
+            anchorX="left"
+            anchorY="middle"
+            letterSpacing={0.06}
+            font={FONT_SEMIBOLD}
+            sdfGlyphSize={64}
+            outlineWidth={0}
+            material-toneMapped={false}
+          >
+            {project.category.toUpperCase()}
+          </Text>
+
+          {/* Project Name */}
+          <Text
+            position={[contentStartX, 1.44, 0.005]}
+            fontSize={titleFontSize}
+            color="#000000"
+            anchorX="left"
+            anchorY="middle"
+            letterSpacing={-0.035}
+            font={FONT_BLACK}
+            sdfGlyphSize={64}
+            outlineWidth={0}
+            material-toneMapped={false}
+          >
+            {project.name.toUpperCase()}
+          </Text>
+
+          {/* Project Description */}
+          <Text
+            position={[contentStartX, 0.66, 0.005]}
+            fontSize={0.21}
+            color="#27272A"
+            anchorX="left"
+            anchorY="top"
+            maxWidth={contentWidth}
+            lineHeight={1.42}
+            font={FONT_REGULAR}
+            sdfGlyphSize={64}
+            outlineWidth={0}
+            material-toneMapped={false}
+          >
+            {project.desc}
+          </Text>
+
+          {/* Skills / Tech Stack Tiles */}
+          {pillRows.map((row, rIdx) => {
+            const rowY = pillRows.length === 1 ? -0.88 : -0.68 - rIdx * 0.46;
+            return (
+              <group key={rIdx} position={[0, rowY, 0.005]}>
+                {row.map((pill, pIdx) => (
+                  <group key={pIdx} position={[pill.centerX, 0, 0]}>
+                    <mesh geometry={pill.geo} position={[0, 0, 0]}>
+                      <meshBasicMaterial color="#EDF0F4" toneMapped={false} />
+                    </mesh>
+                    <Text
+                      position={[0, 0, 0.005]}
+                      fontSize={0.125}
+                      color="#1E293B"
+                      anchorX="center"
+                      anchorY="middle"
+                      letterSpacing={0.035}
+                      font={FONT_BOLD}
+                      sdfGlyphSize={64}
+                      outlineWidth={0}
+                      material-toneMapped={false}
+                    >
+                      {pill.text.toUpperCase()}
+                    </Text>
+                  </group>
+                ))}
+              </group>
+            );
+          })}
+
+          {/* Action Button */}
+          <group 
+            ref={btnGroupRef}
+            position={[btnCenterX, btnCenterY, 0.01]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setBtnHovered(true);
+              document.body.style.cursor = 'pointer';
+            }}
+            onPointerOut={(e) => {
+              e.stopPropagation();
+              setBtnHovered(false);
+              document.body.style.cursor = 'auto';
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open(project.link, '_blank');
+            }}
+          >
+            <mesh geometry={btnGeo} position={[0, 0, 0]}>
+              <meshBasicMaterial 
+                color={btnHovered ? "#18181B" : "#000000"} 
+                toneMapped={false} 
+              />
+            </mesh>
+
+            <Text
+              position={[0, 0, 0.005]}
+              fontSize={0.25}
+              color="#FFFFFF"
+              anchorX="center"
+              anchorY="middle"
+              letterSpacing={0.065}
+              font={FONT_BOLD}
+              sdfGlyphSize={64}
+              outlineWidth={0}
+              material-toneMapped={false}
+            >
+              {project.buttonLabel.toUpperCase()}
+            </Text>
+          </group>
+
+        </group>
+      )}
 
     </group>
   );

@@ -72,7 +72,7 @@ export default function ProjectsBentoSection() {
 
             <div className="pt-3 sm:pt-4 space-y-1.5 sm:space-y-2">
               <a
-                href={githubProfileUrl}
+                href="https://github.com/govardhanprabhavathi/aircanvas"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-1.5 sm:py-2.5 px-2.5 sm:px-4 rounded-lg sm:rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white text-[11px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
@@ -82,7 +82,7 @@ export default function ProjectsBentoSection() {
               </a>
 
               <a
-                href={previousPortfolioUrl}
+                href="https://aircanvas-two.vercel.app"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-1.5 sm:py-2.5 px-2.5 sm:px-4 rounded-lg sm:rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white text-[11px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
@@ -117,7 +117,7 @@ export default function ProjectsBentoSection() {
 
             <div className="pt-3 sm:pt-4 space-y-1.5 sm:space-y-2">
               <a
-                href={githubProfileUrl}
+                href="https://github.com/govardhanprabhavathi/visionglobe"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-1.5 sm:py-2.5 px-2.5 sm:px-4 rounded-lg sm:rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white text-[11px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
@@ -127,7 +127,7 @@ export default function ProjectsBentoSection() {
               </a>
 
               <a
-                href={previousPortfolioUrl}
+                href="https://visionglobe.vercel.app"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-1.5 sm:py-2.5 px-2.5 sm:px-4 rounded-lg sm:rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white text-[11px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
@@ -263,7 +263,7 @@ export default function ProjectsBentoSection() {
             {/* Red Action Button */}
             <div className="w-full sm:w-auto shrink-0 pt-1 sm:pt-0">
               <a
-                href={previousPortfolioUrl}
+                href="https://www.pixcross.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 rounded-full bg-[#FF3333] hover:bg-[#E60000] text-white text-xs sm:text-sm font-bold shadow-[0_4px_20px_rgba(255,51,51,0.35)] transition cursor-pointer"

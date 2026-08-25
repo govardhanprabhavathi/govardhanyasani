@@ -92,7 +92,7 @@ export default function ProjectRoom3D() {
   });
 
   return (
-    <section ref={containerRef} id="3d-room" className="relative w-full h-[650vh] bg-black">
+    <section ref={containerRef} id="3d-room" className={`relative w-full ${isMobile ? 'h-[480vh]' : 'h-[650vh]'} bg-black`}>
       {/* Sticky Fullscreen 3D Viewport */}
       <div className="sticky top-0 w-full h-screen overflow-hidden bg-black select-none">
         
@@ -117,7 +117,7 @@ export default function ProjectRoom3D() {
           style={{ width: '100%', height: '100%', background: '#000000' }}
         >
           <color attach="background" args={['#000000']} />
-          <fog attach="fog" args={['#000000', 22, 70]} />
+          <fog attach="fog" args={['#000000', isMobile ? 15 : 22, isMobile ? 50 : 70]} />
           
           <ambientLight intensity={0.5} />
           <directionalLight position={[5, 10, 5]} intensity={0.9} color="#FFFFFF" />

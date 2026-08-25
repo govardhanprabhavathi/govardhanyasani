@@ -213,25 +213,48 @@ html {
   }
 }
 
-/* Rolling Marquee Ticker */
-@keyframes rollingTicker {
+/* Rolling Marquee Tickers (Left & Right) */
+@keyframes rollingTickerLeft {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes rollingTickerRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .animate-rolling-ticker {
   display: flex;
   width: max-content;
-  animation: rollingTicker 30s linear infinite;
+  animation: rollingTickerLeft 30s linear infinite;
   will-change: transform;
 }
 
 .animate-rolling-ticker:hover {
   animation-play-state: paused;
+}
+
+.animate-rolling-left {
+  display: flex;
+  width: max-content;
+  animation: rollingTickerLeft 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-rolling-right {
+  display: flex;
+  width: max-content;
+  animation: rollingTickerRight 28s linear infinite;
+  will-change: transform;
 }
 
 /* Scrollbar utilities for Friday assistant */

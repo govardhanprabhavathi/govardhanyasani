@@ -16,11 +16,18 @@ export const GOVARDHAN_PROFILE = {
     email: "govardhanprabhavathi@gmail.com",
     phone: "+91 7981869172",
     links: {
-      portfolio: "https://govardhanprabhavathi.github.io/portfolio",
+      portfolio: "https://govardhanyasani.vercel.app",
+      previousPortfolio: "https://govardhanprabhavathi.github.io/portfolio",
       github: "https://github.com/govardhanprabhavathi",
       linkedin: "https://www.linkedin.com/in/govardhan-yasani",
       agency: "https://www.pixcross.com",
-      rotaractClub: "https://rotaractbangalorewarriors.in"
+      rotaractClub: "https://rotaractbangalorewarriors.in",
+      airCanvas: "https://aircanvas-two.vercel.app",
+      visionGlobe: "https://visionglobe.vercel.app",
+      gmailAssistant: "https://gmail-asst.vercel.app",
+      andhraTreats: "https://andhratreats.vercel.app",
+      weddingWebsite: "https://rajeev-madhuri-wedding.vercel.app",
+      trendsLivingSpaces: "https://trendslivingspaces.vercel.app"
     }
   },
 

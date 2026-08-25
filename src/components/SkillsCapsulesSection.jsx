@@ -150,6 +150,36 @@ function SkillCapsule({ skill, index, total, scrollYProgress }) {
   );
 }
 
+const TOP_ROLLING_SKILLS = [
+  "PYTHON",
+  "REACT.JS",
+  "SYSTEM DESIGN",
+  "THREE.JS / WEBGL",
+  "GEMINI 2.5 FLASH",
+  "AGENTIC AI WORKFLOWS",
+  "PYTORCH / ML",
+  "JAVASCRIPT (ES6+)",
+  "JAVA",
+  "NODE.JS & EXPRESS",
+  "DOCKER / CI-CD",
+  "KOTLIN NATIVE"
+];
+
+const BOTTOM_ROLLING_SKILLS = [
+  "FULL-STACK ENGINEERING",
+  "GOOGLE CLOUD PLATFORM",
+  "COMPUTER VISION",
+  "OPENCV",
+  "TAILWIND CSS",
+  "FRAMER MOTION",
+  "MONGODB & SQL",
+  "UI/UX DESIGN",
+  "FIGMA",
+  "VERCEL & CLOUDFLARE",
+  "REST & GRAPHQL APIS",
+  "GIT & GITHUB"
+];
+
 export default function SkillsCapsulesSection() {
   const containerRef = useRef(null);
 
@@ -179,44 +209,121 @@ export default function SkillsCapsulesSection() {
       ref={containerRef} 
       className="relative w-full h-[320vh] bg-black text-white font-inter select-none"
     >
-      {/* Sticky Viewport Container */}
-      <div className="sticky top-0 w-full h-screen overflow-hidden flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 bg-black">
+      {/* Sticky Viewport Container with top/bottom padding to clear floating header & screen edges */}
+      <div className="sticky top-0 w-full h-screen overflow-hidden flex flex-col justify-between items-center pt-14 sm:pt-16 md:pt-20 pb-8 sm:pb-12 md:pb-16 bg-black">
         
-        {/* Section Header with Blue & White Scroll Fill Effect */}
-        <div className="text-center mb-8 sm:mb-10 md:mb-12">
-          <p 
-            className="text-[11px] sm:text-xs font-mono uppercase tracking-widest text-zinc-500 mb-2.5"
-          >
-            Technical Stack & Capabilities
-          </p>
-          <h2 
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight"
-            style={{ letterSpacing: '-0.035em' }}
-          >
-            {titleWords.map((word, wordIdx) => (
-              <TitleWord
-                key={wordIdx}
-                word={word}
-                wordIndex={wordIdx}
-                words={titleWords}
-                scrollYProgress={smoothProgress}
-                letterOffset={wordOffsets[wordIdx]}
-              />
-            ))}
-          </h2>
+        {/* ========================================================= */}
+        {/* TOP ROLLING TEXT CONTAINER (White, Rolls Left)            */}
+        {/* ========================================================= */}
+        <div className="w-full bg-white text-black py-2 sm:py-2.5 overflow-hidden shadow-[0_2px_20px_rgba(255,255,255,0.15)] z-20 select-none">
+          <div className="relative w-full flex items-center overflow-hidden">
+            <div className="animate-rolling-left flex items-center whitespace-nowrap">
+              {/* Loop Instance 1 */}
+              <div className="flex items-center space-x-6 sm:space-x-8 pr-6 sm:pr-8">
+                {TOP_ROLLING_SKILLS.map((skill, i) => (
+                  <React.Fragment key={`top-1-${i}`}>
+                    <span className="text-[11px] sm:text-xs md:text-sm font-extrabold tracking-wider text-black">
+                      {skill}
+                    </span>
+                    <span className="text-[#0066FF] text-[10px] sm:text-xs" aria-hidden="true">
+                      ✦
+                    </span>
+                  </React.Fragment>
+                ))}
+              </div>
+              {/* Loop Instance 2 (Seamless Infinite Loop) */}
+              <div className="flex items-center space-x-6 sm:space-x-8 pr-6 sm:pr-8" aria-hidden="true">
+                {TOP_ROLLING_SKILLS.map((skill, i) => (
+                  <React.Fragment key={`top-2-${i}`}>
+                    <span className="text-[11px] sm:text-xs md:text-sm font-extrabold tracking-wider text-black">
+                      {skill}
+                    </span>
+                    <span className="text-[#0066FF] text-[10px] sm:text-xs" aria-hidden="true">
+                      ✦
+                    </span>
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Organic Masonry Capsule Cluster (Shuffled Organic Distribution) */}
-        <div className="max-w-4xl lg:max-w-5xl w-full flex flex-wrap justify-center items-center gap-2 sm:gap-2.5 md:gap-3 py-2">
-          {SKILLS_DATA.map((skill, index) => (
-            <SkillCapsule
-              key={index}
-              skill={skill}
-              index={index}
-              total={SKILLS_DATA.length}
-              scrollYProgress={smoothProgress}
-            />
-          ))}
+        {/* ========================================================= */}
+        {/* CENTER: SECTION HEADER + SKILLS CAPSULES CLUSTER          */}
+        {/* ========================================================= */}
+        <div className="w-full flex-1 flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 py-4 sm:py-6 overflow-hidden">
+          {/* Section Header with Blue & White Scroll Fill Effect */}
+          <div className="text-center mb-6 sm:mb-8 md:mb-10">
+            <p 
+              className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-zinc-500 mb-2 sm:mb-2.5"
+            >
+              Technical Stack & Capabilities
+            </p>
+            <h2 
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight"
+              style={{ letterSpacing: '-0.035em' }}
+            >
+              {titleWords.map((word, wordIdx) => (
+                <TitleWord
+                  key={wordIdx}
+                  word={word}
+                  wordIndex={wordIdx}
+                  words={titleWords}
+                  scrollYProgress={smoothProgress}
+                  letterOffset={wordOffsets[wordIdx]}
+                />
+              ))}
+            </h2>
+          </div>
+
+          {/* Organic Masonry Capsule Cluster */}
+          <div className="max-w-4xl lg:max-w-5xl w-full flex flex-wrap justify-center items-center gap-1.5 sm:gap-2.5 md:gap-3 py-1 sm:py-2">
+            {SKILLS_DATA.map((skill, index) => (
+              <SkillCapsule
+                key={index}
+                skill={skill}
+                index={index}
+                total={SKILLS_DATA.length}
+                scrollYProgress={smoothProgress}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* ========================================================= */}
+        {/* BOTTOM ROLLING TEXT CONTAINER (Electric Blue, Rolls Right) */}
+        {/* ========================================================= */}
+        <div className="w-full bg-[#0066FF] text-white py-2 sm:py-2.5 overflow-hidden shadow-[0_4px_24px_rgba(0,102,255,0.35)] z-20 select-none">
+          <div className="relative w-full flex items-center overflow-hidden">
+            <div className="animate-rolling-right flex items-center whitespace-nowrap">
+              {/* Loop Instance 1 */}
+              <div className="flex items-center space-x-6 sm:space-x-8 pr-6 sm:pr-8">
+                {BOTTOM_ROLLING_SKILLS.map((skill, i) => (
+                  <React.Fragment key={`bot-1-${i}`}>
+                    <span className="text-[11px] sm:text-xs md:text-sm font-extrabold tracking-wider text-white">
+                      {skill}
+                    </span>
+                    <span className="text-white/80 text-[10px] sm:text-xs" aria-hidden="true">
+                      ✦
+                    </span>
+                  </React.Fragment>
+                ))}
+              </div>
+              {/* Loop Instance 2 (Seamless Infinite Loop) */}
+              <div className="flex items-center space-x-6 sm:space-x-8 pr-6 sm:pr-8" aria-hidden="true">
+                {BOTTOM_ROLLING_SKILLS.map((skill, i) => (
+                  <React.Fragment key={`bot-2-${i}`}>
+                    <span className="text-[11px] sm:text-xs md:text-sm font-extrabold tracking-wider text-white">
+                      {skill}
+                    </span>
+                    <span className="text-white/80 text-[10px] sm:text-xs" aria-hidden="true">
+                      ✦
+                    </span>
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
       </div>
