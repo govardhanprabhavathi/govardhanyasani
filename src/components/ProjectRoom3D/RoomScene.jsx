@@ -100,19 +100,18 @@ export const PROJECTS_DATA = [
 ];
 
 export default function RoomScene({ scrollYProgress, isMobile }) {
-  // Completely Independent Flight Paths:
-  // Desktop: Exact deployed smooth curved flight path
-  // Mobile: Alternating curvy FPV flight path (Right -> Left -> Right -> Left)
+  // Completely Synchronized Flight Paths:
+  // Desktop & Mobile both follow the same graceful cinematic S-curve corridor choreography:
+  // Intro (Center High) -> 01 Left -> 02 Right -> 03 Left -> 04 Right -> 05 Left -> 06 Center Finale
   const { flightPath } = useMemo(() => {
     const waypoints = isMobile ? [
-      new THREE.Vector3(0, 2.2, 8),        // 00: Intro entrance centered high
-      new THREE.Vector3(0, 1.4, 1),        // Intro glide through center
-      new THREE.Vector3(1.2, 0.4, -16),    // 01: FisherBowl (Swoops right)
-      new THREE.Vector3(-1.4, 1.8, -32),   // 02: Pixcross (Climbs high left)
-      new THREE.Vector3(1.4, -0.6, -48),   // 03: AirMouse 2.0 (Dives low right)
-      new THREE.Vector3(-1.3, 1.2, -64),   // 04: PixInspect (Glides mid left)
-      new THREE.Vector3(1.3, 2.2, -80),    // 05: VisionGlobe (Soars high right)
-      new THREE.Vector3(-1.2, 0.4, -96),   // 06: Voyager (Glides into left finale)
+      new THREE.Vector3(0, 2.8, 10),       // 00: Entrance (High angle view down corridor)
+      new THREE.Vector3(-0.6, 0.4, -18),   // 01: FisherBowl (Swoops down & left)
+      new THREE.Vector3(0.7, 2.0, -36),    // 02: Pixcross (Climbs up & right)
+      new THREE.Vector3(-0.7, -0.6, -54),  // 03: AirMouse 2.0 (Dives low & left)
+      new THREE.Vector3(0.6, 1.2, -72),    // 04: PixInspect (Glides mid-right)
+      new THREE.Vector3(-0.6, 2.4, -90),   // 05: VisionGlobe (Soars high-left)
+      new THREE.Vector3(0, 0.4, -108),     // 06: Voyager (Descends centered into grand finale)
     ] : [
       new THREE.Vector3(0, 3.2, 10),       // 00: Entrance (High angle)
       new THREE.Vector3(-1.2, 0.4, -20),   // 01: FisherBowl (Swoops down & left)
@@ -144,22 +143,22 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
     flightPath.getPoint(p, targetCamPos);
 
     // Look-ahead targeting (FPV drone looks forward along its flight curve)
-    const lookAheadP = Math.min(1, p + (isMobile ? 0.045 : 0.035));
+    const lookAheadP = Math.min(1, p + 0.035);
     flightPath.getPoint(lookAheadP, targetLookAt);
 
     // Velocity tangent for clean drone banking
     flightPath.getTangent(p, tangent);
 
-    // Exponential smoothing
-    const smoothFactor = 1 - Math.exp(-7 * delta);
+    // Exponential smoothing for buttery motion on 60/90/120Hz screens
+    const smoothFactor = 1 - Math.exp(-8 * delta);
     currentCamPos.lerp(targetCamPos, smoothFactor);
     state.camera.position.copy(currentCamPos);
 
     currentLookAt.lerp(targetLookAt, smoothFactor);
     state.camera.lookAt(currentLookAt);
 
-    // Drone banking roll
-    const rollAngle = -tangent.x * (isMobile ? 0.10 : 0.08);
+    // Subtle, clean drone banking roll
+    const rollAngle = -tangent.x * 0.07;
     state.camera.rotation.z = rollAngle;
   });
 
@@ -168,10 +167,10 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
       {/* ========================================================================= */}
       {/* 00: ENTRANCE INTRO (NEGATIVE BLENDING EFFECT & PERFECT CENTER)             */}
       {/* ========================================================================= */}
-      <group position={[0, isMobile ? 1.2 : 1.4, 0]}>
+      <group position={[0, isMobile ? 1.4 : 1.4, 0]}>
         <Text
-          position={[0, isMobile ? 0.6 : 0.8, 0]}
-          fontSize={isMobile ? 0.85 : 1.4}
+          position={[0, isMobile ? 0.7 : 0.8, 0]}
+          fontSize={isMobile ? 0.95 : 1.4}
           color="#FFFFFF"
           anchorX="center"
           anchorY="middle"
@@ -188,7 +187,7 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
         </Text>
         <Text
           position={[0, isMobile ? -0.15 : -0.2, 0]}
-          fontSize={isMobile ? 0.20 : 0.26}
+          fontSize={isMobile ? 0.22 : 0.26}
           color="#FFFFFF"
           anchorX="center"
           anchorY="middle"
@@ -207,67 +206,67 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
 
       {/* ========================================================================= */}
       {/* 01: FISHERBOWL                                                            */}
-      {/* Desktop: Left at [-4.6, 0.4, -20] | Mobile: Right at [1.0, 0.4, -16]     */}
+      {/* Desktop: Left at [-4.6, 0.4, -20] | Mobile: Left at [-2.0, 0.4, -18]      */}
       {/* ========================================================================= */}
       <ProjectDisplay 
         project={PROJECTS_DATA[0]} 
-        position={isMobile ? [1.0, 0.4, -16] : [-4.6, 0.4, -20]} 
-        rotation={isMobile ? [0, -0.16, 0] : [0, Math.PI / 10, 0]}
+        position={isMobile ? [-2.0, 0.4, -18] : [-4.6, 0.4, -20]} 
+        rotation={isMobile ? [0, 0.18, 0] : [0, Math.PI / 10, 0]}
         isMobile={isMobile}
       />
 
       {/* ========================================================================= */}
       {/* 02: PIXCROSS                                                              */}
-      {/* Desktop: Right at [4.6, 2.0, -50] | Mobile: Left at [-1.0, 1.8, -32]      */}
+      {/* Desktop: Right at [4.6, 2.0, -50] | Mobile: Right at [2.0, 2.0, -36]      */}
       {/* ========================================================================= */}
       <ProjectDisplay 
         project={PROJECTS_DATA[1]} 
-        position={isMobile ? [-1.0, 1.8, -32] : [4.6, 2.0, -50]} 
-        rotation={isMobile ? [0, 0.16, 0] : [0, -Math.PI / 10, 0]}
+        position={isMobile ? [2.0, 2.0, -36] : [4.6, 2.0, -50]} 
+        rotation={isMobile ? [0, -0.18, 0] : [0, -Math.PI / 10, 0]}
         isMobile={isMobile}
       />
 
       {/* ========================================================================= */}
       {/* 03: AIRMOUSE 2.0                                                          */}
-      {/* Desktop: Left at [-4.6, -0.6, -80] | Mobile: Right at [1.0, -0.6, -48]    */}
+      {/* Desktop: Left at [-4.6, -0.6, -80] | Mobile: Left at [-2.0, -0.6, -54]    */}
       {/* ========================================================================= */}
       <ProjectDisplay 
         project={PROJECTS_DATA[2]} 
-        position={isMobile ? [1.0, -0.6, -48] : [-4.6, -0.6, -80]} 
-        rotation={isMobile ? [0, -0.16, 0] : [0, Math.PI / 10, 0]}
+        position={isMobile ? [-2.0, -0.6, -54] : [-4.6, -0.6, -80]} 
+        rotation={isMobile ? [0, 0.18, 0] : [0, Math.PI / 10, 0]}
         isMobile={isMobile}
       />
 
       {/* ========================================================================= */}
       {/* 04: PIXINSPECT                                                            */}
-      {/* Desktop: Right at [4.6, 1.2, -110] | Mobile: Left at [-1.0, 1.2, -64]    */}
+      {/* Desktop: Right at [4.6, 1.2, -110] | Mobile: Right at [2.0, 1.2, -72]     */}
       {/* ========================================================================= */}
       <ProjectDisplay 
         project={PROJECTS_DATA[3]} 
-        position={isMobile ? [-1.0, 1.2, -64] : [4.6, 1.2, -110]} 
-        rotation={isMobile ? [0, 0.16, 0] : [0, -Math.PI / 10, 0]}
+        position={isMobile ? [2.0, 1.2, -72] : [4.6, 1.2, -110]} 
+        rotation={isMobile ? [0, -0.18, 0] : [0, -Math.PI / 10, 0]}
         isMobile={isMobile}
       />
 
       {/* ========================================================================= */}
       {/* 05: VISIONGLOBE                                                           */}
-      {/* Desktop: Left at [-4.6, 2.4, -140] | Mobile: Right at [1.0, 2.2, -80]    */}
+      {/* Desktop: Left at [-4.6, 2.4, -140] | Mobile: Left at [-2.0, 2.4, -90]     */}
       {/* ========================================================================= */}
       <ProjectDisplay 
         project={PROJECTS_DATA[4]} 
-        position={isMobile ? [1.0, 2.2, -80] : [-4.6, 2.4, -140]} 
-        rotation={isMobile ? [0, -0.16, 0] : [0, Math.PI / 10, 0]}
+        position={isMobile ? [-2.0, 2.4, -90] : [-4.6, 2.4, -140]} 
+        rotation={isMobile ? [0, 0.18, 0] : [0, Math.PI / 10, 0]}
         isMobile={isMobile}
       />
 
       {/* ========================================================================= */}
       {/* 06: VOYAGER                                                               */}
-      {/* Desktop: Center at [0, 0.6, -170] | Mobile: Left at [-1.0, 0.4, -96]     */}
+      {/* Desktop: Center at [0, 0.6, -170] | Mobile: Center at [0, 0.4, -108]      */}
       {/* ========================================================================= */}
       <ProjectDisplay 
         project={PROJECTS_DATA[5]} 
-        position={isMobile ? [-1.0, 0.4, -96] : [0, 0.6, -170]} 
-        rotation={isMobile ? [0, 0.16, 0] : [0, 0, 0]}
+        position={isMobile ? [0, 0.4, -108] : [0, 0.6, -170]} 
+        rotation={isMobile ? [0, 0, 0] : [0, 0, 0]}
         isMobile={isMobile}
       />
 

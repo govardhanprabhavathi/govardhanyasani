@@ -92,12 +92,26 @@ export default function PortalTransition() {
           style={{
             opacity: contentOpacity,
           }}
-          className="relative z-10 w-full h-full flex flex-col justify-between pt-32 sm:pt-36 md:pt-24 pb-0 pointer-events-none will-change-transform overflow-hidden"
+          className="relative z-10 w-full h-full flex flex-col justify-between pt-20 sm:pt-24 md:pt-20 pb-0 pointer-events-none will-change-transform overflow-hidden"
         >
           
           {/* ================= UPPER SECTION: 3-LINE KINETIC ROLLING TYPOGRAPHY ================= */}
           <div className="w-full flex-shrink-0 flex flex-col gap-1 sm:gap-1.5 md:gap-1 overflow-hidden pointer-events-none">
             
+            {/* Small "Building" Text (Same font & styling as Govardhan Header Name) */}
+            <div className="w-full flex items-center justify-center mb-0.5 sm:mb-1">
+              <span
+                className="text-xs sm:text-sm md:text-base font-bold tracking-tight text-black select-none leading-none inline-block"
+                style={{
+                  letterSpacing: '-0.025em',
+                  fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif',
+                  color: '#000000',
+                }}
+              >
+                Building
+              </span>
+            </div>
+
             {/* Line 1: INTELLIGENCE (Left to Right) */}
             <motion.div
               style={{ x: rollLeftToRight }}
