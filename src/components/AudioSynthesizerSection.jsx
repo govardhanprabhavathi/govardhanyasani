@@ -187,7 +187,9 @@ export default function AudioSynthesizerSection() {
       }
 
       ctx.stroke();
-      animationFrameId = requestAnimationFrame(render);
+      if (isPlaying) {
+        animationFrameId = requestAnimationFrame(render);
+      }
     };
 
     render();

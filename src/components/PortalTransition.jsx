@@ -183,11 +183,11 @@ export default function PortalTransition() {
           </div>
 
           {/* ================= LOWER SECTION: EXPANDED RESPONSIVE GIF ================= */}
-          <div className="flex-shrink-0 md:flex-1 w-full flex items-end justify-center px-4 sm:px-8 md:px-12 pt-0 pb-0 overflow-hidden">
+          <div className="flex-shrink-0 md:flex-1 w-full flex items-end justify-center px-4 sm:px-8 md:px-12 pt-0 md:pt-8 lg:pt-10 pb-0 overflow-hidden">
             <img
               src={whatIDoGif}
               alt="What I Do Showcase"
-              className="w-full h-auto max-h-[46vh] sm:max-h-[50vh] md:max-h-[64vh] object-contain object-bottom pointer-events-none select-none rounded-t-2xl sm:rounded-t-3xl"
+              className="w-full h-auto max-h-[46vh] sm:max-h-[50vh] md:max-h-[56vh] lg:max-h-[58vh] object-contain object-bottom pointer-events-none select-none rounded-t-2xl sm:rounded-t-3xl"
               loading="eager"
             />
           </div>

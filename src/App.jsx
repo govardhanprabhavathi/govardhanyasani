@@ -1,12 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Preloader from './components/Preloader';
 import Hero from './components/Hero';
 import StatementSection from './components/StatementSection';
 import PortalTransition from './components/PortalTransition';
 import AudioSynthesizerSection from './components/AudioSynthesizerSection';
+import ProjectsBentoSection from './components/ProjectsBentoSection';
 import FloatingHeaderName from './components/FloatingHeaderName';
 import RollingTicker from './components/RollingTicker';
 import VoiceChatWidget from './components/VoiceChatWidget';
+import SkillsCapsulesSection from './components/SkillsCapsulesSection';
+
+const ProjectRoom3D = lazy(() => import('./components/ProjectRoom3D/ProjectRoom3D'));
 
 export default function App() {
   const [preloaderKey, setPreloaderKey] = useState(0);
@@ -68,10 +72,21 @@ export default function App() {
         {/* 3. Rising White Circle Portal Transition */}
         <PortalTransition />
 
-        {/* 4. Audio Workstation (Clean card stack up over the white section with no blur) */}
-        <section className="relative z-30 w-full min-h-screen bg-black flex flex-col items-center justify-center py-16 sm:py-24">
+        {/* 4. Interactive 3D Project Room: Built So Far */}
+        <Suspense fallback={<div className="w-full h-screen bg-black" />}>
+          <ProjectRoom3D />
+        </Suspense>
+
+        {/* 5. Technical Stack & Skills Capsules (Powering the Build) */}
+        <SkillsCapsulesSection />
+
+        {/* 6. Audio Workstation (My Vibe / Music Console Section) */}
+        <section className="relative z-30 w-full bg-black flex flex-col items-center justify-center pt-16 sm:pt-24 pb-8 sm:pb-12">
           <AudioSynthesizerSection />
         </section>
+
+        {/* 7. Continued Bento Grid Section (AirCanvas, VisionGlobe, AirMouse, Want to see more, Graphic Designer, Digital Resume) */}
+        <ProjectsBentoSection />
       </main>
 
       {/* Floating Voice & Chat AI Agent (Friday) */}
