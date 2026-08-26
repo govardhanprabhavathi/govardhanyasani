@@ -200,7 +200,7 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
           material-blendSrc={THREE.OneMinusDstColorFactor}
           material-blendDst={THREE.OneMinusSrcColorFactor}
         >
-          Scroll through the Room
+          with the same vibe
         </Text>
       </group>
 

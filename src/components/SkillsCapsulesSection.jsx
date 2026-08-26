@@ -1,332 +1,164 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
+import skillsSecBottomImg from '../SkillsSecBottom.png';
 
-const SKILLS_DATA = [
-  // Row 1 (Blue, Black, White, Blue, White, Black)
+// Distinct skill sets curated for 4 alternating marquee rows
+const ROW_1_SKILLS = [
   { name: "Python", type: "solid-blue" },
   { name: "JavaScript (ES6+)", type: "outline" },
   { name: "Java", type: "solid-white" },
   { name: "System Design", type: "solid-blue" },
   { name: "React.js", type: "solid-white" },
   { name: "Three.js", type: "outline" },
-  
-  // Row 2 (Black, Blue, White, Black, Blue, White)
+  { name: "Next.js", type: "solid-blue" },
+  { name: "TypeScript", type: "outline" },
+];
+
+const ROW_2_SKILLS = [
   { name: "Node.js", type: "outline" },
   { name: "Express.js", type: "solid-blue" },
   { name: "MongoDB", type: "solid-white" },
   { name: "SQL & Databases", type: "outline" },
   { name: "Tailwind CSS", type: "solid-blue" },
   { name: "Framer Motion", type: "solid-white" },
+  { name: "REST & GraphQL", type: "outline" },
+  { name: "Redis / Caching", type: "solid-blue" },
+];
 
-  // Row 3 (White, Blue, Black, White, Black, Blue)
+const ROW_3_SKILLS = [
   { name: "Google Cloud Platform", type: "solid-white" },
   { name: "Docker / CI-CD", type: "solid-blue" },
   { name: "Git & GitHub", type: "outline" },
   { name: "Full-Stack Engineering", type: "solid-white" },
   { name: "Vercel / Cloudflare", type: "outline" },
   { name: "Agentic Workflows", type: "solid-blue" },
+  { name: "Kubernetes", type: "outline" },
+  { name: "Gemini 2.5 Flash", type: "solid-blue" },
+];
 
-  // Row 4 (Black, White, Blue, White, Black, Blue)
+const ROW_4_SKILLS = [
   { name: "Computer Vision", type: "outline" },
   { name: "OpenCV", type: "solid-white" },
   { name: "PyTorch / ML", type: "solid-blue" },
   { name: "Kotlin Native", type: "solid-white" },
   { name: "UI/UX Design", type: "outline" },
   { name: "Figma", type: "solid-blue" },
+  { name: "Android SDK", type: "solid-white" },
+  { name: "Deep Learning", type: "outline" },
 ];
 
 /**
- * Letter component with scroll-based Blue & White wave fill effect
+ * Interactive Skill Capsule Component with responsive styling & tactile spring hover/click
  */
-function TitleLetter({ char, index, totalLetters, scrollYProgress }) {
-  // Wave occurs in the first 0.0 -> 0.45 of the scroll section
-  const step = 0.35 / totalLetters;
-  const start = index * step;
-  const bluePeak = start + step * 1.5;
-  const blueSustain = start + step * 3.5;
-  const endWhite = start + step * 5.5;
-
-  const color = useTransform(
-    scrollYProgress,
-    [start, bluePeak, blueSustain, endWhite],
-    ['#333333', '#0077FF', '#0077FF', '#FFFFFF'],
-    { clamp: true }
-  );
-
-  const opacity = useTransform(
-    scrollYProgress,
-    [start, bluePeak, endWhite],
-    [0.35, 1, 1],
-    { clamp: true }
-  );
-
-  const scale = useTransform(
-    scrollYProgress,
-    [start, bluePeak, blueSustain, endWhite],
-    [0.98, 1.04, 1.04, 1],
-    { clamp: true }
-  );
-
-  return (
-    <motion.span
-      style={{ color, opacity, scale }}
-      className="inline-block transition-colors duration-75 will-change-[color,transform]"
-    >
-      {char === ' ' ? '\u00A0' : char}
-    </motion.span>
-  );
-}
-
-/**
- * Title Word wrapper
- */
-function TitleWord({ word, wordIndex, words, scrollYProgress, letterOffset }) {
-  const characters = word.split('');
-  const totalLetters = words.join('').length;
-
-  return (
-    <span className="inline-block whitespace-nowrap mr-[0.28em]">
-      {characters.map((char, charIdx) => {
-        const globalIndex = letterOffset + charIdx;
-        return (
-          <TitleLetter
-            key={charIdx}
-            char={char}
-            index={globalIndex}
-            totalLetters={totalLetters}
-            scrollYProgress={scrollYProgress}
-          />
-        );
-      })}
-    </span>
-  );
-}
-
-/**
- * Capsule with blur fade-in and Black / White / Blue aesthetic
- */
-function SkillCapsule({ skill, index, total, scrollYProgress }) {
-  // Staggered sequential reveal from 0.15 -> 0.90 of the section scroll
-  const start = 0.15 + (index / total) * 0.70;
-  const end = Math.min(1, start + 0.07);
-
-  const opacity = useTransform(scrollYProgress, [start, end], [0, 1]);
-  const scale = useTransform(scrollYProgress, [start, end], [0.85, 1]);
-  const y = useTransform(scrollYProgress, [start, end], [14, 0]);
-  const filter = useTransform(scrollYProgress, [start, end], ['blur(16px)', 'blur(0px)']);
-
-  // Pure Black, White, and Electric Blue palette
+function InteractiveCapsule({ skill }) {
   const getStyle = () => {
     switch (skill.type) {
       case 'solid-blue':
-        return 'bg-[#0066FF] text-white border-transparent shadow-[0_4px_24px_rgba(0,102,255,0.35)]';
+        return 'bg-[#0055FF] text-white border-transparent shadow-[0_2px_10px_rgba(0,0,0,0.4)] hover:bg-[#0066FF]';
       case 'solid-white':
-        return 'bg-[#FFFFFF] text-black border-transparent shadow-[0_4px_24px_rgba(255,255,255,0.22)]';
+        return 'bg-[#FFFFFF] text-black border-transparent shadow-[0_2px_10px_rgba(0,0,0,0.4)] hover:bg-white';
       case 'outline':
       default:
-        return 'bg-black/60 backdrop-blur-md border border-white/20 text-white hover:border-white/60 hover:bg-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.4)]';
+        return 'bg-[#101015]/90 backdrop-blur-md border border-white/15 text-white shadow-[0_2px_10px_rgba(0,0,0,0.4)] hover:border-white/50 hover:bg-[#181820]';
     }
   };
 
   return (
     <motion.div
-      style={{ 
-        opacity, 
-        scale, 
-        y, 
-        filter,
-        transform: 'translate3d(0,0,0)',
-        backfaceVisibility: 'hidden',
-        willChange: 'transform, opacity, filter'
-      }}
-      className="inline-block"
+      whileHover={{ scale: 1.10, y: -2 }}
+      whileTap={{ scale: 0.94 }}
+      transition={{ type: 'spring', stiffness: 450, damping: 20 }}
+      className="inline-block cursor-pointer select-none mx-1.5 sm:mx-2.5 md:mx-3 shrink-0"
     >
       <div
-        className={`px-4 sm:px-6 py-2 sm:py-3 rounded-full text-xs sm:text-sm md:text-base font-semibold tracking-tight select-none cursor-default inline-flex items-center justify-center transition-all duration-200 ease-out hover:scale-[1.04] hover:-translate-y-0.5 font-inter ${getStyle()}`}
+        className={`px-4 sm:px-6 py-2 sm:py-3 rounded-full text-xs sm:text-sm md:text-base font-semibold tracking-tight inline-flex items-center justify-center transition-all duration-200 font-inter ${getStyle()}`}
       >
-        {skill.name}
+        <span>{skill.name}</span>
       </div>
     </motion.div>
   );
 }
 
-const TOP_ROLLING_SKILLS = [
-  "PYTHON",
-  "REACT.JS",
-  "SYSTEM DESIGN",
-  "THREE.JS / WEBGL",
-  "GEMINI 2.5 FLASH",
-  "AGENTIC AI WORKFLOWS",
-  "PYTORCH / ML",
-  "JAVASCRIPT (ES6+)",
-  "JAVA",
-  "NODE.JS & EXPRESS",
-  "DOCKER / CI-CD",
-  "KOTLIN NATIVE"
-];
-
-const BOTTOM_ROLLING_SKILLS = [
-  "FULL-STACK ENGINEERING",
-  "GOOGLE CLOUD PLATFORM",
-  "COMPUTER VISION",
-  "OPENCV",
-  "TAILWIND CSS",
-  "FRAMER MOTION",
-  "MONGODB & SQL",
-  "UI/UX DESIGN",
-  "FIGMA",
-  "VERCEL & CLOUDFLARE",
-  "REST & GRAPHQL APIS",
-  "GIT & GITHUB"
-];
-
-export default function SkillsCapsulesSection() {
-  const containerRef = useRef(null);
-
-  // Smooth scroll progress through this section
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 70,
-    damping: 24,
-    restDelta: 0.001
-  });
-
-  const titleWords = ["Powering", "the", "Build"];
-
-  let letterAccumulator = 0;
-  const wordOffsets = titleWords.map((w) => {
-    const offset = letterAccumulator;
-    letterAccumulator += w.length;
-    return offset;
-  });
+/**
+ * Continuous Slow Marquee Row
+ */
+function CapsuleMarqueeRow({ skills, direction = 'left', speed = 36 }) {
+  const animationClass = direction === 'left' ? 'animate-rolling-left' : 'animate-rolling-right';
 
   return (
+    <div className="group w-full overflow-hidden flex items-center py-1.5 sm:py-2 md:py-2.5">
+      <div 
+        className={`${animationClass} flex items-center whitespace-nowrap group-hover:[animation-play-state:paused]`}
+        style={{ animationDuration: `${speed}s` }}
+      >
+        {/* Instance 1 */}
+        <div className="flex items-center">
+          {skills.map((skill, idx) => (
+            <InteractiveCapsule key={`i1-${idx}`} skill={skill} />
+          ))}
+        </div>
+        {/* Instance 2 (Seamless Infinite Loop) */}
+        <div className="flex items-center" aria-hidden="true">
+          {skills.map((skill, idx) => (
+            <InteractiveCapsule key={`i2-${idx}`} skill={skill} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function SkillsCapsulesSection() {
+  return (
     <section 
-      ref={containerRef} 
-      className="relative w-full h-[320vh] bg-black text-white font-inter select-none"
+      id="skills" 
+      className="relative w-full pt-16 pb-0 sm:pt-24 sm:pb-0 md:pt-32 md:pb-0 bg-black text-white font-inter select-none overflow-hidden flex flex-col items-center justify-center"
     >
-      {/* Sticky Viewport Container with top/bottom padding to clear floating header & screen edges */}
-      <div className="sticky top-0 w-full h-screen overflow-hidden flex flex-col justify-between items-center pt-14 sm:pt-16 md:pt-20 pb-8 sm:pb-12 md:pb-16 bg-black">
-        
-        {/* ========================================================= */}
-        {/* TOP ROLLING TEXT CONTAINER (White, Rolls Left)            */}
-        {/* ========================================================= */}
-        <div className="w-full bg-white text-black py-2 sm:py-2.5 overflow-hidden shadow-[0_2px_20px_rgba(255,255,255,0.15)] z-20 select-none">
-          <div className="relative w-full flex items-center overflow-hidden">
-            <div className="animate-rolling-left flex items-center whitespace-nowrap">
-              {/* Loop Instance 1 */}
-              <div className="flex items-center space-x-6 sm:space-x-8 pr-6 sm:pr-8">
-                {TOP_ROLLING_SKILLS.map((skill, i) => (
-                  <React.Fragment key={`top-1-${i}`}>
-                    <span className="text-[11px] sm:text-xs md:text-sm font-extrabold tracking-wider text-black">
-                      {skill}
-                    </span>
-                    <span className="text-[#0066FF] text-[10px] sm:text-xs" aria-hidden="true">
-                      ✦
-                    </span>
-                  </React.Fragment>
-                ))}
-              </div>
-              {/* Loop Instance 2 (Seamless Infinite Loop) */}
-              <div className="flex items-center space-x-6 sm:space-x-8 pr-6 sm:pr-8" aria-hidden="true">
-                {TOP_ROLLING_SKILLS.map((skill, i) => (
-                  <React.Fragment key={`top-2-${i}`}>
-                    <span className="text-[11px] sm:text-xs md:text-sm font-extrabold tracking-wider text-black">
-                      {skill}
-                    </span>
-                    <span className="text-[#0066FF] text-[10px] sm:text-xs" aria-hidden="true">
-                      ✦
-                    </span>
-                  </React.Fragment>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* Background Soft Electric Blue Ambient Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-4xl h-[420px] bg-[#0055FF]/[0.08] blur-[160px] rounded-full pointer-events-none z-0" />
 
-        {/* ========================================================= */}
-        {/* CENTER: SECTION HEADER + SKILLS CAPSULES CLUSTER          */}
-        {/* ========================================================= */}
-        <div className="w-full flex-1 flex flex-col justify-center items-center px-4 sm:px-8 md:px-16 py-4 sm:py-6 overflow-hidden">
-          {/* Section Header with Blue & White Scroll Fill Effect */}
-          <div className="text-center mb-6 sm:mb-8 md:mb-10">
-            <p 
-              className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-zinc-500 mb-2 sm:mb-2.5"
-            >
-              Technical Stack & Capabilities
-            </p>
-            <h2 
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight"
-              style={{ letterSpacing: '-0.035em' }}
-            >
-              {titleWords.map((word, wordIdx) => (
-                <TitleWord
-                  key={wordIdx}
-                  word={word}
-                  wordIndex={wordIdx}
-                  words={titleWords}
-                  scrollYProgress={smoothProgress}
-                  letterOffset={wordOffsets[wordIdx]}
-                />
-              ))}
-            </h2>
-          </div>
+      {/* Header */}
+      <div className="text-center mb-8 sm:mb-12 md:mb-14 relative z-10 px-4">
+        <p className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-zinc-500 mb-2 sm:mb-2.5">
+          Technical Stack & Capabilities
+        </p>
+        <h2 
+          className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white"
+          style={{ letterSpacing: '-0.035em' }}
+        >
+          Powering the Build
+        </h2>
+      </div>
 
-          {/* Organic Masonry Capsule Cluster */}
-          <div className="max-w-4xl lg:max-w-5xl w-full flex flex-wrap justify-center items-center gap-1.5 sm:gap-2.5 md:gap-3 py-1 sm:py-2">
-            {SKILLS_DATA.map((skill, index) => (
-              <SkillCapsule
-                key={index}
-                skill={skill}
-                index={index}
-                total={SKILLS_DATA.length}
-                scrollYProgress={smoothProgress}
-              />
-            ))}
-          </div>
-        </div>
+      {/* 4 Alternating Continuous Rolling Capsule Rows with Edge Fade Masks */}
+      <div className="relative w-full overflow-hidden flex flex-col gap-1 sm:gap-2 z-10">
+        {/* Left & Right Edge Vignette Gradient Fades */}
+        <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-24 md:w-36 bg-gradient-to-r from-black via-black/80 to-transparent z-20" />
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-24 md:w-36 bg-gradient-to-l from-black via-black/80 to-transparent z-20" />
 
-        {/* ========================================================= */}
-        {/* BOTTOM ROLLING TEXT CONTAINER (Electric Blue, Rolls Right) */}
-        {/* ========================================================= */}
-        <div className="w-full bg-[#0066FF] text-white py-2 sm:py-2.5 overflow-hidden shadow-[0_4px_24px_rgba(0,102,255,0.35)] z-20 select-none">
-          <div className="relative w-full flex items-center overflow-hidden">
-            <div className="animate-rolling-right flex items-center whitespace-nowrap">
-              {/* Loop Instance 1 */}
-              <div className="flex items-center space-x-6 sm:space-x-8 pr-6 sm:pr-8">
-                {BOTTOM_ROLLING_SKILLS.map((skill, i) => (
-                  <React.Fragment key={`bot-1-${i}`}>
-                    <span className="text-[11px] sm:text-xs md:text-sm font-extrabold tracking-wider text-white">
-                      {skill}
-                    </span>
-                    <span className="text-white/80 text-[10px] sm:text-xs" aria-hidden="true">
-                      ✦
-                    </span>
-                  </React.Fragment>
-                ))}
-              </div>
-              {/* Loop Instance 2 (Seamless Infinite Loop) */}
-              <div className="flex items-center space-x-6 sm:space-x-8 pr-6 sm:pr-8" aria-hidden="true">
-                {BOTTOM_ROLLING_SKILLS.map((skill, i) => (
-                  <React.Fragment key={`bot-2-${i}`}>
-                    <span className="text-[11px] sm:text-xs md:text-sm font-extrabold tracking-wider text-white">
-                      {skill}
-                    </span>
-                    <span className="text-white/80 text-[10px] sm:text-xs" aria-hidden="true">
-                      ✦
-                    </span>
-                  </React.Fragment>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Row 1: Rolls Left */}
+        <CapsuleMarqueeRow skills={ROW_1_SKILLS} direction="left" speed={38} />
 
+        {/* Row 2: Rolls Right */}
+        <CapsuleMarqueeRow skills={ROW_2_SKILLS} direction="right" speed={42} />
+
+        {/* Row 3: Rolls Left */}
+        <CapsuleMarqueeRow skills={ROW_3_SKILLS} direction="left" speed={36} />
+
+        {/* Row 4: Rolls Right */}
+        <CapsuleMarqueeRow skills={ROW_4_SKILLS} direction="right" speed={40} />
+      </div>
+
+      {/* Full-Bleed Bottom Section Image (Mapped Edge-to-Edge) */}
+      <div className="w-full mt-12 sm:mt-16 md:mt-24 overflow-hidden relative z-10 select-none pointer-events-none">
+        <img
+          src={skillsSecBottomImg}
+          alt="Skills Section Bottom Graphic"
+          className="w-full h-auto object-cover block select-none pointer-events-none"
+          loading="eager"
+        />
       </div>
     </section>
   );
 }
+

@@ -2,13 +2,14 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Preloader from './components/Preloader';
 import Hero from './components/Hero';
 import StatementSection from './components/StatementSection';
-import PortalTransition from './components/PortalTransition';
 import AudioSynthesizerSection from './components/AudioSynthesizerSection';
 import ProjectsBentoSection from './components/ProjectsBentoSection';
 import FloatingHeaderName from './components/FloatingHeaderName';
 import RollingTicker from './components/RollingTicker';
 import VoiceChatWidget from './components/VoiceChatWidget';
 import SkillsCapsulesSection from './components/SkillsCapsulesSection';
+import GlyphScrollRevealSection from './components/GlyphScrollRevealSection';
+import ContactSection from './components/ContactSection';
 
 const ProjectRoom3D = lazy(() => import('./components/ProjectRoom3D/ProjectRoom3D'));
 
@@ -61,32 +62,35 @@ export default function App() {
       */}
       <RollingTicker isRevealed={isHeroRevealed} />
 
-      {/* Main Content Sections */}
+      {/* Main Content Sections in New Sequential Order */}
       <main className="w-full">
-        {/* 1. Hero Section (Locked) */}
+        {/* 1. Hero Section */}
         <Hero isRevealed={isHeroRevealed} />
 
-        {/* 2. Statement Section (Locked) */}
+        {/* 2. Statement Section */}
         <StatementSection />
 
-        {/* 3. Rising White Circle Portal Transition */}
-        <PortalTransition />
+        {/* 3. Audio Workstation (My Vibe / Music Console Section) */}
+        <section className="relative z-30 w-full bg-black flex flex-col items-center justify-center pt-16 sm:pt-24 pb-16 sm:pb-24">
+          <AudioSynthesizerSection />
+        </section>
 
         {/* 4. Interactive 3D Project Room: Built So Far */}
         <Suspense fallback={<div className="w-full h-screen bg-black" />}>
           <ProjectRoom3D />
         </Suspense>
 
-        {/* 5. Technical Stack & Skills Capsules (Powering the Build) */}
+        {/* 5. Bento Grid Projects & Contact Showcase */}
+        <ProjectsBentoSection />
+
+        {/* 6. Technical Stack & Skills Capsules (Powering the Build) */}
         <SkillsCapsulesSection />
 
-        {/* 6. Audio Workstation (My Vibe / Music Console Section) */}
-        <section className="relative z-30 w-full bg-black flex flex-col items-center justify-center pt-16 sm:pt-24 pb-8 sm:pb-12">
-          <AudioSynthesizerSection />
-        </section>
+        {/* 7. Vision & Concept: Glyph Scroll Reveal Section */}
+        <GlyphScrollRevealSection />
 
-        {/* 7. Continued Bento Grid Section (AirCanvas, VisionGlobe, AirMouse, Want to see more, Graphic Designer, Digital Resume) */}
-        <ProjectsBentoSection />
+        {/* 8. Black Background Contact & Footer Section */}
+        <ContactSection />
       </main>
 
       {/* Floating Voice & Chat AI Agent (Friday) */}
