@@ -18,23 +18,23 @@ export default function PortalTransition() {
     offset: ['start start', 'end end'],
   });
 
-  // Stage 1: White circle rises slowly to exact center (0% -> 8% of scroll)
-  const whiteCircleY = useTransform(scrollYProgress, [0, 0.08], ['10vh', '0vh'], { clamp: true });
+  // Stage 1: White circle rises to exact center (0% -> 6% of scroll)
+  const whiteCircleY = useTransform(scrollYProgress, [0, 0.06], ['10vh', '0vh'], { clamp: true });
 
-  // Stage 2: White vector circle expands very slowly and smoothly to fill screen in white (8% -> 36% of scroll)
+  // Stage 2: White vector circle expands smoothly to fill screen in white (6% -> 22% of scroll)
   const whiteCircleScale = useTransform(
     scrollYProgress,
-    [0, 0.08, 0.16, 0.26, 0.36],
-    [0.11, 0.11, 0.6, 2.4, 6.5],
+    [0, 0.06, 0.12, 0.22],
+    [0.11, 0.11, 1.8, 6.5],
     { clamp: true }
   );
 
-  // Stage 3: Rolling typography & GIF Fade-In (28% -> 44% of scroll), NEVER fades out (stays 100% solid)
-  const contentOpacity = useTransform(scrollYProgress, [0.28, 0.44], [0, 1], { clamp: true });
+  // Stage 3: Rolling typography & GIF Fast Fade-In (2% -> 10% of scroll), stays 100% solid permanently (ZERO fade-out)
+  const contentOpacity = useTransform(scrollYProgress, [0.02, 0.10], [0, 1], { clamp: true });
 
-  // Continuous Horizontal Kinetic Rolling across the entire duration (30% -> 100% of scroll)
-  const rollLeftToRight = useTransform(scrollYProgress, [0.30, 1], ['-65%', '10%'], { clamp: true });
-  const rollRightToLeft = useTransform(scrollYProgress, [0.30, 1], ['10%', '-65%'], { clamp: true });
+  // Continuous Horizontal Kinetic Rolling across the entire duration (5% -> 100% of scroll)
+  const rollLeftToRight = useTransform(scrollYProgress, [0.05, 1], ['-65%', '10%'], { clamp: true });
+  const rollRightToLeft = useTransform(scrollYProgress, [0.05, 1], ['10%', '-65%'], { clamp: true });
 
   // Color constants
   const BLUE_COLOR = '#0055FF'; // Vibrant electric blue
