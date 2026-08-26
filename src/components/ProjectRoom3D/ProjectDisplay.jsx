@@ -40,6 +40,8 @@ function createRoundedRectGeometry(width, height, radius, segments = 24) {
     uvs.push(u, v);
   }
   geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geom.computeBoundingBox();
+  geom.computeBoundingSphere();
   return geom;
 }
 
@@ -59,7 +61,10 @@ function createRoundedRectPlane(w, h, r, segments = 16) {
   shape.lineTo(x, y + r);
   shape.quadraticCurveTo(x, y, x + r, y);
 
-  return new THREE.ShapeGeometry(shape, segments);
+  const geom = new THREE.ShapeGeometry(shape, segments);
+  geom.computeBoundingBox();
+  geom.computeBoundingSphere();
+  return geom;
 }
 
 export default function ProjectDisplay({ 
@@ -224,10 +229,10 @@ export default function ProjectDisplay({
       {/* 1. SOLID 3D BACKPLATE                                                     */}
       {/* ========================================================================= */}
       <RoundedBox 
-        args={[cardWidth, cardHeight, 0.10]} 
+        args={[cardWidth, cardHeight, 0.12]} 
         radius={cardRadius} 
         smoothness={16}
-        position={[0, 0, -0.05]}
+        position={[0, 0, -0.06]}
       >
         <meshStandardMaterial 
           color="#0a0a0e" 
@@ -241,7 +246,7 @@ export default function ProjectDisplay({
       {/* ========================================================================= */}
       <mesh 
         geometry={frontGeo} 
-        position={[0, 0, 0.002]}
+        position={[0, 0, 0.005]}
         onPointerOver={(e) => {
           e.stopPropagation();
           setCardHovered(true);
@@ -267,11 +272,11 @@ export default function ProjectDisplay({
       {/* ========================================================================= */}
       {isMobile ? (
         /* ================= MOBILE 4:5 CARD OVERLAY LAYOUT ================= */
-        <group position={[0, 0, 0.015]}>
+        <group position={[0, 0, 0.025]}>
           
           {/* Top Right Serial Number (01, 02, etc.) */}
           <Text
-            position={[2.45, 3.42, 0.005]}
+            position={[2.45, 3.42, 0.015]}
             fontSize={0.28}
             color="#000000"
             anchorX="right"
@@ -280,13 +285,14 @@ export default function ProjectDisplay({
             sdfGlyphSize={64}
             outlineWidth={0}
             material-toneMapped={false}
+            material-depthWrite={false}
           >
             {project.number}
           </Text>
 
           {/* Project Title */}
           <Text
-            position={[-2.50, 2.30, 0.005]}
+            position={[-2.50, 2.30, 0.015]}
             fontSize={titleFontSize}
             color="#000000"
             anchorX="left"
@@ -296,13 +302,14 @@ export default function ProjectDisplay({
             sdfGlyphSize={64}
             outlineWidth={0}
             material-toneMapped={false}
+            material-depthWrite={false}
           >
             {project.name.toUpperCase()}
           </Text>
 
           {/* Project Description */}
           <Text
-            position={[-2.50, 1.70, 0.005]}
+            position={[-2.50, 1.70, 0.015]}
             fontSize={0.195}
             color="#18181B"
             anchorX="left"
@@ -313,6 +320,7 @@ export default function ProjectDisplay({
             sdfGlyphSize={64}
             outlineWidth={0}
             material-toneMapped={false}
+            material-depthWrite={false}
           >
             {project.desc}
           </Text>
@@ -321,14 +329,14 @@ export default function ProjectDisplay({
           {mobPillRows.map((row, rIdx) => {
             const rowY = mobPillRows.length === 1 ? 0.38 : 0.50 - rIdx * 0.40;
             return (
-              <group key={rIdx} position={[0, rowY, 0.005]}>
+              <group key={rIdx} position={[0, rowY, 0.010]}>
                 {row.map((pill, pIdx) => (
                   <group key={pIdx} position={[pill.centerX, 0, 0]}>
                     <mesh geometry={pill.geo} position={[0, 0, 0]}>
                       <meshBasicMaterial color="#EDF0F4" toneMapped={false} />
                     </mesh>
                     <Text
-                      position={[0, 0, 0.005]}
+                      position={[0, 0, 0.012]}
                       fontSize={0.11}
                       color="#1E293B"
                       anchorX="center"
@@ -338,6 +346,7 @@ export default function ProjectDisplay({
                       sdfGlyphSize={64}
                       outlineWidth={0}
                       material-toneMapped={false}
+                      material-depthWrite={false}
                     >
                       {pill.text.toUpperCase()}
                     </Text>
@@ -350,7 +359,7 @@ export default function ProjectDisplay({
           {/* Action Button */}
           <group 
             ref={btnGroupRef}
-            position={[0, -0.45, 0.01]}
+            position={[0, -0.45, 0.015]}
             onPointerOver={(e) => {
               e.stopPropagation();
               setBtnHovered(true);
@@ -374,7 +383,7 @@ export default function ProjectDisplay({
             </mesh>
 
             <Text
-              position={[0, 0, 0.005]}
+              position={[0, 0, 0.012]}
               fontSize={0.23}
               color="#FFFFFF"
               anchorX="center"
@@ -384,6 +393,7 @@ export default function ProjectDisplay({
               sdfGlyphSize={64}
               outlineWidth={0}
               material-toneMapped={false}
+              material-depthWrite={false}
             >
               {project.buttonLabel.toUpperCase()}
             </Text>
@@ -392,11 +402,11 @@ export default function ProjectDisplay({
         </group>
       ) : (
         /* ================= DESKTOP 16:9 CARD OVERLAY LAYOUT ================= */
-        <group position={[0, 0, 0.015]}>
+        <group position={[0, 0, 0.025]}>
           
           {/* Category / Subtitle */}
           <Text
-            position={[contentStartX, 2.05, 0.005]}
+            position={[contentStartX, 2.05, 0.015]}
             fontSize={0.165}
             color="#71717A"
             anchorX="left"
@@ -406,13 +416,14 @@ export default function ProjectDisplay({
             sdfGlyphSize={64}
             outlineWidth={0}
             material-toneMapped={false}
+            material-depthWrite={false}
           >
             {project.category.toUpperCase()}
           </Text>
 
           {/* Project Name */}
           <Text
-            position={[contentStartX, 1.44, 0.005]}
+            position={[contentStartX, 1.44, 0.015]}
             fontSize={titleFontSize}
             color="#000000"
             anchorX="left"
@@ -422,13 +433,14 @@ export default function ProjectDisplay({
             sdfGlyphSize={64}
             outlineWidth={0}
             material-toneMapped={false}
+            material-depthWrite={false}
           >
             {project.name.toUpperCase()}
           </Text>
 
           {/* Project Description */}
           <Text
-            position={[contentStartX, 0.66, 0.005]}
+            position={[contentStartX, 0.66, 0.015]}
             fontSize={0.21}
             color="#27272A"
             anchorX="left"
@@ -439,6 +451,7 @@ export default function ProjectDisplay({
             sdfGlyphSize={64}
             outlineWidth={0}
             material-toneMapped={false}
+            material-depthWrite={false}
           >
             {project.desc}
           </Text>
@@ -447,14 +460,14 @@ export default function ProjectDisplay({
           {pillRows.map((row, rIdx) => {
             const rowY = pillRows.length === 1 ? -0.88 : -0.68 - rIdx * 0.46;
             return (
-              <group key={rIdx} position={[0, rowY, 0.005]}>
+              <group key={rIdx} position={[0, rowY, 0.010]}>
                 {row.map((pill, pIdx) => (
                   <group key={pIdx} position={[pill.centerX, 0, 0]}>
                     <mesh geometry={pill.geo} position={[0, 0, 0]}>
                       <meshBasicMaterial color="#EDF0F4" toneMapped={false} />
                     </mesh>
                     <Text
-                      position={[0, 0, 0.005]}
+                      position={[0, 0, 0.012]}
                       fontSize={0.125}
                       color="#1E293B"
                       anchorX="center"
@@ -464,6 +477,7 @@ export default function ProjectDisplay({
                       sdfGlyphSize={64}
                       outlineWidth={0}
                       material-toneMapped={false}
+                      material-depthWrite={false}
                     >
                       {pill.text.toUpperCase()}
                     </Text>
@@ -476,7 +490,7 @@ export default function ProjectDisplay({
           {/* Action Button */}
           <group 
             ref={btnGroupRef}
-            position={[btnCenterX, btnCenterY, 0.01]}
+            position={[btnCenterX, btnCenterY, 0.015]}
             onPointerOver={(e) => {
               e.stopPropagation();
               setBtnHovered(true);
@@ -500,7 +514,7 @@ export default function ProjectDisplay({
             </mesh>
 
             <Text
-              position={[0, 0, 0.005]}
+              position={[0, 0, 0.012]}
               fontSize={0.25}
               color="#FFFFFF"
               anchorX="center"
@@ -510,6 +524,7 @@ export default function ProjectDisplay({
               sdfGlyphSize={64}
               outlineWidth={0}
               material-toneMapped={false}
+              material-depthWrite={false}
             >
               {project.buttonLabel.toUpperCase()}
             </Text>

@@ -104,7 +104,9 @@ export default function ProjectRoom3D() {
           frameloop={isInView ? 'always' : 'never'}
           camera={{ 
             position: [0, 0, 5], 
-            fov: isMobile ? 56 : 45 
+            fov: isMobile ? 56 : 45,
+            near: 0.5,
+            far: 350
           }}
           dpr={[1, 2.5]}
           gl={{ 
@@ -112,7 +114,8 @@ export default function ProjectRoom3D() {
             alpha: false, 
             powerPreference: "high-performance",
             stencil: false,
-            depth: true
+            depth: true,
+            logarithmicDepthBuffer: true
           }}
           style={{ width: '100%', height: '100%', background: '#000000' }}
         >
