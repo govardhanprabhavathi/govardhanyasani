@@ -99,32 +99,32 @@ export default function Preloader({ onComplete }) {
         holdTimeout = setTimeout(() => {
           if (!isMounted) return;
 
-          // Step 5: Smooth cinematic optical zoom directly into the solid white '●'
+          // Step 5: Cinematic optical zoom directly into the solid white '●' (Initial smooth speed)
           const zoomAnimation = el.animate(
             [
               { transform: 'scale(1)', opacity: 1 },
               { transform: 'scale(350)', opacity: 1 },
             ],
             {
-              duration: 850,
-              easing: 'cubic-bezier(0.45, 0, 0.15, 1)', // Smooth, progressive cinematic curve
+              duration: 1100,
+              easing: 'cubic-bezier(0.7, 0, 0.15, 1)', // Initial cinematic curve
               fill: 'forwards',
             }
           );
           activeAnimations.push(zoomAnimation);
 
-          // White blanket overlay triggers in sync with the smooth rush
+          // White blanket overlay triggers in sync with the optical rush
           if (whiteFlash) {
             const flashAnimation = whiteFlash.animate(
               [
                 { opacity: 0 },
-                { opacity: 0, offset: 0.45 },
-                { opacity: 1, offset: 0.92 },
+                { opacity: 0, offset: 0.5 },
+                { opacity: 1, offset: 0.9 },
                 { opacity: 1, offset: 1.0 },
               ],
               {
-                duration: 850,
-                easing: 'cubic-bezier(0.45, 0, 0.15, 1)',
+                duration: 1100,
+                easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
                 fill: 'forwards',
               }
             );
@@ -136,7 +136,7 @@ export default function Preloader({ onComplete }) {
             if (fallbackTimeout) clearTimeout(fallbackTimeout);
             safeComplete();
           };
-        }, 100);
+        }, 150);
       };
     } catch (err) {
       // Fallback in case browser does not support Web Animations API
