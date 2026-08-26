@@ -142,11 +142,11 @@ export default function GlyphScrollRevealSection() {
           </div>
 
           {/* Right Column on Desktop / Below Headline on Mobile: Tick Man Illustration */}
-          <div className="w-full md:w-auto flex justify-start md:justify-end items-start md:items-center mt-4 sm:mt-6 md:mt-0 select-none pointer-events-none shrink-0">
+          <div className="w-full md:w-auto flex justify-start md:justify-end items-start md:items-center mt-3 sm:mt-5 md:mt-0 -ml-2 sm:-ml-3 md:ml-0 select-none pointer-events-none shrink-0">
             <img
               src={tickManImg}
               alt="Tick Man Character Illustration"
-              className="w-[370px] sm:w-[450px] md:w-[320px] lg:w-[400px] xl:w-[440px] max-w-[95vw] h-auto object-contain select-none pointer-events-none"
+              className="w-[280px] sm:w-[340px] md:w-[320px] lg:w-[400px] xl:w-[440px] max-w-[90vw] h-auto object-contain select-none pointer-events-none"
               loading="eager"
             />
           </div>
