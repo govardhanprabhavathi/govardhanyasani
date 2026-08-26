@@ -273,22 +273,6 @@ export default function ProjectDisplay({
       {isMobile ? (
         /* ================= MOBILE 4:5 CARD OVERLAY LAYOUT ================= */
         <group position={[0, 0, 0.025]}>
-          
-          {/* Top Right Serial Number (01, 02, etc.) */}
-          <Text
-            position={[2.45, 3.42, 0.015]}
-            fontSize={0.28}
-            color="#000000"
-            anchorX="right"
-            anchorY="top"
-            font={FONT_MEDIUM}
-            sdfGlyphSize={64}
-            outlineWidth={0}
-            material-toneMapped={false}
-            material-depthWrite={false}
-          >
-            {project.number}
-          </Text>
 
           {/* Project Title */}
           <Text
