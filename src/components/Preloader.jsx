@@ -44,39 +44,38 @@ export default function Preloader({ onComplete }) {
     }, 6500);
 
     try {
-      // Step 1: Gentle container emergence (1200ms)
+      // Step 1: Gentle container emergence (800ms)
       const fadeAnimation = el.animate(
         [
           { opacity: 0, transform: 'scale(0.88)' },
           { opacity: 1, transform: 'scale(1)' },
         ],
         {
-          duration: 1200,
+          duration: 800,
           easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
           fill: 'forwards',
         }
       );
       activeAnimations.push(fadeAnimation);
 
-      // Step 2: Solid white layer fades in over the dark metallic base (2000ms)
-      // Stays low opacity during cycle 1 so both shimmer passes have rich, brilliant contrast
+      // Step 2: Solid white layer fades in over the dark metallic base in sync with shimmer (1100ms)
       const whiteFadeAnimation = whiteLayer.animate(
         [
           { opacity: 0 },
-          { opacity: 0.08, offset: 0.5 }, // End of cycle 1: still dark metallic
-          { opacity: 0.45, offset: 0.75 }, // Mid cycle 2: transitioning
-          { opacity: 0.9, offset: 0.92 },
-          { opacity: 1.0, offset: 1.0 },  // End of cycle 2: solid pure brilliant white
+          { opacity: 0.25, offset: 0.3 },
+          { opacity: 0.7, offset: 0.65 },
+          { opacity: 1.0, offset: 0.9 },
+          { opacity: 1.0, offset: 1.0 },
         ],
         {
-          duration: 2000,
+          duration: 1100,
           easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
           fill: 'forwards',
         }
       );
       activeAnimations.push(whiteFadeAnimation);
 
-      // Step 3: Shimmer beam sweeps from left to right TWICE (2 iterations of 1000ms each = 2000ms)
+      // Step 3: Single pristine shimmer beam sweep from left to right (1 iteration = 1100ms)
       const shimmerAnimation = shimmer.animate(
         [
           { transform: 'translateX(-420px)', opacity: 0 },
@@ -85,8 +84,8 @@ export default function Preloader({ onComplete }) {
           { transform: 'translateX(450px)', opacity: 0 },
         ],
         {
-          duration: 1000,
-          iterations: 2,
+          duration: 1100,
+          iterations: 1,
           easing: 'cubic-bezier(0.35, 0, 0.25, 1)',
           fill: 'forwards',
         }
@@ -96,7 +95,7 @@ export default function Preloader({ onComplete }) {
       shimmerAnimation.onfinish = () => {
         if (!isMounted) return;
 
-        // Step 4: Steady hold in solid pure white (300ms)
+        // Step 4: Reduced hold (80ms) for snappy, immediate expansion
         holdTimeout = setTimeout(() => {
           if (!isMounted) return;
 
@@ -107,7 +106,7 @@ export default function Preloader({ onComplete }) {
               { transform: 'scale(350)', opacity: 1 },
             ],
             {
-              duration: 900,
+              duration: 750,
               easing: 'cubic-bezier(0.7, 0, 0.15, 1)', // Fast, punchy exponential rush
               fill: 'forwards',
             }
@@ -119,12 +118,12 @@ export default function Preloader({ onComplete }) {
             const flashAnimation = whiteFlash.animate(
               [
                 { opacity: 0 },
-                { opacity: 0, offset: 0.5 },
-                { opacity: 1, offset: 0.9 },
+                { opacity: 0, offset: 0.4 },
+                { opacity: 1, offset: 0.85 },
                 { opacity: 1, offset: 1.0 },
               ],
               {
-                duration: 900,
+                duration: 750,
                 easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
                 fill: 'forwards',
               }
@@ -137,7 +136,7 @@ export default function Preloader({ onComplete }) {
             if (fallbackTimeout) clearTimeout(fallbackTimeout);
             safeComplete();
           };
-        }, 300);
+        }, 80);
       };
     } catch (err) {
       // Fallback in case browser does not support Web Animations API
