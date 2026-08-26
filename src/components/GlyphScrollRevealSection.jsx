@@ -2,7 +2,6 @@ import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import tickManImg from '../tick man.png';
 import whatIDoGif from '../what I do.gif';
-import DottedText from './DottedText';
 
 const TARGET_LINES = [
   "The",
@@ -154,9 +153,15 @@ export default function GlyphScrollRevealSection() {
 
         </div>
 
-        {/* Massive Right-Aligned Black Dotted Typography: "Ready \n When You Are" */}
+        {/* Massive Right-Aligned Black Typography: "Ready \n When You Are" */}
         <div className="w-full mt-6 sm:mt-10 md:mt-12 text-right flex flex-col items-end">
-          <DottedText lines={["Ready", "When You Are"]} />
+          <h3 
+            className="text-[56px] sm:text-7xl md:text-7xl lg:text-8xl xl:text-9xl 2xl:text-[124px] font-black tracking-tight text-black select-none leading-[0.94] md:leading-[0.95] text-right"
+            style={{ letterSpacing: '-0.04em' }}
+          >
+            <span className="block">Ready</span>
+            <span className="block">When You Are</span>
+          </h3>
         </div>
 
         {/* What I Do Animation GIF (Starts Immediately at Contact Section Edge) */}
