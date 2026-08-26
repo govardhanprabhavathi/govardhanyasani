@@ -168,7 +168,7 @@ export default function ContactSection() {
 
           {/* Resume Card */}
           <a
-            href="/GovardhanResume.pdf"
+            href="https://drive.google.com/drive/folders/1IjdaNgI56dbsnt7jGXdaRh3uv5DFQAxY?usp=drive_link"
             target="_blank"
             rel="noopener noreferrer"
             className="p-3 sm:p-4 rounded-xl bg-[#0D0D12] border border-white/10 hover:border-[#0055FF]/40 hover:bg-[#14141C] transition-all duration-200 flex flex-col justify-between group cursor-pointer"

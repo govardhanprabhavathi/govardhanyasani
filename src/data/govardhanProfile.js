@@ -27,7 +27,8 @@ export const GOVARDHAN_PROFILE = {
       gmailAssistant: "https://gmail-asst.vercel.app",
       andhraTreats: "https://andhratreats.vercel.app",
       weddingWebsite: "https://rajeev-madhuri-wedding.vercel.app",
-      trendsLivingSpaces: "https://trendslivingspaces.vercel.app"
+      trendsLivingSpaces: "https://trendslivingspaces.vercel.app",
+      resume: "https://drive.google.com/drive/folders/1IjdaNgI56dbsnt7jGXdaRh3uv5DFQAxY?usp=drive_link"
     }
   },
 
