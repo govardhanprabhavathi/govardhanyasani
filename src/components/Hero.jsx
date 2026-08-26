@@ -79,18 +79,18 @@ export default function Hero({ isRevealed }) {
       </div>
 
       {/* 
-        3. White Dissolve Overlay:
-        Fades out smoothly after preloader zoom-in
+        3. Fast & Smooth White Dissolve Overlay:
+        Fades out rapidly (450ms) after preloader zoom-in with zero latency
       */}
       <div
-        className={`absolute inset-0 bg-white pointer-events-none transition-opacity duration-1000 ease-out z-40 ${
-          isRevealed ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        className={`absolute inset-0 bg-white pointer-events-none z-40 transition-opacity ease-out ${
+          isRevealed ? 'opacity-0' : 'opacity-100'
         }`}
         style={{
-          transitionDuration: '1400ms',
-          transitionTimingFunction: 'cubic-bezier(0.25, 1, 0.5, 1)',
-          visibility: isRevealed ? 'hidden' : 'visible',
-          transitionProperty: 'opacity, visibility',
+          transitionDuration: '450ms',
+          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          willChange: 'opacity',
+          transform: 'translate3d(0, 0, 0)',
         }}
       />
     </section>

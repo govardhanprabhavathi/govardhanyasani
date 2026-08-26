@@ -106,7 +106,7 @@ export default function Preloader({ onComplete }) {
               { transform: 'scale(350)', opacity: 1 },
             ],
             {
-              duration: 750,
+              duration: 600,
               easing: 'cubic-bezier(0.7, 0, 0.15, 1)', // Fast, punchy exponential rush
               fill: 'forwards',
             }
@@ -118,12 +118,12 @@ export default function Preloader({ onComplete }) {
             const flashAnimation = whiteFlash.animate(
               [
                 { opacity: 0 },
-                { opacity: 0, offset: 0.4 },
+                { opacity: 0, offset: 0.35 },
                 { opacity: 1, offset: 0.85 },
                 { opacity: 1, offset: 1.0 },
               ],
               {
-                duration: 750,
+                duration: 600,
                 easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
                 fill: 'forwards',
               }
