@@ -58,25 +58,25 @@ export default function Preloader({ onComplete }) {
       );
       activeAnimations.push(fadeAnimation);
 
-      // Step 2: Solid white layer fades in over the dark metallic base (2200ms)
-      // Uses opacity transition on pure white vector paths for 100% GPU / WebKit compatibility
+      // Step 2: Solid white layer fades in over the dark metallic base (2000ms)
+      // Stays low opacity during cycle 1 so both shimmer passes have rich, brilliant contrast
       const whiteFadeAnimation = whiteLayer.animate(
         [
           { opacity: 0 },
-          { opacity: 0.25, offset: 0.3 },
-          { opacity: 0.65, offset: 0.6 },
-          { opacity: 1, offset: 0.9 },
-          { opacity: 1, offset: 1.0 },
+          { opacity: 0.08, offset: 0.5 }, // End of cycle 1: still dark metallic
+          { opacity: 0.45, offset: 0.75 }, // Mid cycle 2: transitioning
+          { opacity: 0.9, offset: 0.92 },
+          { opacity: 1.0, offset: 1.0 },  // End of cycle 2: solid pure brilliant white
         ],
         {
-          duration: 2200,
+          duration: 2000,
           easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
           fill: 'forwards',
         }
       );
       activeAnimations.push(whiteFadeAnimation);
 
-      // Step 3: Shimmer beam sweeps from left to right TWICE (2 iterations of 1100ms each = 2200ms)
+      // Step 3: Shimmer beam sweeps from left to right TWICE (2 iterations of 1000ms each = 2000ms)
       const shimmerAnimation = shimmer.animate(
         [
           { transform: 'translateX(-420px)', opacity: 0 },
@@ -85,7 +85,7 @@ export default function Preloader({ onComplete }) {
           { transform: 'translateX(450px)', opacity: 0 },
         ],
         {
-          duration: 1100,
+          duration: 1000,
           iterations: 2,
           easing: 'cubic-bezier(0.35, 0, 0.25, 1)',
           fill: 'forwards',
@@ -96,19 +96,18 @@ export default function Preloader({ onComplete }) {
       shimmerAnimation.onfinish = () => {
         if (!isMounted) return;
 
-        // Step 4: Steady hold in solid pure white (400ms)
+        // Step 4: Steady hold in solid pure white (300ms)
         holdTimeout = setTimeout(() => {
           if (!isMounted) return;
 
           // Step 5: High-speed cinematic optical zoom directly into the solid white '●'
-          // Fast, explosive exponential curve that rapidly blankets the screen in white
           const zoomAnimation = el.animate(
             [
               { transform: 'scale(1)', opacity: 1 },
               { transform: 'scale(350)', opacity: 1 },
             ],
             {
-              duration: 1100,
+              duration: 900,
               easing: 'cubic-bezier(0.7, 0, 0.15, 1)', // Fast, punchy exponential rush
               fill: 'forwards',
             }
@@ -125,7 +124,7 @@ export default function Preloader({ onComplete }) {
                 { opacity: 1, offset: 1.0 },
               ],
               {
-                duration: 1100,
+                duration: 900,
                 easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
                 fill: 'forwards',
               }
@@ -138,7 +137,7 @@ export default function Preloader({ onComplete }) {
             if (fallbackTimeout) clearTimeout(fallbackTimeout);
             safeComplete();
           };
-        }, 500);
+        }, 300);
       };
     } catch (err) {
       // Fallback in case browser does not support Web Animations API
