@@ -20,10 +20,10 @@ export default function DottedText({
       const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
-      // Grid dot configuration matching the reference circular matrix
-      const step = isMobile ? 5.2 : isTablet ? 6.2 : 7.2;
-      const radius = step * 0.45;
-      const fontSize = isMobile ? 52 : isTablet ? 78 : 108;
+      // Reduced dot density: chunkier, bolder circular dot matrix matching the reference
+      const step = isMobile ? 9.2 : isTablet ? 13.8 : 18.8;
+      const radius = step * 0.46;
+      const fontSize = isMobile ? 56 : isTablet ? 84 : 114;
       const lineHeight = fontSize * 0.98;
       const font = `900 ${fontSize}px "Inter", system-ui, -apple-system, sans-serif`;
 
@@ -80,7 +80,7 @@ export default function DottedText({
           const pixelIdx = (sampleY * totalW + sampleX) * 4;
           const alpha = imgData[pixelIdx + 3];
 
-          if (alpha > 100) {
+          if (alpha > 75) {
             ctx.beginPath();
             ctx.arc(x, y, radius, 0, Math.PI * 2);
             ctx.fill();
