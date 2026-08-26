@@ -90,42 +90,49 @@ export default function AudioSynthesizerSection() {
     }
   }, [volume]);
 
-  // Handle Dragging on Volume Regulator
-  const handleSliderMove = (clientY) => {
-    if (!sliderRef.current) return;
-    const rect = sliderRef.current.getBoundingClientRect();
-    const relativeY = clientY - rect.top;
-    const clampedY = Math.max(0, Math.min(rect.height, relativeY));
-    // Inverted so bottom = 0, top = 1
-    const newVol = 1 - (clampedY / rect.height);
-    const roundedVol = Number(newVol.toFixed(2));
-    setVolume(roundedVol);
-    // Paused state will NOT auto-resume audio when adjusting volume
-  };
+  const startYRef = useRef(0);
+  const startVolRef = useRef(0.85);
+  const trackHeightRef = useRef(200);
+  const [isHoldingTrigger, setIsHoldingTrigger] = useState(false);
 
-  const handlePointerDown = (e) => {
+  // Handle Dragging specifically when holding and pulling the trigger handle
+  const handleTriggerPointerDown = (e) => {
     e.preventDefault();
     e.stopPropagation();
     isDraggingRef.current = true;
+    setIsHoldingTrigger(true);
+    startYRef.current = e.clientY;
+    startVolRef.current = volume;
+    
+    if (sliderRef.current) {
+      const rect = sliderRef.current.getBoundingClientRect();
+      trackHeightRef.current = rect.height || 200;
+    }
+
     if (e.currentTarget && e.currentTarget.setPointerCapture) {
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch (err) { }
     }
-    handleSliderMove(e.clientY);
   };
 
-  const handlePointerMove = (e) => {
-    if (isDraggingRef.current) {
-      e.preventDefault();
-      e.stopPropagation();
-      handleSliderMove(e.clientY);
-    }
+  const handleTriggerPointerMove = (e) => {
+    if (!isDraggingRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const deltaY = e.clientY - startYRef.current;
+    // Moving UP (negative deltaY) increases volume; moving DOWN (positive deltaY) decreases volume
+    const effectiveRange = trackHeightRef.current * 0.78 || 160;
+    const deltaVol = -(deltaY / effectiveRange);
+    const nextVol = Math.max(0, Math.min(1, startVolRef.current + deltaVol));
+    setVolume(Number(nextVol.toFixed(2)));
   };
 
-  const handlePointerUp = (e) => {
+  const handleTriggerPointerUp = (e) => {
     if (isDraggingRef.current) {
       isDraggingRef.current = false;
+      setIsHoldingTrigger(false);
       if (e && e.currentTarget && e.currentTarget.releasePointerCapture) {
         try {
           e.currentTarget.releasePointerCapture(e.pointerId);
@@ -316,13 +323,8 @@ export default function AudioSynthesizerSection() {
 
           <div
             ref={sliderRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            className="w-full aspect-square md:aspect-auto md:h-[250px] lg:h-[270px] bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between cursor-ns-resize relative overflow-hidden shadow-md touch-none select-none"
+            className="w-full aspect-square md:aspect-auto md:h-[250px] lg:h-[270px] bg-[#F4F4F4] text-black rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 flex flex-col justify-between relative overflow-hidden shadow-md select-none"
             style={{
-              touchAction: 'none',
               userSelect: 'none',
               WebkitUserSelect: 'none',
             }}
@@ -330,14 +332,20 @@ export default function AudioSynthesizerSection() {
             {/* Slider Regulator Track & Arrow Indicator */}
             <div className="absolute inset-y-6 sm:inset-y-8 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between pointer-events-none">
 
-              {/* Arrow Regulator Handle */}
+              {/* Arrow Regulator Handle (Interactive Grab & Pull Trigger) */}
               <motion.div
                 style={{
                   top: `${(1 - volume) * 82 + 9}%`,
+                  touchAction: 'none',
+                  userSelect: 'none',
                 }}
-                className="absolute left-0 -translate-y-1/2 flex items-center"
+                onPointerDown={handleTriggerPointerDown}
+                onPointerMove={handleTriggerPointerMove}
+                onPointerUp={handleTriggerPointerUp}
+                onPointerCancel={handleTriggerPointerUp}
+                className="absolute left-0 -translate-y-1/2 flex items-center pointer-events-auto cursor-ns-resize touch-none py-4 px-2 -ml-2 select-none z-20"
               >
-                <div className="w-10 sm:w-14 h-6 sm:h-8 bg-black rounded-l-md flex items-center justify-end pr-1 sm:pr-2 relative shadow-md">
+                <div className={`w-10 sm:w-14 h-6 sm:h-8 bg-black rounded-l-md flex items-center justify-end pr-1 sm:pr-2 relative shadow-md transition-transform duration-100 ${isHoldingTrigger ? 'scale-105 shadow-lg ring-2 ring-black/20' : ''}`}>
                   <div className="w-0 h-0 border-y-[12px] sm:border-y-[16px] border-y-transparent border-l-[10px] sm:border-l-[12px] border-l-black absolute -right-[9px] sm:-right-[11px]" />
                 </div>
               </motion.div>
