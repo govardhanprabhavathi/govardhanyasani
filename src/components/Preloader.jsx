@@ -101,14 +101,14 @@ export default function Preloader({ onComplete }) {
         holdTimeout = setTimeout(() => {
           if (!isMounted) return;
 
-          // Step 5: Smooth optical zoom directly into the center circular '●' (750ms)
+          // Step 5: Smooth optical zoom directly into the center circular '●' (600ms)
           const zoomAnimation = el.animate(
             [
               { transform: 'scale(1)', opacity: 1 },
               { transform: 'scale(350)', opacity: 1 },
             ],
             {
-              duration: 750,
+              duration: 600,
               easing: 'cubic-bezier(0.55, 0, 0.15, 1)',
               fill: 'forwards',
             }
@@ -120,12 +120,12 @@ export default function Preloader({ onComplete }) {
             const flashAnimation = whiteFlash.animate(
               [
                 { opacity: 0 },
-                { opacity: 0, offset: 0.4 },
-                { opacity: 1, offset: 0.88 },
+                { opacity: 0, offset: 0.3 },
+                { opacity: 1, offset: 0.9 },
                 { opacity: 1, offset: 1.0 },
               ],
               {
-                duration: 750,
+                duration: 600,
                 easing: 'cubic-bezier(0.55, 0, 0.15, 1)',
                 fill: 'forwards',
               }
@@ -133,18 +133,18 @@ export default function Preloader({ onComplete }) {
             activeAnimations.push(flashAnimation);
           }
 
-          zoomAnimation.onfinish = () => {
-            if (!isMounted) return;
+          let completed = false;
+          const finishPreloader = () => {
+            if (completed || !isMounted) return;
+            completed = true;
             if (fallbackTimeout) clearTimeout(fallbackTimeout);
             safeComplete();
           };
 
-          // Deterministic completion timeout in case of background tab throttling
-          setTimeout(() => {
-            if (!isMounted) return;
-            safeComplete();
-          }, 800);
-        }, 60);
+          zoomAnimation.onfinish = finishPreloader;
+          // Instant handoff as soon as the dot expands to full screen (520ms)
+          setTimeout(finishPreloader, 520);
+        }, 50);
       };
 
       shimmerAnimation.onfinish = triggerZoomPhase;
