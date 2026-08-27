@@ -38,44 +38,45 @@ export default function Preloader({ onComplete }) {
       if (onComplete) onComplete();
     };
 
-    // Safety watchdog: ensure preloader never hangs (2500ms max)
+    // Safety watchdog: ensure preloader never hangs indefinitely (e.g. background tab throttling)
     fallbackTimeout = setTimeout(() => {
       safeComplete();
-    }, 2500);
+    }, 6500);
 
     try {
-      // Step 1: Rapid container emergence (350ms)
+      // Step 1: Gentle container emergence (1200ms)
       const fadeAnimation = el.animate(
         [
           { opacity: 0, transform: 'scale(0.88)' },
           { opacity: 1, transform: 'scale(1)' },
         ],
         {
-          duration: 350,
+          duration: 1200,
           easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
           fill: 'forwards',
         }
       );
       activeAnimations.push(fadeAnimation);
 
-      // Step 2: Solid white layer fades in over the dark metallic base in sync with shimmer (700ms)
+      // Step 2: Solid white layer fades in over the dark metallic base (2200ms)
+      // Uses opacity transition on pure white vector paths for 100% GPU / WebKit compatibility
       const whiteFadeAnimation = whiteLayer.animate(
         [
           { opacity: 0 },
-          { opacity: 0.25, offset: 0.25 },
-          { opacity: 0.7, offset: 0.6 },
-          { opacity: 1.0, offset: 0.88 },
-          { opacity: 1.0, offset: 1.0 },
+          { opacity: 0.25, offset: 0.3 },
+          { opacity: 0.65, offset: 0.6 },
+          { opacity: 1, offset: 0.9 },
+          { opacity: 1, offset: 1.0 },
         ],
         {
-          duration: 700,
+          duration: 2200,
           easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
           fill: 'forwards',
         }
       );
       activeAnimations.push(whiteFadeAnimation);
 
-      // Step 3: Fast, energetic shimmer beam sweep across 1O9 (700ms)
+      // Step 3: Shimmer beam sweeps from left to right TWICE (2 iterations of 1100ms each = 2200ms)
       const shimmerAnimation = shimmer.animate(
         [
           { transform: 'translateX(-420px)', opacity: 0 },
@@ -84,72 +85,61 @@ export default function Preloader({ onComplete }) {
           { transform: 'translateX(450px)', opacity: 0 },
         ],
         {
-          duration: 700,
-          iterations: 1,
+          duration: 1100,
+          iterations: 2,
           easing: 'cubic-bezier(0.35, 0, 0.25, 1)',
           fill: 'forwards',
         }
       );
       activeAnimations.push(shimmerAnimation);
 
-      let zoomStarted = false;
-      const triggerZoomPhase = () => {
-        if (zoomStarted || !isMounted) return;
-        zoomStarted = true;
+      shimmerAnimation.onfinish = () => {
+        if (!isMounted) return;
 
-        // Step 4: Snappy hold (60ms) before expansion
+        // Step 4: Steady hold in solid pure white (400ms)
         holdTimeout = setTimeout(() => {
           if (!isMounted) return;
 
-          // Step 5: Smooth optical zoom directly into the center circular '●' (600ms)
+          // Step 5: High-speed cinematic optical zoom directly into the solid white '●'
+          // Fast, explosive exponential curve that rapidly blankets the screen in white
           const zoomAnimation = el.animate(
             [
               { transform: 'scale(1)', opacity: 1 },
               { transform: 'scale(350)', opacity: 1 },
             ],
             {
-              duration: 600,
-              easing: 'cubic-bezier(0.55, 0, 0.15, 1)',
+              duration: 1100,
+              easing: 'cubic-bezier(0.7, 0, 0.15, 1)', // Fast, punchy exponential rush
               fill: 'forwards',
             }
           );
           activeAnimations.push(zoomAnimation);
 
-          // White blanket overlay triggers in sync with the optical rush
+          // White blanket overlay triggers in sync with the high-speed rush
           if (whiteFlash) {
             const flashAnimation = whiteFlash.animate(
               [
                 { opacity: 0 },
-                { opacity: 0, offset: 0.3 },
+                { opacity: 0, offset: 0.5 },
                 { opacity: 1, offset: 0.9 },
                 { opacity: 1, offset: 1.0 },
               ],
               {
-                duration: 600,
-                easing: 'cubic-bezier(0.55, 0, 0.15, 1)',
+                duration: 1100,
+                easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
                 fill: 'forwards',
               }
             );
             activeAnimations.push(flashAnimation);
           }
 
-          let completed = false;
-          const finishPreloader = () => {
-            if (completed || !isMounted) return;
-            completed = true;
+          zoomAnimation.onfinish = () => {
+            if (!isMounted) return;
             if (fallbackTimeout) clearTimeout(fallbackTimeout);
             safeComplete();
           };
-
-          zoomAnimation.onfinish = finishPreloader;
-          // Instant handoff as soon as the dot expands to full screen (520ms)
-          setTimeout(finishPreloader, 520);
-        }, 50);
+        }, 500);
       };
-
-      shimmerAnimation.onfinish = triggerZoomPhase;
-      // Guarantee trigger at 720ms even if WAAPI callback is delayed
-      setTimeout(triggerZoomPhase, 720);
     } catch (err) {
       // Fallback in case browser does not support Web Animations API
       console.error('Preloader animation error, triggering fallback:', err);
@@ -210,7 +200,7 @@ export default function Preloader({ onComplete }) {
             }}
           >
             <defs>
-              {/* Exact Geometric Mask of 1, ●, and 9 with Open Sauce Sans Font */}
+              {/* Exact Geometric Mask of 1, ● (O), and 9 with userSpaceOnUse units for WebKit/Safari compatibility */}
               <mask
                 id="govMask"
                 maskUnits="userSpaceOnUse"
@@ -220,7 +210,7 @@ export default function Preloader({ onComplete }) {
                 width="420"
                 height="160"
               >
-                {/* Digit '1' in Open Sauce Sans 800 */}
+                {/* Digit '1' */}
                 <text
                   x="130"
                   y="118"
@@ -233,15 +223,28 @@ export default function Preloader({ onComplete }) {
                   1
                 </text>
 
-                {/* Center: PROPER PERFECT CIRCLE */}
+                {/* Center Letter 'O' from Open Sauce Sans */}
+                <text
+                  x="210"
+                  y="118"
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
+                  fontWeight="800"
+                  fontSize="120"
+                >
+                  O
+                </text>
+
+                {/* Solid white fill for inner counter of 'O' */}
                 <circle
                   cx="210"
                   cy="74"
-                  r="44"
+                  r="37"
                   fill="#FFFFFF"
                 />
 
-                {/* Digit '9' in Open Sauce Sans 800 */}
+                {/* Digit '9' with matching optical gap from O */}
                 <text
                   x="306"
                   y="118"
