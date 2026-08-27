@@ -91,16 +91,24 @@ export default function App() {
         </Suspense>
 
         {/* 5. Bento Grid Projects & Contact Showcase */}
-        <ProjectsBentoSection />
+        <div className="cv-auto">
+          <ProjectsBentoSection />
+        </div>
 
         {/* 6. Technical Stack & Skills Capsules (Powering the Build) */}
-        <SkillsCapsulesSection />
+        <div className="cv-auto">
+          <SkillsCapsulesSection />
+        </div>
 
         {/* 7. Vision & Concept: Glyph Scroll Reveal Section */}
-        <GlyphScrollRevealSection />
+        <div className="cv-auto">
+          <GlyphScrollRevealSection />
+        </div>
 
         {/* 8. Black Background Contact & Footer Section */}
-        <ContactSection />
+        <div className="cv-auto">
+          <ContactSection />
+        </div>
       </main>
 
       {/* Floating Voice & Chat AI Agent (Friday) */}

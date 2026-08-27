@@ -106,16 +106,15 @@ export default function ProjectRoom3D() {
             position: [0, 0, 5], 
             fov: isMobile ? 56 : 45,
             near: 0.5,
-            far: 350
+            far: 180
           }}
-          dpr={[1, 2.5]}
+          dpr={isMobile ? [1, 1.5] : [1, 1.75]}
           gl={{ 
             antialias: true, 
             alpha: false, 
             powerPreference: "high-performance",
             stencil: false,
-            depth: true,
-            logarithmicDepthBuffer: true
+            depth: true
           }}
           style={{ width: '100%', height: '100%', background: '#000000' }}
         >

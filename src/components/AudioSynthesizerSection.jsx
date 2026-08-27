@@ -216,7 +216,7 @@ export default function AudioSynthesizerSection() {
         ref={audioRef}
         src={songFile}
         loop
-        preload="auto"
+        preload="none"
       />
 
       {/* 
