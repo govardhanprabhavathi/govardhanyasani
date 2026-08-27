@@ -210,7 +210,7 @@ export default function Preloader({ onComplete }) {
             }}
           >
             <defs>
-              {/* Exact Geometric Mask of 1, ●, and 9 using 100% pure SVG vector geometry (Zero Font Dependency / No Tofu Glitch) */}
+              {/* Exact Geometric Mask of 1, ●, and 9 with Open Sauce Sans Font */}
               <mask
                 id="govMask"
                 maskUnits="userSpaceOnUse"
@@ -220,34 +220,39 @@ export default function Preloader({ onComplete }) {
                 width="420"
                 height="160"
               >
-                {/* Digit '1': Crisp Bold Vector */}
-                <path d="M 94 62 L 120 36 L 146 36 L 146 124 L 120 124 L 120 62 Z" fill="#FFFFFF"/>
+                {/* Digit '1' in Open Sauce Sans 800 */}
+                <text
+                  x="130"
+                  y="118"
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
+                  fontWeight="800"
+                  fontSize="120"
+                >
+                  1
+                </text>
 
-                {/* Center: PROPER PERFECT CIRCLE (Exact geometric circle) */}
-                <circle cx="210" cy="80" r="44" fill="#FFFFFF"/>
-
-                {/* Digit '9': High-precision geometric glyph */}
-                <path
-                  fillRule="evenodd"
-                  d="
-                    M 300 36
-                    C 324.5 36 344 55.5 344 80
-                    C 344 103 328 124 298 124
-                    C 281 124 268 115 262 104
-                    L 282 91
-                    C 285.5 96.5 291 101 298 101
-                    C 310 101 319 91 319 79
-                    C 313.5 84 306.5 87 298 87
-                    C 275 87 258 70 258 52
-                    C 258 37 274 36 300 36 Z
-                    M 298 54
-                    C 289 54 282 60.5 282 68
-                    C 282 75.5 289 82 298 82
-                    C 307 82 319 75.5 319 68
-                    C 319 60.5 307 54 298 54 Z
-                  "
+                {/* Center: PROPER PERFECT CIRCLE */}
+                <circle
+                  cx="210"
+                  cy="74"
+                  r="44"
                   fill="#FFFFFF"
                 />
+
+                {/* Digit '9' in Open Sauce Sans 800 */}
+                <text
+                  x="306"
+                  y="118"
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
+                  fontWeight="800"
+                  fontSize="120"
+                >
+                  9
+                </text>
               </mask>
 
               {/* Electric Blue Shimmer Light Beam Gradient */}
