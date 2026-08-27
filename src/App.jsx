@@ -11,6 +11,7 @@ import SkillsCapsulesSection from './components/SkillsCapsulesSection';
 import GlyphScrollRevealSection from './components/GlyphScrollRevealSection';
 import ContactSection from './components/ContactSection';
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 const loadProjectRoom3D = () => import('./components/ProjectRoom3D/ProjectRoom3D');
 const ProjectRoom3D = lazy(loadProjectRoom3D);
@@ -115,8 +116,9 @@ export default function App() {
       {/* Floating Voice & Chat AI Agent (Friday) */}
       <VoiceChatWidget isRevealed={isHeroRevealed} />
 
-      {/* Vercel Web Analytics */}
+      {/* Vercel Web Analytics & Speed Insights */}
       <Analytics />
+      <SpeedInsights />
     </div>
   );
 }
