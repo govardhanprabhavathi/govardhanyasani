@@ -102,21 +102,26 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
     container.addEventListener('touchstart', handleTouchStart, { passive: true });
     container.addEventListener('touchend', handlePointerLeave);
 
+    let cachedWidth = 0;
+    const updateSize = () => {
+      const rect = container.getBoundingClientRect();
+      if (rect.width > 0 && rect.width !== cachedWidth) {
+        cachedWidth = rect.width;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.width * (baseH / baseW) * dpr);
+      }
+    };
+
+    updateSize();
+    const resizeObserver = new ResizeObserver(updateSize);
+    resizeObserver.observe(container);
+
     // Animation Render Loop
     const render = (timestamp) => {
       if (!canvas || !container) return;
-      const rect = container.getBoundingClientRect();
-      if (rect.width > 0) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const targetW = Math.floor(rect.width * dpr);
-        const targetH = Math.floor(rect.width * (baseH / baseW) * dpr);
-
-        if (canvas.width !== targetW || canvas.height !== targetH) {
-          canvas.width = targetW;
-          canvas.height = targetH;
-        }
-
-        const scaleFactor = targetW / baseW;
+      if (cachedWidth > 0 && canvas.width > 0) {
+        const scaleFactor = canvas.width / baseW;
         ctx.setTransform(scaleFactor, 0, 0, scaleFactor, 0, 0);
 
         // Clear background
@@ -135,7 +140,11 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
 
         const hoverRadius = 75; // Soft fluid radius
 
-        // Draw all 1692 boxes with realistic wave indentation
+        // Path batching containers for high-performance single-pass rendering
+        const blackPath = new Path2D();
+        const redPath = new Path2D();
+
+        // Calculate all 1692 boxes with wave indentation
         for (let i = 0; i < boxes.length; i++) {
           const box = boxes[i];
           const centerX = box.x + baseSize / 2;
@@ -150,19 +159,18 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
             const dist = Math.hypot(dx, dy);
             if (dist < hoverRadius) {
               const norm = dist / hoverRadius;
-              // Smooth harmonic liquid ripple
               const falloff = (Math.cos(norm * Math.PI) + 1) / 2;
               const waveHarmonic = Math.cos(norm * Math.PI * 2.2 - timestamp * 0.0035) * 0.25 + 0.75;
               targetIntensity = Math.max(targetIntensity, falloff * waveHarmonic);
             }
           }
 
-          // Slow, realistic harmonic click shockwave ripples
+          // Harmonic click shockwave ripples
           for (let s = 0; s < shockwaves.length; s++) {
             const sw = shockwaves[s];
             const dist = Math.hypot(centerX - sw.x, centerY - sw.y);
             const waveDist = dist - sw.radius;
-            const waveWidth = 46; // Soft, wide wave crest
+            const waveWidth = 46;
 
             if (Math.abs(waveDist) < waveWidth) {
               const envelope = (Math.cos((waveDist / waveWidth) * Math.PI) + 1) / 2;
@@ -172,10 +180,8 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
             }
           }
 
-          // Ultra-smooth liquid damping for slow, buttery fluid motion
           box.intensity += (targetIntensity - box.intensity) * 0.065;
 
-          // PUSHED BACK: Scale down smoothly into 3D depth
           const pushScale = 1.0 - box.intensity * 0.42;
           const w = baseSize * pushScale;
           const h = baseSize * pushScale;
@@ -183,26 +189,27 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
           const y = centerY - h / 2;
           const r = Math.max(1.0, radius * pushScale);
 
-          // Solid pure colors without light bloom
-          if (box.isRed) {
-            ctx.fillStyle = '#FF1515';
-          } else {
-            ctx.fillStyle = '#0B0B10';
-          }
-
-          // Render rounded vector box
-          ctx.beginPath();
-          ctx.roundRect(x, y, w, h, r);
-          ctx.fill();
+          const targetPath = box.isRed ? redPath : blackPath;
+          targetPath.roundRect(x, y, w, h, r);
         }
+
+        // Render black boxes in 1 draw call
+        ctx.fillStyle = '#0B0B10';
+        ctx.fill(blackPath);
+
+        // Render red spider emblem boxes in 1 draw call
+        ctx.fillStyle = '#FF1515';
+        ctx.fill(redPath);
       }
 
       animationFrameId = requestAnimationFrame(render);
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    // Immediate frame 0 render
+    render(performance.now());
 
     return () => {
+      resizeObserver.disconnect();
       if (container) {
         container.removeEventListener('pointermove', handlePointerMove);
         container.removeEventListener('pointerleave', handlePointerLeave);

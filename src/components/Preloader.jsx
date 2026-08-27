@@ -38,44 +38,44 @@ export default function Preloader({ onComplete }) {
       if (onComplete) onComplete();
     };
 
-    // Safety watchdog: ensure preloader never hangs indefinitely (e.g. background tab throttling)
+    // Safety watchdog: ensure preloader never hangs (2500ms max)
     fallbackTimeout = setTimeout(() => {
       safeComplete();
-    }, 6500);
+    }, 2500);
 
     try {
-      // Step 1: Gentle container emergence (800ms)
+      // Step 1: Rapid container emergence (350ms)
       const fadeAnimation = el.animate(
         [
           { opacity: 0, transform: 'scale(0.88)' },
           { opacity: 1, transform: 'scale(1)' },
         ],
         {
-          duration: 800,
+          duration: 350,
           easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
           fill: 'forwards',
         }
       );
       activeAnimations.push(fadeAnimation);
 
-      // Step 2: Solid white layer fades in over the dark metallic base in sync with shimmer (1100ms)
+      // Step 2: Solid white layer fades in over the dark metallic base in sync with shimmer (700ms)
       const whiteFadeAnimation = whiteLayer.animate(
         [
           { opacity: 0 },
-          { opacity: 0.25, offset: 0.3 },
-          { opacity: 0.7, offset: 0.65 },
-          { opacity: 1.0, offset: 0.9 },
+          { opacity: 0.25, offset: 0.25 },
+          { opacity: 0.7, offset: 0.6 },
+          { opacity: 1.0, offset: 0.88 },
           { opacity: 1.0, offset: 1.0 },
         ],
         {
-          duration: 1100,
+          duration: 700,
           easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
           fill: 'forwards',
         }
       );
       activeAnimations.push(whiteFadeAnimation);
 
-      // Step 3: Single pristine shimmer beam sweep from left to right (1 iteration = 1100ms)
+      // Step 3: Fast, energetic shimmer beam sweep across 1O9 (700ms)
       const shimmerAnimation = shimmer.animate(
         [
           { transform: 'translateX(-420px)', opacity: 0 },
@@ -84,7 +84,7 @@ export default function Preloader({ onComplete }) {
           { transform: 'translateX(450px)', opacity: 0 },
         ],
         {
-          duration: 1100,
+          duration: 700,
           iterations: 1,
           easing: 'cubic-bezier(0.35, 0, 0.25, 1)',
           fill: 'forwards',
@@ -92,22 +92,24 @@ export default function Preloader({ onComplete }) {
       );
       activeAnimations.push(shimmerAnimation);
 
-      shimmerAnimation.onfinish = () => {
-        if (!isMounted) return;
+      let zoomStarted = false;
+      const triggerZoomPhase = () => {
+        if (zoomStarted || !isMounted) return;
+        zoomStarted = true;
 
-        // Step 4: Reduced hold (80ms) for snappy, immediate expansion
+        // Step 4: Snappy hold (60ms) before expansion
         holdTimeout = setTimeout(() => {
           if (!isMounted) return;
 
-          // Step 5: Cinematic optical zoom directly into the solid white '●' (Initial smooth speed)
+          // Step 5: Smooth optical zoom directly into the center circular '●' (750ms)
           const zoomAnimation = el.animate(
             [
               { transform: 'scale(1)', opacity: 1 },
               { transform: 'scale(350)', opacity: 1 },
             ],
             {
-              duration: 1100,
-              easing: 'cubic-bezier(0.7, 0, 0.15, 1)', // Initial cinematic curve
+              duration: 750,
+              easing: 'cubic-bezier(0.55, 0, 0.15, 1)',
               fill: 'forwards',
             }
           );
@@ -118,13 +120,13 @@ export default function Preloader({ onComplete }) {
             const flashAnimation = whiteFlash.animate(
               [
                 { opacity: 0 },
-                { opacity: 0, offset: 0.5 },
-                { opacity: 1, offset: 0.9 },
+                { opacity: 0, offset: 0.4 },
+                { opacity: 1, offset: 0.88 },
                 { opacity: 1, offset: 1.0 },
               ],
               {
-                duration: 1100,
-                easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
+                duration: 750,
+                easing: 'cubic-bezier(0.55, 0, 0.15, 1)',
                 fill: 'forwards',
               }
             );
@@ -136,8 +138,18 @@ export default function Preloader({ onComplete }) {
             if (fallbackTimeout) clearTimeout(fallbackTimeout);
             safeComplete();
           };
-        }, 150);
+
+          // Deterministic completion timeout in case of background tab throttling
+          setTimeout(() => {
+            if (!isMounted) return;
+            safeComplete();
+          }, 800);
+        }, 60);
       };
+
+      shimmerAnimation.onfinish = triggerZoomPhase;
+      // Guarantee trigger at 720ms even if WAAPI callback is delayed
+      setTimeout(triggerZoomPhase, 720);
     } catch (err) {
       // Fallback in case browser does not support Web Animations API
       console.error('Preloader animation error, triggering fallback:', err);

@@ -11,7 +11,17 @@ import SkillsCapsulesSection from './components/SkillsCapsulesSection';
 import GlyphScrollRevealSection from './components/GlyphScrollRevealSection';
 import ContactSection from './components/ContactSection';
 
-const ProjectRoom3D = lazy(() => import('./components/ProjectRoom3D/ProjectRoom3D'));
+const loadProjectRoom3D = () => import('./components/ProjectRoom3D/ProjectRoom3D');
+const ProjectRoom3D = lazy(loadProjectRoom3D);
+
+// Immediately prefetch 3D Room chunk in background idle time
+if (typeof window !== 'undefined') {
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(() => { loadProjectRoom3D(); });
+  } else {
+    setTimeout(() => { loadProjectRoom3D(); }, 100);
+  }
+}
 
 export default function App() {
   const [preloaderKey, setPreloaderKey] = useState(0);

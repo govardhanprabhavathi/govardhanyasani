@@ -17,6 +17,12 @@ import mob3 from '../../mobproject3.png';
 import mob4 from '../../mobproject4.png';
 import mob5 from '../../mobproject5.png';
 import mob6 from '../../mobproject6.png';
+import { useTexture } from '@react-three/drei';
+
+// Preload project textures so cards render with zero pop-in
+[desk1, desk2, desk3, desk4, desk5, desk6, mob1, mob2, mob3, mob4, mob5, mob6].forEach(img => {
+  if (img) useTexture.preload(img);
+});
 
 export const PROJECTS_DATA = [
   {
