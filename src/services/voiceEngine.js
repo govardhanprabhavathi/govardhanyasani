@@ -13,6 +13,10 @@ class VoiceEngine {
     this.isListening = false;
     this.isSpeaking = false;
     this.isSupported = false;
+    this.silenceTimer = null;
+    this.speechQueue = [];
+    this.isQueuePlaying = false;
+    this.queueCallbacks = null;
 
     this.initRecognition();
     this.initVoices();
@@ -79,7 +83,7 @@ class VoiceEngine {
   }
 
   /**
-   * Starts listening to microphone input
+   * Starts listening to microphone input with fast silence debounce
    * @param {Object} callbacks - { onResult, onFinalResult, onError, onEnd }
    */
   startListening({ onResult, onFinalResult, onError, onEnd }) {
@@ -90,9 +94,15 @@ class VoiceEngine {
 
     try {
       this.stopSpeaking(); // stop any current speech playback
+      this.clearQueue();
+      if (this.silenceTimer) clearTimeout(this.silenceTimer);
+
+      let currentTranscript = '';
+      let hasDispatchedFinal = false;
 
       this.recognition.onstart = () => {
         this.isListening = true;
+        hasDispatchedFinal = false;
       };
 
       this.recognition.onresult = (event) => {
@@ -108,13 +118,32 @@ class VoiceEngine {
           }
         }
 
-        if (onResult) onResult(interimTranscript || finalTranscript);
-        if (finalTranscript && onFinalResult) {
-          onFinalResult(finalTranscript.trim());
+        const activeText = (finalTranscript || interimTranscript).trim();
+        if (activeText) {
+          currentTranscript = activeText;
+          if (onResult) onResult(activeText);
+
+          // Fast silence debounce: if speech pauses for 850ms, auto-commit final result
+          if (this.silenceTimer) clearTimeout(this.silenceTimer);
+          this.silenceTimer = setTimeout(() => {
+            if (!hasDispatchedFinal && currentTranscript.trim().length > 0) {
+              hasDispatchedFinal = true;
+              const resultToSend = currentTranscript.trim();
+              this.stopListening();
+              if (onFinalResult) onFinalResult(resultToSend);
+            }
+          }, 850);
+        }
+
+        if (finalTranscript && !hasDispatchedFinal) {
+          if (this.silenceTimer) clearTimeout(this.silenceTimer);
+          hasDispatchedFinal = true;
+          if (onFinalResult) onFinalResult(finalTranscript.trim());
         }
       };
 
       this.recognition.onerror = (event) => {
+        if (this.silenceTimer) clearTimeout(this.silenceTimer);
         this.isListening = false;
         if (event.error !== 'no-speech') {
           console.warn('Speech recognition error:', event.error);
@@ -123,6 +152,7 @@ class VoiceEngine {
       };
 
       this.recognition.onend = () => {
+        if (this.silenceTimer) clearTimeout(this.silenceTimer);
         this.isListening = false;
         if (onEnd) onEnd();
       };
@@ -138,10 +168,11 @@ class VoiceEngine {
    * Stops listening to microphone
    */
   stopListening() {
+    if (this.silenceTimer) clearTimeout(this.silenceTimer);
     if (this.recognition && this.isListening) {
       try {
         this.recognition.stop();
-      } catch (err) {
+      } catch {
         // ignore already stopped
       }
       this.isListening = false;
@@ -149,7 +180,86 @@ class VoiceEngine {
   }
 
   /**
-   * Speaks text using speech synthesis
+   * Queues an individual sentence into progressive speech stream
+   * @param {string} sentence - Single sentence to speak
+   * @param {Object} callbacks - { onStart, onEnd, onError }
+   */
+  queueSentence(sentence, callbacks = {}) {
+    if (!this.synth || !sentence || !sentence.trim()) return;
+    
+    if (callbacks.onStart || callbacks.onEnd || callbacks.onError) {
+      this.queueCallbacks = { ...this.queueCallbacks, ...callbacks };
+    }
+
+    this.speechQueue.push(sentence.trim());
+
+    if (!this.isQueuePlaying) {
+      this.processQueue();
+    }
+  }
+
+  /**
+   * Internal queue processor for sentence-by-sentence streaming TTS
+   */
+  processQueue() {
+    if (!this.synth) return;
+
+    if (this.speechQueue.length === 0) {
+      this.isQueuePlaying = false;
+      this.isSpeaking = false;
+      if (this.queueCallbacks?.onEnd) {
+        this.queueCallbacks.onEnd();
+      }
+      return;
+    }
+
+    this.isQueuePlaying = true;
+    const textToSpeak = this.speechQueue.shift();
+
+    try {
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      if (this.selectedVoice) {
+        utterance.voice = this.selectedVoice;
+      }
+      utterance.rate = 1.05; // natural snappy tempo
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+
+      utterance.onstart = () => {
+        this.isSpeaking = true;
+        if (this.queueCallbacks?.onStart) {
+          this.queueCallbacks.onStart();
+        }
+      };
+
+      utterance.onend = () => {
+        this.processQueue();
+      };
+
+      utterance.onerror = (e) => {
+        console.warn('Speech synthesis utterance error:', e);
+        this.processQueue();
+      };
+
+      this.synth.speak(utterance);
+    } catch (err) {
+      console.error('Speech queue synthesis error:', err);
+      this.processQueue();
+    }
+  }
+
+  /**
+   * Clears the speech queue and stops active speech
+   */
+  clearQueue() {
+    this.speechQueue = [];
+    this.isQueuePlaying = false;
+    this.queueCallbacks = null;
+    this.stopSpeaking();
+  }
+
+  /**
+   * Speaks full text using speech synthesis (single-shot)
    * @param {string} text - Clean text to speak
    * @param {Object} options - { onStart, onEnd, onError }
    */
@@ -159,14 +269,14 @@ class VoiceEngine {
       return;
     }
 
-    try {
-      this.stopSpeaking(); // cancel previous utterance
+    this.clearQueue();
 
+    try {
       const utterance = new SpeechSynthesisUtterance(text);
       if (this.selectedVoice) {
         utterance.voice = this.selectedVoice;
       }
-      utterance.rate = 1.02; // natural conversational tempo
+      utterance.rate = 1.04; // snappy conversational tempo
       utterance.pitch = 1.0;
       utterance.volume = 1.0;
 
@@ -201,7 +311,7 @@ class VoiceEngine {
     if (this.synth) {
       try {
         this.synth.cancel();
-      } catch (err) {
+      } catch {
         // ignore
       }
       this.isSpeaking = false;

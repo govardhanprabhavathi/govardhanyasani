@@ -11,7 +11,7 @@ import { GOVARDHAN_PROFILE, generateSystemPrompt } from '../data/govardhanProfil
  * - Enriched offline fallback with zero downtime
  */
 
-const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash'];
+const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'];
 let currentKeyIndex = 0;
 
 /**
@@ -189,13 +189,15 @@ export function cleanTextForVoice(text) {
 }
 
 /**
- * Sends a message to Friday with Multi-Key Rotation and Automatic 429 Failover.
+ * Streams a message response from Friday in real-time with Server-Sent Events (SSE),
+ * fast timeouts, multi-key rotation, and graceful fallback.
  * 
  * @param {string} userMessage - The user's input prompt
  * @param {Array<{role: 'user' | 'model', text: string}>} chatHistory - Previous messages
+ * @param {Function} onChunk - Callback receiving ({ delta: string, text: string }) on each token stream
  * @returns {Promise<{text: string, voiceText: string}>}
  */
-export async function sendAgentMessage(userMessage, chatHistory = []) {
+export async function streamAgentMessage(userMessage, chatHistory = [], onChunk = null) {
   if (!userMessage || !userMessage.trim()) {
     return { text: '', voiceText: '' };
   }
@@ -205,6 +207,9 @@ export async function sendAgentMessage(userMessage, chatHistory = []) {
   // If no keys configured, use knowledge fallback
   if (allKeys.length === 0) {
     const fallbackText = getOfflineFallbackResponse(userMessage);
+    if (onChunk) {
+      onChunk({ delta: fallbackText, text: fallbackText });
+    }
     return {
       text: fallbackText,
       voiceText: cleanTextForVoice(fallbackText)
@@ -213,22 +218,24 @@ export async function sendAgentMessage(userMessage, chatHistory = []) {
 
   const systemInstruction = generateSystemPrompt();
   const formattedContents = formatGeminiContents(chatHistory, userMessage);
-
-  // Try across available keys (Round-robin + failover)
   const totalKeys = allKeys.length;
+
   for (let keyAttempt = 0; keyAttempt < totalKeys; keyAttempt++) {
     const currentKey = allKeys[(currentKeyIndex + keyAttempt) % totalKeys];
 
-    // Try candidate Gemini models
     for (const model of GEMINI_MODELS) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 6000); // 6s fast-fail timeout
+
       try {
         const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${currentKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${currentKey}`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json'
             },
+            signal: controller.signal,
             body: JSON.stringify({
               system_instruction: {
                 parts: [{ text: systemInstruction }]
@@ -236,39 +243,74 @@ export async function sendAgentMessage(userMessage, chatHistory = []) {
               contents: formattedContents,
               generationConfig: {
                 temperature: 0.7,
-                maxOutputTokens: 1000,
+                maxOutputTokens: 600,
                 topP: 0.95
               }
             })
           }
         );
 
-        if (response.ok) {
-          const data = await response.json();
-          const rawResponse = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          
-          if (rawResponse && rawResponse.trim()) {
-            // Rotate key index for next request to distribute load evenly
+        clearTimeout(timeoutId);
+
+        if (response.ok && response.body) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let accumulatedText = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (trimmed.startsWith('data:')) {
+                const jsonStr = trimmed.substring(5).trim();
+                if (jsonStr) {
+                  try {
+                    const parsed = JSON.parse(jsonStr);
+                    const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    if (chunkText) {
+                      accumulatedText += chunkText;
+                      if (onChunk) {
+                        onChunk({
+                          delta: chunkText,
+                          text: accumulatedText.replace(/!+/g, '.')
+                        });
+                      }
+                    }
+                  } catch {
+                    // Ignore transient SSE JSON parsing fragments
+                  }
+                }
+              }
+            }
+          }
+
+          if (accumulatedText.trim()) {
             currentKeyIndex = (currentKeyIndex + 1) % totalKeys;
-
-            // Enforce no exclamation marks rule
-            const cleanedText = rawResponse.replace(/!+/g, '.');
-            const voiceText = cleanTextForVoice(cleanedText);
-
+            const cleanedText = accumulatedText.replace(/!+/g, '.');
             return {
               text: cleanedText,
-              voiceText: voiceText
+              voiceText: cleanTextForVoice(cleanedText)
             };
           }
         } else if (response.status === 429) {
-          console.warn(`Gemini Key at index ${(currentKeyIndex + keyAttempt) % totalKeys} hit rate limit (429). Rotating to next key in pool.`);
+          console.warn(`Gemini Key rate limit (429). Rotating to next key.`);
           break; // Switch to next key in pool
+        } else if (response.status === 400 || response.status === 403) {
+          console.warn(`Gemini API key error (${response.status}). Moving to next key.`);
+          break; // Don't keep trying other models with a broken key
         } else {
-          const errorText = await response.text();
-          console.warn(`Gemini API model ${model} returned status ${response.status}:`, errorText);
+          console.warn(`Gemini model ${model} status ${response.status}`);
         }
       } catch (err) {
-        console.warn(`Network/fetch error calling Gemini ${model}:`, err);
+        clearTimeout(timeoutId);
+        console.warn(`Gemini stream attempt failed for ${model}:`, err.name === 'AbortError' ? 'Request Timeout (6s)' : err.message);
       }
     }
   }
@@ -276,8 +318,18 @@ export async function sendAgentMessage(userMessage, chatHistory = []) {
   // If all live API attempts fail, provide rich fallback response
   console.warn('All API keys/models exhausted or rate limited. Using knowledge base response.');
   const fallbackText = getOfflineFallbackResponse(userMessage);
+  if (onChunk) {
+    onChunk({ delta: fallbackText, text: fallbackText });
+  }
   return {
     text: fallbackText,
     voiceText: cleanTextForVoice(fallbackText)
   };
+}
+
+/**
+ * Non-streaming wrapper for backwards compatibility
+ */
+export async function sendAgentMessage(userMessage, chatHistory = []) {
+  return streamAgentMessage(userMessage, chatHistory);
 }
