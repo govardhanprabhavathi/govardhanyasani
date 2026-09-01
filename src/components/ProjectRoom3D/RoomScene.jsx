@@ -171,7 +171,7 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
   return (
     <group>
       {/* ========================================================================= */}
-      {/* 00: ENTRANCE INTRO (CLEAN SHARP RENDERING & PERFECT POSITIONING)           */}
+      {/* 00: ENTRANCE INTRO (NEGATIVE BLENDING EFFECT & PERFECT POSITIONING)        */}
       {/* ========================================================================= */}
       <group position={[isMobile ? -0.22 : 0, 1.4, 0]}>
         <Text
@@ -184,7 +184,10 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
           font="/fonts/Inter-800.ttf"
           sdfGlyphSize={128}
           outlineWidth={0}
-          material-toneMapped={false}
+          material-blending={THREE.CustomBlending}
+          material-blendEquation={THREE.AddEquation}
+          material-blendSrc={THREE.OneMinusDstColorFactor}
+          material-blendDst={THREE.OneMinusSrcColorFactor}
         >
           Built So Far
         </Text>
@@ -198,7 +201,10 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
           font="/fonts/Inter-500.ttf"
           sdfGlyphSize={128}
           outlineWidth={0}
-          material-toneMapped={false}
+          material-blending={THREE.CustomBlending}
+          material-blendEquation={THREE.AddEquation}
+          material-blendSrc={THREE.OneMinusDstColorFactor}
+          material-blendDst={THREE.OneMinusSrcColorFactor}
         >
           with the same vibe
         </Text>
