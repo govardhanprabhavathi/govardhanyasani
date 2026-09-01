@@ -283,10 +283,10 @@ export default function ProjectDisplay({
             anchorY="middle"
             letterSpacing={-0.035}
             font={FONT_BLACK}
-            sdfGlyphSize={64}
+            sdfGlyphSize={128}
+            depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
-            material-depthWrite={false}
           >
             {project.name.toUpperCase()}
           </Text>
@@ -301,10 +301,10 @@ export default function ProjectDisplay({
             maxWidth={5.0}
             lineHeight={1.38}
             font={FONT_REGULAR}
-            sdfGlyphSize={64}
+            sdfGlyphSize={128}
+            depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
-            material-depthWrite={false}
           >
             {project.desc}
           </Text>
@@ -327,10 +327,10 @@ export default function ProjectDisplay({
                       anchorY="middle"
                       letterSpacing={0.03}
                       font={FONT_BOLD}
-                      sdfGlyphSize={64}
+                      sdfGlyphSize={128}
+                      depthOffset={-1}
                       outlineWidth={0}
                       material-toneMapped={false}
-                      material-depthWrite={false}
                     >
                       {pill.text.toUpperCase()}
                     </Text>
@@ -374,10 +374,10 @@ export default function ProjectDisplay({
               anchorY="middle"
               letterSpacing={0.06}
               font={FONT_BOLD}
-              sdfGlyphSize={64}
+              sdfGlyphSize={128}
+              depthOffset={-1}
               outlineWidth={0}
               material-toneMapped={false}
-              material-depthWrite={false}
             >
               {project.buttonLabel.toUpperCase()}
             </Text>
@@ -397,10 +397,10 @@ export default function ProjectDisplay({
             anchorY="middle"
             letterSpacing={0.06}
             font={FONT_SEMIBOLD}
-            sdfGlyphSize={64}
+            sdfGlyphSize={128}
+            depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
-            material-depthWrite={false}
           >
             {project.category.toUpperCase()}
           </Text>
@@ -414,10 +414,10 @@ export default function ProjectDisplay({
             anchorY="middle"
             letterSpacing={-0.035}
             font={FONT_BLACK}
-            sdfGlyphSize={64}
+            sdfGlyphSize={128}
+            depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
-            material-depthWrite={false}
           >
             {project.name.toUpperCase()}
           </Text>
@@ -432,10 +432,10 @@ export default function ProjectDisplay({
             maxWidth={contentWidth}
             lineHeight={1.42}
             font={FONT_REGULAR}
-            sdfGlyphSize={64}
+            sdfGlyphSize={128}
+            depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
-            material-depthWrite={false}
           >
             {project.desc}
           </Text>
@@ -458,10 +458,10 @@ export default function ProjectDisplay({
                       anchorY="middle"
                       letterSpacing={0.035}
                       font={FONT_BOLD}
-                      sdfGlyphSize={64}
+                      sdfGlyphSize={128}
+                      depthOffset={-1}
                       outlineWidth={0}
                       material-toneMapped={false}
-                      material-depthWrite={false}
                     >
                       {pill.text.toUpperCase()}
                     </Text>
@@ -505,10 +505,10 @@ export default function ProjectDisplay({
               anchorY="middle"
               letterSpacing={0.065}
               font={FONT_BOLD}
-              sdfGlyphSize={64}
+              sdfGlyphSize={128}
+              depthOffset={-1}
               outlineWidth={0}
               material-toneMapped={false}
-              material-depthWrite={false}
             >
               {project.buttonLabel.toUpperCase()}
             </Text>

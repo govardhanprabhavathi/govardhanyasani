@@ -290,28 +290,25 @@ export default function VoiceChatWidget({ isRevealed = true }) {
 
               {/* Text Message Stream */}
               <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3.5 custom-scrollbar text-[13px] sm:text-sm max-h-[50vh] min-h-[140px] bg-white">
-                {messages.map((msg) => {
-                  if (!msg.text || !msg.text.trim()) return null;
-                  return (
+                {messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
                     <div
-                      key={msg.id}
-                      className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                      className={`max-w-[85%] sm:max-w-[78%] px-4 py-3 leading-relaxed select-text ${
+                        msg.sender === 'user'
+                          ? 'bg-zinc-950 text-white font-medium rounded-2xl rounded-br-sm shadow-sm'
+                          : 'bg-zinc-100 border border-zinc-200/80 text-zinc-800 rounded-2xl rounded-bl-sm shadow-sm'
+                      }`}
                     >
-                      <div
-                        className={`max-w-[85%] sm:max-w-[78%] px-4 py-3 leading-relaxed select-text ${
-                          msg.sender === 'user'
-                            ? 'bg-zinc-950 text-white font-medium rounded-2xl rounded-br-sm shadow-sm'
-                            : 'bg-zinc-100 border border-zinc-200/80 text-zinc-800 rounded-2xl rounded-bl-sm shadow-sm'
-                        }`}
-                      >
-                        <FormattedMessage text={msg.text} isUser={msg.sender === 'user'} />
-                      </div>
+                      <FormattedMessage text={msg.text} isUser={msg.sender === 'user'} />
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
 
-                {/* Thinking Indicator (Shown only while waiting for initial tokens) */}
-                {agentState === 'thinking' && !messages.some(m => m.sender === 'agent' && m.id === messages[messages.length - 1]?.id && m.text?.trim()) && (
+                {/* Thinking Indicator */}
+                {agentState === 'thinking' && (
                   <div className="flex justify-start">
                     <div className="px-4 py-3 rounded-2xl bg-zinc-100 border border-zinc-200 text-zinc-400 flex items-center space-x-1.5">
                       <span className="w-1.5 h-1.5 bg-zinc-500 rounded-full animate-bounce [animation-delay:-0.3s]" />

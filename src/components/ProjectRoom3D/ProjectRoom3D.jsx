@@ -108,7 +108,7 @@ export default function ProjectRoom3D() {
             near: 0.5,
             far: 180
           }}
-          dpr={isMobile ? [1, 1.5] : [1, 1.75]}
+          dpr={[1, 2]}
           gl={{ 
             antialias: true, 
             alpha: false, 

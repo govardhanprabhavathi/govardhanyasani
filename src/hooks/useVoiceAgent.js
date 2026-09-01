@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { voiceEngine } from '../services/voiceEngine';
-import { streamAgentMessage, cleanTextForVoice } from '../services/aiAgentService';
+import { sendAgentMessage } from '../services/aiAgentService';
 
 /**
  * useVoiceAgent Hook
  * 
  * Coordinates chat messages, full-screen ChatGPT voice mode,
- * microphone speech recognition, real-time Gemini SSE streaming, and pipelined voice playback.
+ * microphone speech recognition, Gemini AI reasoning, and voice playback.
  */
 export function useVoiceAgent() {
   const [messages, setMessages] = useState([
@@ -37,16 +37,14 @@ export function useVoiceAgent() {
     setIsSupported(voiceEngine.isSupported || typeof window !== 'undefined');
     return () => {
       voiceEngine.stopListening();
-      voiceEngine.clearQueue();
       voiceEngine.stopSpeaking();
     };
   }, []);
 
   /**
-   * Stop speech playback & audio queue
+   * Stop speech playback
    */
   const stopSpeaking = useCallback(() => {
-    voiceEngine.clearQueue();
     voiceEngine.stopSpeaking();
     setAgentState('idle');
   }, []);
@@ -61,7 +59,7 @@ export function useVoiceAgent() {
   }, []);
 
   /**
-   * Send a message to Friday with Real-Time SSE Token Streaming & Pipelined Voice Playback
+   * Send a message to Friday
    */
   const sendMessage = useCallback(async (userText, isVoice = false) => {
     if (!userText || !userText.trim()) return;
@@ -69,7 +67,6 @@ export function useVoiceAgent() {
     const trimmedText = userText.trim();
     setInterimTranscript('');
     voiceEngine.stopListening();
-    voiceEngine.clearQueue();
     voiceEngine.stopSpeaking();
 
     // 1. Add user message to state
@@ -81,79 +78,42 @@ export function useVoiceAgent() {
       timestamp: Date.now()
     };
 
-    // 2. Prepare empty streaming agent message placeholder
-    const agentMsgId = `agent-${Date.now()}`;
-    const agentMessageObj = {
-      id: agentMsgId,
-      sender: 'agent',
-      text: '',
-      timestamp: Date.now()
-    };
-
-    setMessages(prev => [...prev, userMessageObj, agentMessageObj]);
+    setMessages(prev => [...prev, userMessageObj]);
     setAgentState('thinking');
 
     try {
-      // 3. Prepare conversation context
+      // 2. Prepare conversation context
       const chatHistory = messagesRef.current.map(m => ({
         role: m.sender === 'user' ? 'user' : 'model',
         text: m.text
       }));
 
-      const shouldSpeak = (isVoice || isVoiceModeRef.current) && !isVoiceMutedRef.current;
-      let spokenCursor = 0;
-      let hasStartedSpeaking = false;
+      // 3. Call AI agent service
+      const response = await sendAgentMessage(trimmedText, chatHistory);
 
-      // 4. Stream response with real-time token rendering and pipelined sentence TTS
-      const finalResult = await streamAgentMessage(trimmedText, chatHistory, ({ text }) => {
-        // Stream text immediately into chat UI
-        setMessages(prev => prev.map(m => m.id === agentMsgId ? { ...m, text } : m));
+      // 4. Add agent response to state
+      const agentMsgId = `agent-${Date.now()}`;
+      const agentMessageObj = {
+        id: agentMsgId,
+        sender: 'agent',
+        text: response.text,
+        timestamp: Date.now()
+      };
 
-        // In voice mode, detect completed sentences and queue speech immediately (<600ms latency)
-        if (shouldSpeak) {
-          const voiceClean = cleanTextForVoice(text);
-          const unhandled = voiceClean.substring(spokenCursor);
+      setMessages(prev => [...prev, agentMessageObj]);
 
-          // Check for sentence terminators followed by whitespace or boundary
-          const match = unhandled.match(/([.?!])\s+/);
-          if (match && match.index !== undefined) {
-            const sentenceEnd = match.index + 1;
-            const sentenceToSpeak = unhandled.substring(0, sentenceEnd).trim();
-            if (sentenceToSpeak.length > 5) {
-              spokenCursor += match.index + match[0].length;
-              if (!hasStartedSpeaking) {
-                hasStartedSpeaking = true;
-                setAgentState('speaking');
-              }
-              voiceEngine.queueSentence(sentenceToSpeak, {
-                onStart: () => setAgentState('speaking'),
-                onEnd: () => setAgentState('idle'),
-                onError: () => setAgentState('idle')
-              });
-            }
-          }
-        }
-      });
+      // 5. Play voice response if in voice mode or requested, and not muted
+      const shouldSpeak = (isVoice || isVoiceModeRef.current) && !isVoiceMutedRef.current && response.voiceText;
 
-      // 5. Ensure final message text is set
-      setMessages(prev => prev.map(m => m.id === agentMsgId ? { ...m, text: finalResult.text } : m));
-
-      // 6. Speak any trailing sentence that didn't end with whitespace
       if (shouldSpeak) {
-        const remainingVoiceText = finalResult.voiceText.substring(spokenCursor).trim();
-        if (remainingVoiceText.length > 0) {
-          if (!hasStartedSpeaking) {
-            hasStartedSpeaking = true;
-            setAgentState('speaking');
-          }
-          voiceEngine.queueSentence(remainingVoiceText, {
-            onStart: () => setAgentState('speaking'),
-            onEnd: () => setAgentState('idle'),
-            onError: () => setAgentState('idle')
-          });
-        } else if (!hasStartedSpeaking) {
-          setAgentState('idle');
-        }
+        setAgentState('speaking');
+        voiceEngine.speak(response.voiceText, {
+          onStart: () => setAgentState('speaking'),
+          onEnd: () => {
+            setAgentState('idle');
+          },
+          onError: () => setAgentState('idle')
+        });
       } else {
         setAgentState('idle');
       }
@@ -167,7 +127,6 @@ export function useVoiceAgent() {
    * Start listening to user microphone
    */
   const startListening = useCallback(() => {
-    voiceEngine.clearQueue();
     voiceEngine.stopSpeaking();
     setIsVoiceMode(true);
     setAgentState('listening');
@@ -182,11 +141,12 @@ export function useVoiceAgent() {
           sendMessage(finalTranscript, true);
         }
       },
-      onError: () => {
+      onError: (err) => {
         setAgentState('idle');
         setInterimTranscript('');
       },
       onEnd: () => {
+        // Will transition to 'thinking' in onFinalResult or return to 'idle'
         if (agentState === 'listening') {
           setAgentState('idle');
         }
@@ -209,7 +169,6 @@ export function useVoiceAgent() {
    * Exit full-screen voice mode
    */
   const exitVoiceMode = useCallback(() => {
-    voiceEngine.clearQueue();
     voiceEngine.stopSpeaking();
     voiceEngine.stopListening();
     setIsVoiceMode(false);
@@ -224,7 +183,6 @@ export function useVoiceAgent() {
     setIsVoiceMuted(prev => {
       const nextVal = !prev;
       if (nextVal) {
-        voiceEngine.clearQueue();
         voiceEngine.stopSpeaking();
         if (agentState === 'speaking') {
           setAgentState('idle');
@@ -238,7 +196,6 @@ export function useVoiceAgent() {
    * Reset conversation
    */
   const clearChat = useCallback(() => {
-    voiceEngine.clearQueue();
     voiceEngine.stopSpeaking();
     voiceEngine.stopListening();
     setAgentState('idle');
