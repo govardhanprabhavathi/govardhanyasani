@@ -13,7 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
  * - Full cross-browser SVG mask compatibility (WebKit, Safari, iOS, Chrome, Firefox)
  * - Built-in safety fallback watchdog so it never traps the user on backgrounded tabs or slow devices
  */
-export default function Preloader({ onStartReveal, onComplete }) {
+export default function Preloader({ onComplete }) {
   const containerRef = useRef(null);
   const logoRef = useRef(null);
   const whiteLayerRef = useRef(null);
@@ -32,20 +32,18 @@ export default function Preloader({ onStartReveal, onComplete }) {
     let isMounted = true;
     let fallbackTimeout = null;
     let holdTimeout = null;
-    let dissolveTimeout = null;
     const activeAnimations = [];
 
     const safeComplete = () => {
       if (!isMounted) return;
-      if (onStartReveal) onStartReveal();
-      setIsFinished(true);
       if (onComplete) onComplete();
+      setIsFinished(true);
     };
 
     // Safety watchdog: ensure preloader never hangs indefinitely (e.g. background tab throttling)
     fallbackTimeout = setTimeout(() => {
       safeComplete();
-    }, 8500);
+    }, 7500);
 
     try {
       // Step 1: Gentle container emergence (1200ms)
@@ -100,7 +98,7 @@ export default function Preloader({ onStartReveal, onComplete }) {
       shimmerAnimation.onfinish = () => {
         if (!isMounted) return;
 
-        // Step 4: Steady hold in solid pure white (500ms)
+        // Step 4: Steady hold in solid pure white (400ms)
         holdTimeout = setTimeout(() => {
           if (!isMounted) return;
 
@@ -139,42 +137,36 @@ export default function Preloader({ onStartReveal, onComplete }) {
 
           zoomAnimation.onfinish = () => {
             if (!isMounted) return;
+            if (fallbackTimeout) clearTimeout(fallbackTimeout);
 
-            // Step 6: Full white screen appears & triggers hero reveal underneath
-            if (onStartReveal) onStartReveal();
+            // Trigger hero revelation underneath the white blanket
+            if (onComplete) onComplete();
 
-            // Hold full pure white screen for 160ms so it is clearly established
-            dissolveTimeout = setTimeout(() => {
-              if (!isMounted) return;
+            // Step 6: Cinematic smooth dissolve / fadeout of the white screen into hero section
+            if (containerRef.current) {
+              containerRef.current.style.pointerEvents = 'none';
+              const dissolveAnimation = containerRef.current.animate(
+                [
+                  { opacity: 1 },
+                  { opacity: 0 },
+                ],
+                {
+                  duration: 800,
+                  easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                  fill: 'forwards',
+                }
+              );
+              activeAnimations.push(dissolveAnimation);
 
-              // Step 7: Smooth cinematic dissolve / fade out (750ms) into the hero section
-              if (container) {
-                container.style.pointerEvents = 'none';
-
-                const dissolveAnimation = container.animate(
-                  [
-                    { opacity: 1 },
-                    { opacity: 0 },
-                  ],
-                  {
-                    duration: 750,
-                    easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
-                    fill: 'forwards',
-                  }
-                );
-                activeAnimations.push(dissolveAnimation);
-
-                dissolveAnimation.onfinish = () => {
-                  if (!isMounted) return;
-                  if (fallbackTimeout) clearTimeout(fallbackTimeout);
-                  safeComplete();
-                };
-              } else {
-                safeComplete();
-              }
-            }, 160);
+              dissolveAnimation.onfinish = () => {
+                if (!isMounted) return;
+                setIsFinished(true);
+              };
+            } else {
+              safeComplete();
+            }
           };
-        }, 500);
+        }, 400);
       };
     } catch (err) {
       // Fallback in case browser does not support Web Animations API
@@ -186,7 +178,6 @@ export default function Preloader({ onStartReveal, onComplete }) {
       isMounted = false;
       if (fallbackTimeout) clearTimeout(fallbackTimeout);
       if (holdTimeout) clearTimeout(holdTimeout);
-      if (dissolveTimeout) clearTimeout(dissolveTimeout);
       activeAnimations.forEach(anim => {
         try {
           anim.cancel();
@@ -195,7 +186,7 @@ export default function Preloader({ onStartReveal, onComplete }) {
         }
       });
     };
-  }, [onStartReveal, onComplete]);
+  }, [onComplete]);
 
   if (isFinished) return null;
 

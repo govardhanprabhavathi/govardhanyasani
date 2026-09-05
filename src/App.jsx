@@ -30,13 +30,12 @@ export default function App() {
   const [isPreloaderActive, setIsPreloaderActive] = useState(true);
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
 
-  const handleStartReveal = () => {
-    setIsHeroRevealed(true);
-  };
-
   const handlePreloaderComplete = () => {
-    setIsPreloaderActive(false);
     setIsHeroRevealed(true);
+    // Allow the 800ms dissolve/fadeout animation to complete smoothly before unmounting
+    setTimeout(() => {
+      setIsPreloaderActive(false);
+    }, 900);
   };
 
   const handleReplayAnimation = () => {
@@ -61,11 +60,7 @@ export default function App() {
     <div className="relative w-full min-h-screen bg-black selection:bg-white selection:text-black font-inter text-white">
       {/* Launch Preloader */}
       {isPreloaderActive && (
-        <Preloader
-          key={preloaderKey}
-          onStartReveal={handleStartReveal}
-          onComplete={handlePreloaderComplete}
-        />
+        <Preloader key={preloaderKey} onComplete={handlePreloaderComplete} />
       )}
 
       {/* 

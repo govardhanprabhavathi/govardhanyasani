@@ -77,22 +77,6 @@ export default function Hero({ isRevealed }) {
         <div className="black-orb black-orb-5" />
         <div className="black-orb black-orb-6" />
       </div>
-
-      {/* 
-        3. Smooth Cinematic White Dissolve Overlay:
-        Fades out seamlessly in sync with preloader dissolve
-      */}
-      <div
-        className={`absolute inset-0 bg-white pointer-events-none z-40 transition-opacity ${
-          isRevealed ? 'opacity-0' : 'opacity-100'
-        }`}
-        style={{
-          transitionDuration: '750ms',
-          transitionTimingFunction: 'cubic-bezier(0.25, 1, 0.5, 1)',
-          willChange: 'opacity',
-          transform: 'translate3d(0, 0, 0)',
-        }}
-      />
     </section>
   );
 }
