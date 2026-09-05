@@ -24,7 +24,7 @@ export const GOVARDHAN_PROFILE = {
       rotaractClub: "https://rotaractbangalorewarriors.in",
       airCanvas: "https://aircanvas-two.vercel.app",
       visionGlobe: "https://visionglobe.vercel.app",
-      gmailAssistant: "https://gmail-asst.vercel.app",
+      gmailAssistant: "https://fisherbowl.vercel.app",
       andhraTreats: "https://andhratreats.vercel.app",
       weddingWebsite: "https://rajeev-madhuri-wedding.vercel.app",
       trendsLivingSpaces: "https://trendslivingspaces.vercel.app",

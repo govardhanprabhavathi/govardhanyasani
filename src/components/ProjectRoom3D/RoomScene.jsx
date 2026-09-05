@@ -32,7 +32,7 @@ export const PROJECTS_DATA = [
     category: "AI System • Autonomous Triage",
     desc: "Autonomous AI email triage & prioritisation assistant built with Gmail API & Gemini 2.5 on Google Cloud Platform",
     tech: ["Gemini 2.5 Flash", "Gmail API", "GCP", "Agentic AI"],
-    link: "https://gmail-asst.vercel.app",
+    link: "https://fisherbowl.vercel.app",
     buttonLabel: "LIVE DEMO ↗",
     highlight: "95% Triage Efficiency • Autonomous Cleanups",
     deskImage: desk1,
