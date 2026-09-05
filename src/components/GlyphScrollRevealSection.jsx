@@ -132,9 +132,9 @@ export default function GlyphScrollRevealSection() {
           
           {/* Left Column: Glyph Reveal Headline */}
           <div className="flex-1 flex flex-col items-start text-left shrink-0">
-            <h2 className="text-[38px] sm:text-5xl md:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight leading-[1.10] md:leading-[1.12] text-left flex flex-col items-start">
+            <h2 className="text-[38px] sm:text-5xl md:text-[42px] lg:text-[52px] xl:text-[62px] font-extrabold tracking-tight leading-[1.10] md:leading-[1.12] text-left flex flex-col items-start">
               {linesData.map((lineChars, lineIdx) => (
-                <div key={lineIdx} className="flex flex-wrap items-baseline text-left">
+                <div key={lineIdx} className="flex whitespace-nowrap items-baseline text-left">
                   {lineChars.map(({ char, globalIdx }) => renderChar(char, globalIdx))}
                 </div>
               ))}
