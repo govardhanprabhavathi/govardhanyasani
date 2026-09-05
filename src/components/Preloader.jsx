@@ -13,7 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
  * - Full cross-browser SVG mask compatibility (WebKit, Safari, iOS, Chrome, Firefox)
  * - Built-in safety fallback watchdog so it never traps the user on backgrounded tabs or slow devices
  */
-export default function Preloader({ onReveal, onComplete }) {
+export default function Preloader({ onStartReveal, onComplete }) {
   const containerRef = useRef(null);
   const logoRef = useRef(null);
   const whiteLayerRef = useRef(null);
@@ -27,16 +27,17 @@ export default function Preloader({ onReveal, onComplete }) {
     const whiteLayer = whiteLayerRef.current;
     const shimmer = shimmerRectRef.current;
     const whiteFlash = whiteFlashRef.current;
-    if (!el || !shimmer || !whiteLayer || !container) return;
+    if (!el || !shimmer || !whiteLayer) return;
 
     let isMounted = true;
     let fallbackTimeout = null;
     let holdTimeout = null;
+    let dissolveTimeout = null;
     const activeAnimations = [];
 
     const safeComplete = () => {
       if (!isMounted) return;
-      if (onReveal) onReveal();
+      if (onStartReveal) onStartReveal();
       setIsFinished(true);
       if (onComplete) onComplete();
     };
@@ -99,7 +100,7 @@ export default function Preloader({ onReveal, onComplete }) {
       shimmerAnimation.onfinish = () => {
         if (!isMounted) return;
 
-        // Step 4: Steady hold in solid pure white (400ms)
+        // Step 4: Steady hold in solid pure white (500ms)
         holdTimeout = setTimeout(() => {
           if (!isMounted) return;
 
@@ -139,34 +140,41 @@ export default function Preloader({ onReveal, onComplete }) {
           zoomAnimation.onfinish = () => {
             if (!isMounted) return;
 
-            // Step 6: Full white screen seamlessly dissolves / fades out into the hero section
-            container.style.backgroundColor = '#FFFFFF';
-            container.style.pointerEvents = 'none';
+            // Step 6: Full white screen appears & triggers hero reveal underneath
+            if (onStartReveal) onStartReveal();
 
-            // Reveal hero section and floating elements behind the dissolving white blanket
-            if (onReveal) onReveal();
-
-            const dissolveAnimation = container.animate(
-              [
-                { opacity: 1 },
-                { opacity: 0 },
-              ],
-              {
-                duration: 900,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)', // Smooth, luxurious dissolve curve
-                fill: 'forwards',
-              }
-            );
-            activeAnimations.push(dissolveAnimation);
-
-            dissolveAnimation.onfinish = () => {
+            // Hold full pure white screen for 160ms so it is clearly established
+            dissolveTimeout = setTimeout(() => {
               if (!isMounted) return;
-              if (fallbackTimeout) clearTimeout(fallbackTimeout);
-              setIsFinished(true);
-              if (onComplete) onComplete();
-            };
+
+              // Step 7: Smooth cinematic dissolve / fade out (750ms) into the hero section
+              if (container) {
+                container.style.pointerEvents = 'none';
+
+                const dissolveAnimation = container.animate(
+                  [
+                    { opacity: 1 },
+                    { opacity: 0 },
+                  ],
+                  {
+                    duration: 750,
+                    easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+                    fill: 'forwards',
+                  }
+                );
+                activeAnimations.push(dissolveAnimation);
+
+                dissolveAnimation.onfinish = () => {
+                  if (!isMounted) return;
+                  if (fallbackTimeout) clearTimeout(fallbackTimeout);
+                  safeComplete();
+                };
+              } else {
+                safeComplete();
+              }
+            }, 160);
           };
-        }, 400);
+        }, 500);
       };
     } catch (err) {
       // Fallback in case browser does not support Web Animations API
@@ -178,6 +186,7 @@ export default function Preloader({ onReveal, onComplete }) {
       isMounted = false;
       if (fallbackTimeout) clearTimeout(fallbackTimeout);
       if (holdTimeout) clearTimeout(holdTimeout);
+      if (dissolveTimeout) clearTimeout(dissolveTimeout);
       activeAnimations.forEach(anim => {
         try {
           anim.cancel();
@@ -186,7 +195,7 @@ export default function Preloader({ onReveal, onComplete }) {
         }
       });
     };
-  }, [onReveal, onComplete]);
+  }, [onStartReveal, onComplete]);
 
   if (isFinished) return null;
 

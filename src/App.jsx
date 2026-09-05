@@ -30,12 +30,13 @@ export default function App() {
   const [isPreloaderActive, setIsPreloaderActive] = useState(true);
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
 
-  const handleHeroReveal = () => {
+  const handleStartReveal = () => {
     setIsHeroRevealed(true);
   };
 
   const handlePreloaderComplete = () => {
     setIsPreloaderActive(false);
+    setIsHeroRevealed(true);
   };
 
   const handleReplayAnimation = () => {
@@ -60,10 +61,10 @@ export default function App() {
     <div className="relative w-full min-h-screen bg-black selection:bg-white selection:text-black font-inter text-white">
       {/* Launch Preloader */}
       {isPreloaderActive && (
-        <Preloader 
-          key={preloaderKey} 
-          onReveal={handleHeroReveal}
-          onComplete={handlePreloaderComplete} 
+        <Preloader
+          key={preloaderKey}
+          onStartReveal={handleStartReveal}
+          onComplete={handlePreloaderComplete}
         />
       )}
 
