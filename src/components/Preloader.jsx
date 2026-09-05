@@ -14,7 +14,6 @@ import React, { useEffect, useRef, useState } from 'react';
  * - Built-in safety fallback watchdog so it never traps the user on backgrounded tabs or slow devices
  */
 export default function Preloader({ onComplete }) {
-  const containerRef = useRef(null);
   const logoRef = useRef(null);
   const whiteLayerRef = useRef(null);
   const shimmerRectRef = useRef(null);
@@ -22,7 +21,6 @@ export default function Preloader({ onComplete }) {
   const [isFinished, setIsFinished] = useState(false);
 
   useEffect(() => {
-    const container = containerRef.current;
     const el = logoRef.current;
     const whiteLayer = whiteLayerRef.current;
     const shimmer = shimmerRectRef.current;
@@ -36,14 +34,14 @@ export default function Preloader({ onComplete }) {
 
     const safeComplete = () => {
       if (!isMounted) return;
-      if (onComplete) onComplete();
       setIsFinished(true);
+      if (onComplete) onComplete();
     };
 
     // Safety watchdog: ensure preloader never hangs indefinitely (e.g. background tab throttling)
     fallbackTimeout = setTimeout(() => {
       safeComplete();
-    }, 7500);
+    }, 6500);
 
     try {
       // Step 1: Gentle container emergence (1200ms)
@@ -138,35 +136,9 @@ export default function Preloader({ onComplete }) {
           zoomAnimation.onfinish = () => {
             if (!isMounted) return;
             if (fallbackTimeout) clearTimeout(fallbackTimeout);
-
-            // Trigger hero revelation underneath the white blanket
-            if (onComplete) onComplete();
-
-            // Step 6: Cinematic smooth dissolve / fadeout of the white screen into hero section
-            if (containerRef.current) {
-              containerRef.current.style.pointerEvents = 'none';
-              const dissolveAnimation = containerRef.current.animate(
-                [
-                  { opacity: 1 },
-                  { opacity: 0 },
-                ],
-                {
-                  duration: 800,
-                  easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-                  fill: 'forwards',
-                }
-              );
-              activeAnimations.push(dissolveAnimation);
-
-              dissolveAnimation.onfinish = () => {
-                if (!isMounted) return;
-                setIsFinished(true);
-              };
-            } else {
-              safeComplete();
-            }
+            safeComplete();
           };
-        }, 400);
+        }, 500);
       };
     } catch (err) {
       // Fallback in case browser does not support Web Animations API
@@ -192,11 +164,9 @@ export default function Preloader({ onComplete }) {
 
   return (
     <div
-      ref={containerRef}
       className="fixed inset-0 z-[999999] flex items-center justify-center bg-black overflow-hidden pointer-events-auto select-none"
       style={{
         backgroundColor: '#000000',
-        willChange: 'opacity',
       }}
     >
       {/* Full-viewport white blanket layer for seamless handoff during optical zoom */}

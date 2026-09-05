@@ -31,11 +31,10 @@ export default function App() {
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
 
   const handlePreloaderComplete = () => {
-    setIsHeroRevealed(true);
-    // Allow the 800ms dissolve/fadeout animation to complete smoothly before unmounting
-    setTimeout(() => {
-      setIsPreloaderActive(false);
-    }, 900);
+    setIsPreloaderActive(false);
+    requestAnimationFrame(() => {
+      setIsHeroRevealed(true);
+    });
   };
 
   const handleReplayAnimation = () => {
