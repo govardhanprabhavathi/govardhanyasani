@@ -24,25 +24,26 @@ export default function AudioSynthesizerSection() {
   const sliderRef = useRef(null);
   const isDraggingRef = useRef(false);
 
-  // Initialize Web Audio graph connected ONLY to your updated song file
-  const initAudio = () => {
+  // Initialize Web Audio graph connected to the song file
+  const setupAudioContext = () => {
     if (!audioRef.current) return;
 
     if (!audioCtxRef.current) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
         const ctx = new AudioCtx();
         audioCtxRef.current = ctx;
 
-        // Master Gain initialized strictly to 0
+        // Master Gain
         const gainNode = ctx.createGain();
         gainNode.gain.setValueAtTime(volume, ctx.currentTime);
         gainNodeRef.current = gainNode;
 
-        // Analyser for real-time frequency/oscilloscope (High FFT size for zoomed-out detailed wave)
+        // Analyser for real-time oscilloscope
         const analyser = ctx.createAnalyser();
-        analyser.fftSize = 2048;
-        analyser.smoothingTimeConstant = 0.85;
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.8;
         analyserRef.current = analyser;
 
         // Connect: Audio Element -> MediaElementSource -> Gain -> Analyser -> Destination
@@ -60,32 +61,78 @@ export default function AudioSynthesizerSection() {
     if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
       audioCtxRef.current.resume();
     }
-
-    audioRef.current.play().then(() => {
-      setIsPlaying(true);
-    }).catch(err => {
-      console.warn('Audio play request:', err);
-    });
   };
 
-  // Toggle Audio Playback
+  // Immediate, ultra-responsive play/pause toggle
   const togglePlay = () => {
-    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    if (!audio) return;
 
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
+    setupAudioContext();
+
+    if (audio.paused) {
+      setIsPlaying(true);
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(err => {
+          if (err.name !== 'AbortError') {
+            console.warn('Audio play request:', err);
+            setIsPlaying(false);
+          }
+        });
+      }
     } else {
-      initAudio();
+      setIsPlaying(false);
+      audio.pause();
     }
   };
+
+  // Pre-load audio data & warm up AudioContext on first user interaction
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    // Immediately buffer audio
+    audio.load();
+
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    const onEnded = () => setIsPlaying(false);
+
+    audio.addEventListener('play', onPlay);
+    audio.addEventListener('pause', onPause);
+    audio.addEventListener('ended', onEnded);
+
+    // Warm up AudioContext on first page touch/click so playback starts instantaneously
+    const warmUp = () => {
+      setupAudioContext();
+      window.removeEventListener('pointerdown', warmUp);
+      window.removeEventListener('touchstart', warmUp);
+      window.removeEventListener('keydown', warmUp);
+    };
+
+    window.addEventListener('pointerdown', warmUp, { once: true, passive: true });
+    window.addEventListener('touchstart', warmUp, { once: true, passive: true });
+    window.addEventListener('keydown', warmUp, { once: true, passive: true });
+
+    return () => {
+      audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('pause', onPause);
+      audio.removeEventListener('ended', onEnded);
+      window.removeEventListener('pointerdown', warmUp);
+      window.removeEventListener('touchstart', warmUp);
+      window.removeEventListener('keydown', warmUp);
+    };
+  }, []);
 
   // Update volume gain in real-time
   useEffect(() => {
     if (gainNodeRef.current && audioCtxRef.current) {
       gainNodeRef.current.gain.setTargetAtTime(volume, audioCtxRef.current.currentTime, 0.02);
-    }
-    if (audioRef.current) {
+      if (audioRef.current) {
+        audioRef.current.volume = 1;
+      }
+    } else if (audioRef.current) {
       audioRef.current.volume = volume;
     }
   }, [volume]);
@@ -216,7 +263,8 @@ export default function AudioSynthesizerSection() {
         ref={audioRef}
         src={songFile}
         loop
-        preload="none"
+        preload="auto"
+        playsInline
       />
 
       {/* 

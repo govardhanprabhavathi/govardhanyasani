@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import tickManImg from '../tick man.png';
-import whatIDoGif from '../what I do.gif';
 
 const TARGET_LINES = [
   "The",
@@ -123,9 +122,9 @@ export default function GlyphScrollRevealSection() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full bg-white text-black font-inter select-none -mt-1 sm:-mt-2 pt-16 sm:pt-24 md:pt-28 lg:pt-32 pb-0 overflow-hidden z-20"
+      className="relative w-full bg-white text-black font-inter select-none -mt-1 sm:-mt-2 pt-16 sm:pt-24 md:pt-28 lg:pt-32 pb-16 sm:pb-24 md:pb-28 overflow-hidden z-20"
     >
-      <div className="w-full max-w-7xl mx-auto pl-10 pr-6 sm:px-12 md:px-16 lg:px-24 xl:px-32 flex flex-col items-center pb-0">
+      <div className="w-full max-w-7xl mx-auto pl-10 pr-6 sm:px-12 md:px-16 lg:px-24 xl:px-32 flex flex-col items-center">
         
         {/* Responsive Content Row: Side-by-side on desktop (md+), Stacked on mobile */}
         <div className="w-full flex flex-col md:flex-row items-start md:items-center justify-between gap-6 sm:gap-8 md:gap-12 lg:gap-16">
@@ -151,27 +150,6 @@ export default function GlyphScrollRevealSection() {
             />
           </div>
 
-        </div>
-
-        {/* Massive Right-Aligned Black Typography: "Ready \n When You Are" */}
-        <div className="w-full mt-6 sm:mt-10 md:mt-12 text-right flex flex-col items-end">
-          <h3 
-            className="text-[56px] sm:text-7xl md:text-7xl lg:text-8xl xl:text-9xl 2xl:text-[124px] font-black tracking-tight text-black select-none leading-[0.94] md:leading-[0.95] text-right"
-            style={{ letterSpacing: '-0.04em' }}
-          >
-            <span className="block">Ready</span>
-            <span className="block">When You Are</span>
-          </h3>
-        </div>
-
-        {/* What I Do Animation GIF (Starts Immediately at Contact Section Edge) */}
-        <div className="w-full mt-6 sm:mt-8 md:mt-10 flex justify-end items-end select-none pointer-events-none pb-0 mb-0">
-          <img
-            src={whatIDoGif}
-            alt="What I Do Animation"
-            className="w-[300px] sm:w-[380px] md:w-[520px] lg:w-[620px] xl:w-[700px] max-w-[90vw] h-auto object-contain select-none pointer-events-none mix-blend-multiply block -mb-1"
-            loading="eager"
-          />
         </div>
 
       </div>
