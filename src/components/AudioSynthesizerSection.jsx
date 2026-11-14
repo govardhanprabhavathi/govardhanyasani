@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import songFile from '../Made In Andhra.mpeg';
+import songFile from '../Amma Loser.mpeg';
 import musicGif from '../music.gif';
 
 /**
  * Editorial Audio Workstation
- * Exclusively plays "Made In Andhra.mpeg"
+ * Exclusively plays "Amma Loser.mpeg"
  * - Module 1: 'source' with interactive Play (▶) / Pause (❚❚) icons
  * - Module 2: 'volume' vertical regulator (Default 0% / 100% Silent)
  * - Module 3: 'signal' real-time oscilloscope waveform from the song
