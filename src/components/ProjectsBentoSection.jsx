@@ -21,10 +21,98 @@ function LinkedinIcon({ className = "w-4 h-4" }) {
   );
 }
 
+const BENTO_PROJECTS = [
+  {
+    title: "CyberShield",
+    badge: "Multi-Agent AI",
+    description: "E-Commerce Security Analysis, Threat Detection & Automated Response",
+    links: [
+      { label: "GitHub", href: "https://github.com/govardhanprabhavathi/cybershield", icon: "github" },
+      { label: "Live Demo", href: "https://cybershieldworkflow.vercel.app", icon: "demo" }
+    ]
+  },
+  {
+    title: "TO DIRECT",
+    badge: "FinTech Web App",
+    description: "Learn Before You Invest — Financial Education Platform",
+    links: [
+      { label: "Live Demo", href: "https://todirect.vercel.app", icon: "demo" }
+    ]
+  },
+  {
+    title: "StayNear",
+    badge: "Full-Stack Platform",
+    description: "Editorial PG Accommodation Discovery & Property Management",
+    links: [
+      { label: "Live Demo", href: "https://stayneartocampus.vercel.app", icon: "demo" }
+    ]
+  },
+  {
+    title: "BelleVie PG",
+    badge: "Profile Website",
+    description: "Premium PG Accommodation Profile Website",
+    links: [
+      { label: "Live Demo", href: "https://belleviepg.vercel.app", icon: "demo" }
+    ]
+  },
+  {
+    title: "PixInspect",
+    badge: "Chrome Ext.",
+    description: "AI-Powered Visual CSS Analyzer",
+    links: [
+      { label: "GitHub", href: "https://github.com/govardhanprabhavathi/PixInspect", icon: "github" }
+    ]
+  },
+  {
+    title: "VOYAGER",
+    badge: "Android App",
+    description: "Flight Booking Management System",
+    links: [
+      { label: "GitHub & APK", href: "https://github.com/govardhanprabhavathi/Voyager-Airlines", icon: "github" }
+    ]
+  },
+  {
+    title: "AirCanvas",
+    badge: "AR Web App",
+    description: "3D Gesture Drawing Experience",
+    links: [
+      { label: "GitHub", href: "https://github.com/govardhanprabhavathi/aircanvas", icon: "github" },
+      { label: "Live Demo", href: "https://aircanvas-two.vercel.app", icon: "demo" }
+    ]
+  },
+  {
+    title: "VisionGlobe",
+    badge: "AR Web App",
+    description: "Interactive 3D Planetary Interface",
+    links: [
+      { label: "GitHub", href: "https://github.com/govardhanprabhavathi/visionglobe", icon: "github" },
+      { label: "Live Demo", href: "https://visionglobe.vercel.app", icon: "demo" }
+    ]
+  },
+  {
+    title: "AirMouse",
+    badge: "Computer Vision",
+    description: "Gesture-Controlled OS Interface",
+    links: [
+      { label: "GitHub", href: "https://github.com/govardhanprabhavathi/airmouse", icon: "github" },
+      { label: "Download App", href: "https://drive.google.com/drive/u/0/folders/1gsNUjY_LqTMLem3y72xEUTHvioVO7Mdz", icon: "download" }
+    ]
+  }
+];
+
+function renderButtonIcon(icon) {
+  if (icon === "github") {
+    return <GithubIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white shrink-0" />;
+  }
+  if (icon === "download") {
+    return <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />;
+  }
+  return <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white text-white shrink-0" />;
+}
+
 export default function ProjectsBentoSection() {
   const githubProfileUrl = "https://github.com/govardhanprabhavathi";
   const linkedinUrl = "https://www.linkedin.com/in/govardhan-yasani";
-  const airmouseDriveUrl = "https://drive.google.com/drive/u/0/folders/1gsNUjY_LqTMLem3y72xEUTHvioVO7Mdz";
 
   return (
     <section 
@@ -59,224 +147,49 @@ export default function ProjectsBentoSection() {
         {/* ========================================================================= */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:gap-5 w-full">
           
-          {/* ===================================================================== */}
-          {/* ROW 1 CARD 1: PixInspect                                              */}
-          {/* ===================================================================== */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20px' }}
-            transition={{ duration: 0.35 }}
-            className="col-span-1 bg-[#0e0e12]/95 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
-          >
-            <div>
-              <h3 className="text-sm sm:text-lg md:text-2xl font-bold text-white tracking-tight">
-                PixInspect
-              </h3>
-              <div className="inline-block bg-white/[0.06] border border-white/[0.08] text-zinc-300 text-[9px] sm:text-[11px] md:text-xs font-medium px-2 sm:px-2.5 py-0.5 rounded-full mt-1 mb-1.5 sm:mb-2">
-                Chrome Ext.
+          {BENTO_PROJECTS.map((project, idx) => (
+            <motion.div
+              key={project.title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-20px' }}
+              transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.24) }}
+              className="col-span-1 bg-[#0e0e12]/95 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
+            >
+              <div>
+                <h3 className="text-sm sm:text-lg md:text-2xl font-bold text-white tracking-tight">
+                  {project.title}
+                </h3>
+                <div className="inline-block bg-white/[0.06] border border-white/[0.08] text-zinc-300 text-[9px] sm:text-[11px] md:text-xs font-medium px-2 sm:px-2.5 py-0.5 rounded-full mt-1 mb-1.5 sm:mb-2">
+                  {project.badge}
+                </div>
+                <p className="text-[10px] sm:text-xs md:text-sm text-zinc-400 font-medium leading-tight sm:leading-relaxed">
+                  {project.description}
+                </p>
               </div>
-              <p className="text-[10px] sm:text-xs md:text-sm text-zinc-400 font-medium leading-tight sm:leading-relaxed">
-                AI-Powered Visual CSS Analyzer
-              </p>
-            </div>
 
-            <div>
-              <div className="border-t border-dashed border-white/[0.12] my-2.5 sm:my-3.5 md:my-4" />
-              <a
-                href="https://github.com/govardhanprabhavathi/PixInspect"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
-              >
-                <GithubIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white shrink-0" />
-                <span>GitHub</span>
-              </a>
-            </div>
-          </motion.div>
-
-          {/* ===================================================================== */}
-          {/* ROW 1 CARD 2: VOYAGER                                                 */}
-          {/* ===================================================================== */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20px' }}
-            transition={{ duration: 0.35, delay: 0.05 }}
-            className="col-span-1 bg-[#0e0e12]/95 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
-          >
-            <div>
-              <h3 className="text-sm sm:text-lg md:text-2xl font-bold text-white tracking-tight">
-                VOYAGER
-              </h3>
-              <div className="inline-block bg-white/[0.06] border border-white/[0.08] text-zinc-300 text-[9px] sm:text-[11px] md:text-xs font-medium px-2 sm:px-2.5 py-0.5 rounded-full mt-1 mb-1.5 sm:mb-2">
-                Android App
+              <div>
+                <div className="border-t border-dashed border-white/[0.12] my-2.5 sm:my-3.5 md:my-4" />
+                <div className="space-y-1.5 sm:space-y-2">
+                  {project.links.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
+                    >
+                      {renderButtonIcon(link.icon)}
+                      <span>{link.label}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
-              <p className="text-[10px] sm:text-xs md:text-sm text-zinc-400 font-medium leading-tight sm:leading-relaxed">
-                Flight Booking Management System
-              </p>
-            </div>
-
-            <div>
-              <div className="border-t border-dashed border-white/[0.12] my-2.5 sm:my-3.5 md:my-4" />
-              <a
-                href="https://github.com/govardhanprabhavathi/Voyager-Airlines"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
-              >
-                <GithubIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white shrink-0" />
-                <span>GitHub & APK</span>
-              </a>
-            </div>
-          </motion.div>
+            </motion.div>
+          ))}
 
           {/* ===================================================================== */}
-          {/* ROW 2 CARD 1: AirCanvas                                               */}
-          {/* ===================================================================== */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20px' }}
-            transition={{ duration: 0.35, delay: 0.1 }}
-            className="col-span-1 bg-[#0e0e12]/95 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
-          >
-            <div>
-              <h3 className="text-sm sm:text-lg md:text-2xl font-bold text-white tracking-tight">
-                AirCanvas
-              </h3>
-              <div className="inline-block bg-white/[0.06] border border-white/[0.08] text-zinc-300 text-[9px] sm:text-[11px] md:text-xs font-medium px-2 sm:px-2.5 py-0.5 rounded-full mt-1 mb-1.5 sm:mb-2">
-                AR Web App
-              </div>
-              <p className="text-[10px] sm:text-xs md:text-sm text-zinc-400 font-medium leading-tight sm:leading-relaxed">
-                3D Gesture Drawing Experience
-              </p>
-            </div>
-
-            <div>
-              <div className="border-t border-dashed border-white/[0.12] my-2.5 sm:my-3.5 md:my-4" />
-              <div className="space-y-1.5 sm:space-y-2">
-                <a
-                  href="https://github.com/govardhanprabhavathi/aircanvas"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
-                >
-                  <GithubIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white shrink-0" />
-                  <span>GitHub</span>
-                </a>
-
-                <a
-                  href="https://aircanvas-two.vercel.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
-                >
-                  <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white text-white shrink-0" />
-                  <span>Live Demo</span>
-                </a>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ===================================================================== */}
-          {/* ROW 2 CARD 2: VisionGlobe                                             */}
-          {/* ===================================================================== */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20px' }}
-            transition={{ duration: 0.35, delay: 0.15 }}
-            className="col-span-1 bg-[#0e0e12]/95 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
-          >
-            <div>
-              <h3 className="text-sm sm:text-lg md:text-2xl font-bold text-white tracking-tight">
-                VisionGlobe
-              </h3>
-              <div className="inline-block bg-white/[0.06] border border-white/[0.08] text-zinc-300 text-[9px] sm:text-[11px] md:text-xs font-medium px-2 sm:px-2.5 py-0.5 rounded-full mt-1 mb-1.5 sm:mb-2">
-                AR Web App
-              </div>
-              <p className="text-[10px] sm:text-xs md:text-sm text-zinc-400 font-medium leading-tight sm:leading-relaxed">
-                Interactive 3D Planetary Interface
-              </p>
-            </div>
-
-            <div>
-              <div className="border-t border-dashed border-white/[0.12] my-2.5 sm:my-3.5 md:my-4" />
-              <div className="space-y-1.5 sm:space-y-2">
-                <a
-                  href="https://github.com/govardhanprabhavathi/visionglobe"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
-                >
-                  <GithubIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white shrink-0" />
-                  <span>GitHub</span>
-                </a>
-
-                <a
-                  href="https://visionglobe.vercel.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
-                >
-                  <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white text-white shrink-0" />
-                  <span>Live Demo</span>
-                </a>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ===================================================================== */}
-          {/* ROW 3 CARD 1: AirMouse                                                */}
-          {/* ===================================================================== */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20px' }}
-            transition={{ duration: 0.35, delay: 0.2 }}
-            className="col-span-1 bg-[#0e0e12]/95 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
-          >
-            <div>
-              <h3 className="text-sm sm:text-lg md:text-2xl font-bold text-white tracking-tight">
-                AirMouse
-              </h3>
-              <div className="inline-block bg-white/[0.06] border border-white/[0.08] text-zinc-300 text-[9px] sm:text-[11px] md:text-xs font-medium px-2 sm:px-2.5 py-0.5 rounded-full mt-1 mb-1.5 sm:mb-2">
-                Computer Vision
-              </div>
-              <p className="text-[10px] sm:text-xs md:text-sm text-zinc-400 font-medium leading-tight sm:leading-relaxed">
-                Gesture-Controlled OS Interface
-              </p>
-            </div>
-
-            <div>
-              <div className="border-t border-dashed border-white/[0.12] my-2.5 sm:my-3.5 md:my-4" />
-              <div className="space-y-1.5 sm:space-y-2">
-                <a
-                  href="https://github.com/govardhanprabhavathi/airmouse"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
-                >
-                  <GithubIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white shrink-0" />
-                  <span>GitHub</span>
-                </a>
-
-                <a
-                  href={airmouseDriveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-lg sm:rounded-xl md:rounded-2xl bg-[#16161b] hover:bg-[#202028] border border-white/[0.10] hover:border-white/25 text-white text-[10px] sm:text-xs md:text-sm font-semibold transition cursor-pointer"
-                >
-                  <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />
-                  <span>Download App</span>
-                </a>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ===================================================================== */}
-          {/* ROW 3 CARD 2: Want to see more?                                       */}
+          {/* CARD: Want to see more?                                               */}
           {/* ===================================================================== */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
