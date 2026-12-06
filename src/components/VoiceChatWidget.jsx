@@ -8,7 +8,6 @@ import {
   Volume2,
   VolumeX,
   RotateCcw,
-  Sparkles,
   Key
 } from 'lucide-react';
 import { useVoiceAgent } from '../hooks/useVoiceAgent';
@@ -16,6 +15,9 @@ import { getActiveGeminiKey, saveGeminiKey } from '../services/aiAgentService';
 import ChatGPTVoiceMode from './ChatGPTVoiceMode';
 
 const DotCharacterButton = lazy(() => import('./DotCharacterButton'));
+const DotCharacter3DCanvas = lazy(() =>
+  import('./DotCharacterButton').then((mod) => ({ default: mod.DotCharacter3DCanvas }))
+);
 
 // Short, punchy 4 capsule prompts mapped to full conversational queries
 const CAPSULE_PROMPTS = [
@@ -48,19 +50,19 @@ function FormattedMessage({ text, isUser }) {
       const token = match[0];
       if (token.startsWith('**') && token.endsWith('**')) {
         parts.push(
-          <strong key={match.index} className="font-bold text-zinc-950">
+          <strong key={match.index} className="font-bold text-white">
             {token.slice(2, -2)}
           </strong>
         );
       } else if (token.startsWith('*') && token.endsWith('*')) {
         parts.push(
-          <em key={match.index} className="italic text-zinc-800">
+          <em key={match.index} className="italic text-sky-200">
             {token.slice(1, -1)}
           </em>
         );
       } else if (token.startsWith('`') && token.endsWith('`')) {
         parts.push(
-          <code key={match.index} className="px-1.5 py-0.5 rounded bg-zinc-200/90 font-mono text-[11px] text-blue-600 font-semibold">
+          <code key={match.index} className="px-1.5 py-0.5 rounded bg-blue-500/20 font-mono text-[11px] text-sky-300 font-semibold">
             {token.slice(1, -1)}
           </code>
         );
@@ -89,7 +91,7 @@ function FormattedMessage({ text, isUser }) {
         if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
           return (
             <div key={lineIdx} className="flex items-start space-x-2 pl-1">
-              <span className="text-blue-500 font-bold leading-relaxed">•</span>
+              <span className="text-sky-400 font-bold leading-relaxed">•</span>
               <span className="flex-1 leading-relaxed">{renderInline(trimmed.substring(2))}</span>
             </div>
           );
@@ -100,7 +102,7 @@ function FormattedMessage({ text, isUser }) {
         if (numMatch) {
           return (
             <div key={lineIdx} className="flex items-start space-x-2 pl-1">
-              <span className="text-blue-500 font-bold text-xs leading-relaxed">{numMatch[1]}.</span>
+              <span className="text-sky-400 font-bold text-xs leading-relaxed">{numMatch[1]}.</span>
               <span className="flex-1 leading-relaxed">{renderInline(numMatch[2])}</span>
             </div>
           );
@@ -236,7 +238,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
       </AnimatePresence>
 
       {/* 
-        4. EXPANDED LIGHT-THEME TEXT ASSISTANT SHEET (When not in full voice mode)
+        4. EXPANDED DOTS-THEMED TEXT ASSISTANT SHEET (Blue-to-Black Atmospheric UI)
       */}
       <AnimatePresence>
         {isOpen && !isVoiceMode && (
@@ -245,98 +247,148 @@ export default function VoiceChatWidget({ isRevealed = true }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 340 }}
-            className="fixed bottom-0 left-0 right-0 w-full z-[999999] max-w-4xl mx-auto flex flex-col justify-end pointer-events-auto font-inter"
+            className="fixed bottom-0 left-0 right-0 w-full z-[999999] max-w-2xl mx-auto flex flex-col justify-end pointer-events-auto font-inter"
           >
-            <div className="w-full bg-white text-zinc-900 rounded-t-[28px] sm:rounded-t-[36px] shadow-[0_-25px_60px_rgba(0,0,0,0.35)] border-t border-zinc-200/90 flex flex-col max-h-[82vh] overflow-hidden">
-              
-              {/* Header Bar (Light Theme) */}
-              <div className="px-5 py-3.5 bg-zinc-50 border-b border-zinc-200/80 flex items-center justify-between select-none">
+            <div className="relative w-full bg-black text-white rounded-t-[30px] sm:rounded-t-[36px] shadow-[0_-24px_80px_rgba(0,102,255,0.28)] border-t border-white/15 flex flex-col max-h-[86vh] overflow-hidden">
+
+              {/* Top Electric Azure-Blue to Pure Black Atmospheric Gradient Backdrop */}
+              <div
+                className={`absolute top-0 left-0 right-0 pointer-events-none transition-all duration-500 ${
+                  hasUserMessages ? 'h-28 opacity-75' : 'h-[330px] sm:h-[360px] opacity-100'
+                }`}
+                style={{
+                  background:
+                    'radial-gradient(125% 90% at 50% 0%, #1493FF 0%, #006BFF 34%, #002F87 64%, rgba(0, 0, 0, 0) 100%)',
+                }}
+              />
+
+              {/* Minimalist Header Bar */}
+              <div className="relative z-10 px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between select-none">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-7 h-7 rounded-full bg-zinc-900 text-white flex items-center justify-center">
-                    <Sparkles className="w-3.5 h-3.5" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight">Dot</h3>
-                    <p className="text-[10px] text-zinc-500 font-medium">Govardhan's Assistant</p>
-                  </div>
-                </div>
-
-                {/* Header Controls (Clean & Minimal: Close Button Only) */}
-                <div className="flex items-center space-x-1">
                   <button
-                    onClick={() => {
-                      stopSpeaking();
-                      exitVoiceMode();
-                      setIsOpen(false);
-                    }}
-                    title="Close"
-                    className="p-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 rounded-xl transition-colors cursor-pointer"
+                    type="button"
+                    onClick={() => setShowOptions((prev) => !prev)}
+                    title="Options"
+                    className="w-9 h-9 rounded-full bg-black/35 hover:bg-black/55 border border-white/15 text-white flex items-center justify-center transition cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    <svg viewBox="0 0 18 18" className="w-4 h-4" fill="none">
+                      <path d="M3 6.5H15M3 11.5H10.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
                   </button>
+                  {hasUserMessages && (
+                    <div className="flex items-center space-x-2 px-3 py-1 rounded-full bg-black/35 border border-white/15">
+                      <span className="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]" />
+                      <span className="text-xs sm:text-sm font-semibold tracking-tight text-white">Dot</span>
+                    </div>
+                  )}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopSpeaking();
+                    exitVoiceMode();
+                    setIsOpen(false);
+                  }}
+                  title="Close"
+                  className="w-9 h-9 rounded-full bg-black/35 hover:bg-black/55 border border-white/15 text-white flex items-center justify-center transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              {/* Text Message Stream */}
-              <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3.5 custom-scrollbar text-[13px] sm:text-sm max-h-[50vh] min-h-[140px] bg-white">
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+              {/* Welcome Showcase ("Meet Dot") OR Active Message Stream */}
+              {!hasUserMessages ? (
+                <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 pt-1 pb-5 select-none">
+                  {/* Floating Sky-Blue Thought Bubble */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.94 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.4, delay: 0.1 }}
+                    className="relative mb-1 flex flex-col items-center"
                   >
-                    <div
-                      className={`max-w-[85%] sm:max-w-[78%] px-4 py-3 leading-relaxed select-text ${
-                        msg.sender === 'user'
-                          ? 'bg-zinc-950 text-white font-medium rounded-2xl rounded-br-sm shadow-sm'
-                          : 'bg-zinc-100 border border-zinc-200/80 text-zinc-800 rounded-2xl rounded-bl-sm shadow-sm'
-                      }`}
-                    >
-                      <FormattedMessage text={msg.text} isUser={msg.sender === 'user'} />
+                    <div className="px-4 py-1.5 rounded-full bg-[#38BDF8]/30 border border-white/25 text-white text-xs sm:text-[13px] font-medium shadow-[0_8px_24px_rgba(0,40,120,0.3)]">
+                      I can walk you through Govardhan's builds
                     </div>
-                  </div>
-                ))}
+                    <span className="w-2 h-2 rounded-full bg-[#38BDF8]/35 border border-white/20 mt-1" />
+                  </motion.div>
 
-                {/* Thinking Indicator */}
-                {agentState === 'thinking' && (
-                  <div className="flex justify-start">
-                    <div className="px-4 py-3 rounded-2xl bg-zinc-100 border border-zinc-200 text-zinc-400 flex items-center space-x-1.5">
-                      <span className="w-1.5 h-1.5 bg-zinc-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                      <span className="w-1.5 h-1.5 bg-zinc-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                      <span className="w-1.5 h-1.5 bg-zinc-500 rounded-full animate-bounce" />
-                    </div>
+                  {/* 3D Plush White Cloud Dot Mascot */}
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 pointer-events-none -my-1">
+                    <Suspense fallback={null}>
+                      <DotCharacter3DCanvas variant="white" isHovered={agentState === 'thinking'} />
+                    </Suspense>
                   </div>
-                )}
-                <div ref={messagesEndRef} />
-              </div>
+
+                  {/* Meet Dot Title & Subtitle */}
+                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                    Meet Dot
+                  </h3>
+                  <p className="text-xs sm:text-sm text-zinc-300/90 max-w-sm mt-1.5 leading-relaxed">
+                    Govardhan's always-on AI assistant—ready to help you explore his AI systems, code, and projects.
+                  </p>
+                </div>
+              ) : (
+                <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 py-3 space-y-3 custom-scrollbar-dark text-[13px] sm:text-sm max-h-[48vh] min-h-[160px]">
+                  {messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      <div
+                        className={`max-w-[85%] sm:max-w-[78%] px-4 py-3 leading-relaxed select-text ${
+                          msg.sender === 'user'
+                            ? 'bg-white text-black font-medium rounded-2xl rounded-br-sm shadow-[0_4px_16px_rgba(255,255,255,0.12)]'
+                            : 'bg-white/[0.08] border border-white/[0.12] text-zinc-100 rounded-2xl rounded-bl-sm shadow-sm'
+                        }`}
+                      >
+                        <FormattedMessage text={msg.text} isUser={msg.sender === 'user'} />
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Thinking Indicator */}
+                  {agentState === 'thinking' && (
+                    <div className="flex justify-start">
+                      <div className="px-4 py-3 rounded-2xl bg-white/[0.08] border border-white/[0.12] text-sky-400 flex items-center space-x-1.5">
+                        <span className="w-1.5 h-1.5 bg-sky-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                        <span className="w-1.5 h-1.5 bg-sky-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                        <span className="w-1.5 h-1.5 bg-sky-400 rounded-full animate-bounce" />
+                      </div>
+                    </div>
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+              )}
 
               {/* 4 Capsule Prompts */}
-              <div className="px-4 sm:px-5 py-2.5 bg-zinc-50/80 border-t border-zinc-100 overflow-x-auto whitespace-nowrap no-scrollbar flex items-center space-x-2">
+              <div className="relative z-10 px-4 sm:px-6 py-2.5 bg-black/80 border-t border-white/[0.08] overflow-x-auto whitespace-nowrap no-scrollbar flex items-center space-x-2">
                 {CAPSULE_PROMPTS.map((item, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleCapsuleClick(item.query)}
                     disabled={agentState === 'thinking'}
-                    className="inline-flex items-center px-3.5 py-1.5 text-xs font-medium bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white rounded-full transition-all shadow-sm shrink-0 cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center px-3.5 py-1.5 text-xs font-medium bg-white/[0.09] hover:bg-white/[0.18] border border-white/[0.14] active:scale-95 text-white rounded-full transition-all shrink-0 cursor-pointer disabled:opacity-50"
                   >
                     {item.label}
                   </button>
                 ))}
               </div>
 
-              {/* Bottom Input Dock: Deep Solid Black */}
-              <div className="p-3 sm:p-4 bg-white border-t border-zinc-100">
+              {/* Bottom Input Dock: Pure Black & Bold White Pill Action */}
+              <div className="relative z-10 p-3 sm:p-4 bg-black">
                 <form
                   onSubmit={handleSubmit}
-                  className="relative w-full bg-[#0c0c0e] border border-white/10 rounded-[26px] sm:rounded-[30px] p-2 sm:p-2.5 flex items-center space-x-2 shadow-2xl"
+                  className="relative w-full bg-[#101218] border border-white/15 rounded-full p-1.5 sm:p-2 flex items-center space-x-2 shadow-[0_12px_32px_rgba(0,0,0,0.85)]"
                 >
                   {/* Left Plus Action Button */}
                   <button
                     type="button"
                     onClick={() => setShowOptions(prev => !prev)}
                     title="Options"
-                    className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center shrink-0 hover:bg-zinc-200 transition cursor-pointer select-none shadow-md"
+                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition cursor-pointer select-none"
                   >
-                    <Plus className="w-4 h-4 text-black" strokeWidth={2.5} />
+                    <Plus className="w-4 h-4 text-white" strokeWidth={2.5} />
                   </button>
 
                   {/* Input Text Field */}
@@ -347,25 +399,25 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                     onChange={(e) => setInputText(e.target.value)}
                     placeholder="Ask Dot about AI, projects or skills..."
                     disabled={agentState === 'thinking'}
-                    className="flex-1 bg-transparent border-none text-xs sm:text-[13px] text-white placeholder-zinc-500 outline-none px-2"
+                    className="flex-1 bg-transparent border-none text-xs sm:text-[13px] text-white placeholder-zinc-400 outline-none px-2"
                   />
 
-                  {/* Right Action: Solid White Circle with Mic (Starts Voice Mode) or Send (Text) */}
+                  {/* Right Action: Solid White Pill Circle with Mic or Send */}
                   {inputText.trim() ? (
                     <button
                       type="submit"
                       disabled={agentState === 'thinking'}
                       title="Send text message"
-                      className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center shrink-0 hover:bg-zinc-200 transition cursor-pointer select-none shadow-md"
+                      className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center shrink-0 hover:bg-zinc-200 transition cursor-pointer select-none shadow-md"
                     >
-                      <Send className="w-3.5 h-3.5 text-black" strokeWidth={2.5} />
+                      <Send className="w-4 h-4 text-black" strokeWidth={2.5} />
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => startListening()}
                       title="Start Fullscreen Voice Conversation"
-                      className="w-8 h-8 rounded-full bg-white text-black hover:bg-zinc-200 flex items-center justify-center shrink-0 transition select-none shadow-md cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-white text-black hover:bg-zinc-200 flex items-center justify-center shrink-0 transition select-none shadow-md cursor-pointer"
                     >
                       <Mic className="w-4 h-4 text-black" strokeWidth={2.5} />
                     </button>
@@ -380,16 +432,16 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute bottom-20 left-6 bg-white border border-zinc-200 rounded-2xl p-1.5 shadow-2xl flex flex-col space-y-1 z-50 text-xs text-zinc-700"
+                    className="absolute bottom-20 left-5 bg-[#12141c] border border-white/15 rounded-2xl p-1.5 shadow-2xl flex flex-col space-y-1 z-50 text-xs text-zinc-200"
                   >
                     <button
                       onClick={() => {
                         clearChat();
                         setShowOptions(false);
                       }}
-                      className="px-3 py-2 text-left hover:bg-zinc-100 rounded-xl flex items-center space-x-2 transition cursor-pointer"
+                      className="px-3 py-2 text-left hover:bg-white/10 rounded-xl flex items-center space-x-2 transition cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5 text-zinc-500" />
+                      <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
                       <span>New Conversation</span>
                     </button>
 
@@ -398,9 +450,9 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                         toggleVoiceMute();
                         setShowOptions(false);
                       }}
-                      className="px-3 py-2 text-left hover:bg-zinc-100 rounded-xl flex items-center space-x-2 transition cursor-pointer"
+                      className="px-3 py-2 text-left hover:bg-white/10 rounded-xl flex items-center space-x-2 transition cursor-pointer"
                     >
-                      {isVoiceMuted ? <Volume2 className="w-3.5 h-3.5 text-zinc-500" /> : <VolumeX className="w-3.5 h-3.5 text-zinc-500" />}
+                      {isVoiceMuted ? <Volume2 className="w-3.5 h-3.5 text-zinc-400" /> : <VolumeX className="w-3.5 h-3.5 text-zinc-400" />}
                       <span>{isVoiceMuted ? "Unmute Voice" : "Mute Voice"}</span>
                     </button>
 
@@ -414,7 +466,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                           alert(newKey.trim() ? "Gemini API key saved! Live LLM reasoning enabled." : "Using built-in knowledge engine.");
                         }
                       }}
-                      className="px-3 py-2 text-left hover:bg-blue-50 rounded-xl flex items-center space-x-2 transition cursor-pointer text-blue-600"
+                      className="px-3 py-2 text-left hover:bg-blue-500/15 rounded-xl flex items-center space-x-2 transition cursor-pointer text-sky-400"
                     >
                       <Key className="w-3.5 h-3.5" />
                       <span>Update Gemini API Key</span>

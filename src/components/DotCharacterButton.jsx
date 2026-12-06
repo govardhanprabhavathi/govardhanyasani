@@ -92,12 +92,14 @@ function createPlushTextures(baseHex, accentHex) {
   return { colorMap, bumpMap };
 }
 
-function PlushBlueDotMesh({ isHovered, pointerRef }) {
+function PlushDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
   const rootRef = useRef(null);
   const headGroupRef = useRef(null);
   const leftEyeRef = useRef(null);
   const rightEyeRef = useRef(null);
   const beretRef = useRef(null);
+
+  const isWhite = variant === 'white';
 
   const animState = useRef({
     nextBlinkTime: 1.8,
@@ -107,40 +109,42 @@ function PlushBlueDotMesh({ isHovered, pointerRef }) {
     prevHovered: false,
   });
 
-  const { blueColorMap, blueBumpMap, feltColorMap, feltBumpMap } = useMemo(() => {
-    const blue = createPlushTextures('#0d6eff', 'rgba(147, 197, 253, 0.9)');
+  const { bodyColorMap, bodyBumpMap, feltColorMap, feltBumpMap } = useMemo(() => {
+    const body = isWhite
+      ? createPlushTextures('#f4f7fb', 'rgba(219, 234, 254, 0.85)')
+      : createPlushTextures('#0d6eff', 'rgba(147, 197, 253, 0.9)');
     const felt = createPlushTextures('#15171e', 'rgba(75, 85, 99, 0.7)');
     return {
-      blueColorMap: blue.colorMap,
-      blueBumpMap: blue.bumpMap,
+      bodyColorMap: body.colorMap,
+      bodyBumpMap: body.bumpMap,
       feltColorMap: felt.colorMap,
       feltBumpMap: felt.bumpMap,
     };
-  }, []);
+  }, [isWhite]);
 
   useEffect(() => {
     return () => {
-      blueColorMap.dispose();
-      blueBumpMap.dispose();
+      bodyColorMap.dispose();
+      bodyBumpMap.dispose();
       feltColorMap.dispose();
       feltBumpMap.dispose();
     };
-  }, [blueColorMap, blueBumpMap, feltColorMap, feltBumpMap]);
+  }, [bodyColorMap, bodyBumpMap, feltColorMap, feltBumpMap]);
 
-  const bluePlushMat = useMemo(
+  const bodyPlushMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        map: blueColorMap,
-        bumpMap: blueBumpMap,
+        map: bodyColorMap,
+        bumpMap: bodyBumpMap,
         bumpScale: 0.045,
         roughness: 0.92,
         metalness: 0.0,
         sheen: 1.0,
         sheenRoughness: 0.62,
-        sheenColor: new THREE.Color('#93c5fd'),
+        sheenColor: new THREE.Color(isWhite ? '#ffffff' : '#93c5fd'),
         clearcoat: 0.0,
       }),
-    [blueColorMap, blueBumpMap]
+    [bodyColorMap, bodyBumpMap, isWhite]
   );
 
   const blackFeltMat = useMemo(
@@ -173,11 +177,11 @@ function PlushBlueDotMesh({ isHovered, pointerRef }) {
 
   useEffect(() => {
     return () => {
-      bluePlushMat.dispose();
+      bodyPlushMat.dispose();
       blackFeltMat.dispose();
       glossyEyeMat.dispose();
     };
-  }, [bluePlushMat, blackFeltMat, glossyEyeMat]);
+  }, [bodyPlushMat, blackFeltMat, glossyEyeMat]);
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -258,32 +262,28 @@ function PlushBlueDotMesh({ isHovered, pointerRef }) {
   });
 
   return (
-    <group ref={rootRef} position={[0, -0.14, 0]}>
+    <group ref={rootRef} position={[0, isWhite ? 0 : -0.14, 0]}>
       <group ref={headGroupRef}>
-        {/* Plush Stacked Blue Cloud Body (inspired by ChatGPT Blue Dot) */}
-        {/* Lower plump base puff */}
-        <mesh material={bluePlushMat} position={[0, -0.34, 0]} scale={[1.05, 0.72, 0.92]}>
+        {/* Plush Stacked Cloud Body (Blue for floating button, Cloud White for chatbox blue sky) */}
+        <mesh material={bodyPlushMat} position={[0, -0.34, 0]} scale={[1.05, 0.72, 0.92]}>
           <sphereGeometry args={[0.78, 36, 36]} />
         </mesh>
 
-        {/* Left & Right lower side cloud puffs */}
-        <mesh material={bluePlushMat} position={[-0.44, -0.26, 0.04]} scale={[0.85, 0.78, 0.85]}>
+        <mesh material={bodyPlushMat} position={[-0.44, -0.26, 0.04]} scale={[0.85, 0.78, 0.85]}>
           <sphereGeometry args={[0.48, 28, 28]} />
         </mesh>
-        <mesh material={bluePlushMat} position={[0.44, -0.26, 0.04]} scale={[0.85, 0.78, 0.85]}>
+        <mesh material={bodyPlushMat} position={[0.44, -0.26, 0.04]} scale={[0.85, 0.78, 0.85]}>
           <sphereGeometry args={[0.48, 28, 28]} />
         </mesh>
 
-        {/* Middle puffy torso / cheeks */}
-        <mesh material={bluePlushMat} position={[-0.24, 0.06, 0.06]} scale={[0.92, 0.86, 0.9]}>
+        <mesh material={bodyPlushMat} position={[-0.24, 0.06, 0.06]} scale={[0.92, 0.86, 0.9]}>
           <sphereGeometry args={[0.56, 32, 32]} />
         </mesh>
-        <mesh material={bluePlushMat} position={[0.24, 0.06, 0.06]} scale={[0.92, 0.86, 0.9]}>
+        <mesh material={bodyPlushMat} position={[0.24, 0.06, 0.06]} scale={[0.92, 0.86, 0.9]}>
           <sphereGeometry args={[0.56, 32, 32]} />
         </mesh>
 
-        {/* Upper rounded cloud dome */}
-        <mesh material={bluePlushMat} position={[0, 0.36, 0.02]} scale={[0.95, 0.86, 0.92]}>
+        <mesh material={bodyPlushMat} position={[0, 0.36, 0.02]} scale={[0.95, 0.86, 0.92]}>
           <sphereGeometry args={[0.6, 36, 36]} />
         </mesh>
 
@@ -305,42 +305,41 @@ function PlushBlueDotMesh({ isHovered, pointerRef }) {
           <sphereGeometry args={[0.105, 24, 24]} />
         </mesh>
 
-        {/* Cute Black Felt Beret Hat */}
-        <group ref={beretRef} position={[-0.04, 0.86, 0.02]} rotation={[0.1, 0.05, -0.18]}>
-          {/* Beret puff crown */}
-          <mesh material={blackFeltMat} scale={[1.18, 0.42, 1.1]}>
-            <sphereGeometry args={[0.5, 32, 24]} />
-          </mesh>
-          {/* Beret stem / pom */}
-          <mesh material={blackFeltMat} position={[0, 0.22, 0]} scale={[0.85, 1.2, 0.85]}>
-            <sphereGeometry args={[0.075, 16, 16]} />
-          </mesh>
-        </group>
+        {/* Cute Black Felt Beret Hat (on floating blue Dot) */}
+        {!isWhite && (
+          <group ref={beretRef} position={[-0.04, 0.86, 0.02]} rotation={[0.1, 0.05, -0.18]}>
+            <mesh material={blackFeltMat} scale={[1.18, 0.42, 1.1]}>
+              <sphereGeometry args={[0.5, 32, 24]} />
+            </mesh>
+            <mesh material={blackFeltMat} position={[0, 0.22, 0]} scale={[0.85, 1.2, 0.85]}>
+              <sphereGeometry args={[0.075, 16, 16]} />
+            </mesh>
+          </group>
+        )}
 
-        {/* Cute Black Felt Bow Tie at base */}
-        <group position={[0, -0.68, 0.56]} scale={0.78}>
-          <mesh material={blackFeltMat} position={[-0.17, 0, 0]} rotation={[0, 0, 0.22]} scale={[1.3, 0.8, 0.6]}>
-            <sphereGeometry args={[0.14, 20, 16]} />
-          </mesh>
-          <mesh material={blackFeltMat} position={[0.17, 0, 0]} rotation={[0, 0, -0.22]} scale={[1.3, 0.8, 0.6]}>
-            <sphereGeometry args={[0.14, 20, 16]} />
-          </mesh>
-          <mesh material={blackFeltMat} position={[0, 0, 0.02]} scale={[0.8, 0.85, 0.7]}>
-            <sphereGeometry args={[0.08, 16, 16]} />
-          </mesh>
-        </group>
+        {/* Cute Black Felt Bow Tie (on floating blue Dot) */}
+        {!isWhite && (
+          <group position={[0, -0.68, 0.56]} scale={0.78}>
+            <mesh material={blackFeltMat} position={[-0.17, 0, 0]} rotation={[0, 0, 0.22]} scale={[1.3, 0.8, 0.6]}>
+              <sphereGeometry args={[0.14, 20, 16]} />
+            </mesh>
+            <mesh material={blackFeltMat} position={[0.17, 0, 0]} rotation={[0, 0, -0.22]} scale={[1.3, 0.8, 0.6]}>
+              <sphereGeometry args={[0.14, 20, 16]} />
+            </mesh>
+            <mesh material={blackFeltMat} position={[0, 0, 0.02]} scale={[0.8, 0.85, 0.7]}>
+              <sphereGeometry args={[0.08, 16, 16]} />
+            </mesh>
+          </group>
+        )}
       </group>
     </group>
   );
 }
 
 /**
- * Cute Small 3D Plush Blue "Dot" Character Button
- * Inspired by ChatGPT Dots with real Three.js plush sheen, felt bump texture,
- * glossy 3D eyes, cursor tracking, blinking/winking, and hop animations.
+ * Reusable 3D Plush Dot Canvas (used both in the floating button and chatbox "Meet Dot" sky)
  */
-export default function DotCharacterButton({ onClick }) {
-  const [isHovered, setIsHovered] = useState(false);
+export function DotCharacter3DCanvas({ variant = 'blue', isHovered = false }) {
   const pointerRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -353,6 +352,34 @@ export default function DotCharacterButton({ onClick }) {
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     return () => window.removeEventListener('pointermove', handlePointerMove);
   }, []);
+
+  return (
+    <Suspense fallback={null}>
+      <Canvas
+        dpr={[1, 2]}
+        camera={{ position: [0, variant === 'white' ? 0.02 : 0.08, variant === 'white' ? 2.9 : 3.2], fov: 36 }}
+        gl={{
+          alpha: true,
+          antialias: true,
+          powerPreference: 'high-performance',
+        }}
+        style={{ width: '100%', height: '100%', background: 'transparent' }}
+      >
+        <hemisphereLight args={['#e0f2fe', variant === 'white' ? '#1e3a8a' : '#061233', 1.25]} />
+        <directionalLight position={[2.8, 4.2, 3.8]} intensity={2.1} color="#ffffff" />
+        <directionalLight position={[-3.2, 1.8, -2.2]} intensity={1.4} color="#60a5fa" />
+        <pointLight position={[0.4, 1.1, 3.2]} intensity={1.1} color="#ffffff" />
+        <PlushDotMesh isHovered={isHovered} pointerRef={pointerRef} variant={variant} />
+      </Canvas>
+    </Suspense>
+  );
+}
+
+/**
+ * Cute Small 3D Plush Blue "Dot" Character Button
+ */
+export default function DotCharacterButton({ onClick }) {
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <aside aria-label="Dot AI Assistant" className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-[9999] font-inter">
@@ -369,35 +396,14 @@ export default function DotCharacterButton({ onClick }) {
         whileTap={{ scale: 0.9 }}
         className="group relative flex flex-col items-center justify-center w-20 h-20 sm:w-24 sm:h-24 cursor-pointer select-none focus:outline-none bg-transparent"
       >
-        {/* Soft Electric Blue Ambient Glow Behind Dot */}
         <div
           className="absolute inset-2 rounded-full pointer-events-none transition-opacity duration-300 opacity-65 group-hover:opacity-100"
           style={{
             background: 'radial-gradient(circle at 50% 55%, rgba(0, 102, 255, 0.36) 0%, rgba(56, 189, 248, 0.14) 48%, transparent 74%)',
           }}
         />
-
-        {/* Real 3D WebGL Plush Blue Dot Canvas */}
         <div className="relative w-full h-full pointer-events-none">
-          <Suspense fallback={null}>
-            <Canvas
-              dpr={[1, 2]}
-              camera={{ position: [0, 0.08, 3.2], fov: 36 }}
-              gl={{
-                alpha: true,
-                antialias: true,
-                powerPreference: 'high-performance',
-              }}
-              style={{ width: '100%', height: '100%', background: 'transparent' }}
-            >
-              {/* Studio 3-Point + Rim Lighting for Plush Sheen & Glossy Eye Catchlights */}
-              <hemisphereLight args={['#e0f2fe', '#061233', 1.2]} />
-              <directionalLight position={[2.8, 4.2, 3.8]} intensity={2.2} color="#ffffff" />
-              <directionalLight position={[-3.2, 1.8, -2.2]} intensity={1.5} color="#60a5fa" />
-              <pointLight position={[0.4, 1.1, 3.2]} intensity={1.1} color="#ffffff" />
-              <PlushBlueDotMesh isHovered={isHovered} pointerRef={pointerRef} />
-            </Canvas>
-          </Suspense>
+          <DotCharacter3DCanvas variant="blue" isHovered={isHovered} />
         </div>
       </motion.button>
     </aside>
