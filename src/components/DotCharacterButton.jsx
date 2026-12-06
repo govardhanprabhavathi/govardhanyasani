@@ -141,16 +141,15 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
   const rootRef = useRef(null);
   const leftEyeOpenRef = useRef(null);
   const rightEyeOpenRef = useRef(null);
-  const leftEyelidRef = useRef(null);
-  const rightEyelidRef = useRef(null);
   const glassesRef = useRef(null);
 
   const isWhite = variant === 'white';
 
   const animState = useRef({
-    nextBlinkTime: 1.6,
+    nextBlinkTime: 0.8,
     blinkProgress: -1,
-    isWink: false,
+    blinkMode: 'both', // 'both' | 'double-both' | 'wink-left' | 'wink-right'
+    blinkCount: 0,
     hopEnergy: 0,
     prevHovered: false,
   });
@@ -246,7 +245,8 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
     if (isHovered && !s.prevHovered) {
       s.hopEnergy = 1.0;
       s.blinkProgress = 0;
-      s.isWink = true;
+      s.blinkMode = s.blinkCount % 2 === 0 ? 'wink-right' : 'wink-left';
+      s.blinkCount += 1;
     }
     s.prevHovered = isHovered;
 
@@ -255,40 +255,59 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
     }
     const hopBounce = Math.sin(s.hopEnergy * Math.PI) * 0.14;
 
+    // Frequent, expressive blinking: alternates often between both eyes, double-blinks, and single-eye winks
     if (s.blinkProgress < 0 && t >= s.nextBlinkTime) {
+      const modes = ['both', 'wink-right', 'double-both', 'wink-left', 'both', 'wink-right'];
+      s.blinkMode = modes[s.blinkCount % modes.length];
+      s.blinkCount += 1;
       s.blinkProgress = 0;
-      s.isWink = Math.random() < 0.3;
-      s.nextBlinkTime = t + 2.5 + Math.random() * 2.3;
+      s.nextBlinkTime = t + 1.15 + Math.random() * 0.95;
     }
 
-    let leftOpen = true;
-    let rightOpen = true;
-    let leftScaleY = 1.0;
-    let rightScaleY = 1.0;
+    let leftSquash = 1.0;
+    let rightSquash = 1.0;
+    let winkTilt = 0;
 
     if (s.blinkProgress >= 0) {
-      s.blinkProgress += delta * 4.5;
+      const speed = s.blinkMode === 'double-both' ? 2.4 : 4.2;
+      s.blinkProgress += delta * speed;
+
       if (s.blinkProgress >= 1) {
         s.blinkProgress = -1;
       } else {
-        const closeCurve = Math.sin(s.blinkProgress * Math.PI);
-        if (closeCurve > 0.55) {
-          rightOpen = false;
-          if (!s.isWink) leftOpen = false;
+        let closeCurve = 0;
+        if (s.blinkMode === 'double-both') {
+          // Two crisp blinks in one cycle
+          const p = s.blinkProgress;
+          if (p < 0.42) {
+            closeCurve = Math.sin((p / 0.42) * Math.PI);
+          } else if (p > 0.54) {
+            closeCurve = Math.sin(((p - 0.54) / 0.46) * Math.PI);
+          }
+        } else {
+          closeCurve = Math.sin(s.blinkProgress * Math.PI);
         }
-        rightScaleY = Math.max(0.15, 1 - closeCurve * 0.85);
-        if (!s.isWink) leftScaleY = rightScaleY;
+
+        const squashVal = Math.max(0.11, 1 - closeCurve * 0.89);
+
+        if (s.blinkMode === 'both' || s.blinkMode === 'double-both') {
+          leftSquash = squashVal;
+          rightSquash = squashVal;
+        } else if (s.blinkMode === 'wink-left') {
+          leftSquash = squashVal;
+          winkTilt = closeCurve * 0.07;
+        } else if (s.blinkMode === 'wink-right') {
+          rightSquash = squashVal;
+          winkTilt = -closeCurve * 0.07;
+        }
       }
     }
 
-    if (leftEyeOpenRef.current && rightEyeOpenRef.current && leftEyelidRef.current && rightEyelidRef.current) {
-      leftEyeOpenRef.current.visible = leftOpen;
-      leftEyeOpenRef.current.scale.y = leftScaleY * 1.3;
-      leftEyelidRef.current.visible = !leftOpen;
-
-      rightEyeOpenRef.current.visible = rightOpen;
-      rightEyeOpenRef.current.scale.y = rightScaleY * 1.3;
-      rightEyelidRef.current.visible = !rightOpen;
+    if (leftEyeOpenRef.current && rightEyeOpenRef.current) {
+      const leftWidthBoost = 1 + (1 - leftSquash) * 0.2;
+      const rightWidthBoost = 1 + (1 - rightSquash) * 0.2;
+      leftEyeOpenRef.current.scale.set(leftWidthBoost, leftSquash, 0.78);
+      rightEyeOpenRef.current.scale.set(rightWidthBoost, rightSquash, 0.78);
     }
 
     const breath = Math.sin(t * 2.5);
@@ -306,7 +325,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
 
       const targetRotY = pointerRef.current.x * 0.36 + (isHovered ? Math.sin(t * 8.5) * 0.09 : Math.sin(t * 1.1) * 0.06);
       const targetRotX = -pointerRef.current.y * 0.22 + Math.cos(t * 1.4) * 0.03;
-      const targetRotZ = isHovered ? Math.sin(t * 7.5) * 0.08 : Math.sin(t * 1.5) * 0.03;
+      const targetRotZ = (isHovered ? Math.sin(t * 7.5) * 0.08 : Math.sin(t * 1.5) * 0.03) + winkTilt;
 
       rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, targetRotY, 7, delta);
       rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, targetRotX, 7, delta);
@@ -345,42 +364,22 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
           <capsuleGeometry args={[0.02, 0.07, 8, 12]} />
         </mesh>
 
-        {/* Glossy Open Eyes */}
+        {/* Glossy Vertical Rounded Capsule Eyes */}
         <mesh
           ref={leftEyeOpenRef}
           material={glossyEyeMat}
-          position={[-0.22, -0.01, 0.0]}
-          scale={[0.9, 1.3, 0.7]}
+          position={[-0.22, -0.005, 0.025]}
+          scale={[1, 1, 0.78]}
         >
-          <sphereGeometry args={[0.075, 22, 22]} />
+          <capsuleGeometry args={[0.056, 0.115, 12, 24]} />
         </mesh>
         <mesh
           ref={rightEyeOpenRef}
           material={glossyEyeMat}
-          position={[0.22, -0.01, 0.0]}
-          scale={[0.9, 1.3, 0.7]}
+          position={[0.22, -0.005, 0.025]}
+          scale={[1, 1, 0.78]}
         >
-          <sphereGeometry args={[0.075, 22, 22]} />
-        </mesh>
-
-        {/* Cute Curved Closed Eyelids (on blink/wink) */}
-        <mesh
-          ref={leftEyelidRef}
-          visible={false}
-          material={darkMatteMat}
-          position={[-0.22, 0.01, 0.02]}
-          rotation={[0, 0, Math.PI]}
-        >
-          <torusGeometry args={[0.075, 0.02, 12, 24, Math.PI]} />
-        </mesh>
-        <mesh
-          ref={rightEyelidRef}
-          visible={false}
-          material={darkMatteMat}
-          position={[0.22, 0.01, 0.02]}
-          rotation={[0, 0, Math.PI]}
-        >
-          <torusGeometry args={[0.075, 0.02, 12, 24, Math.PI]} />
+          <capsuleGeometry args={[0.056, 0.115, 12, 24]} />
         </mesh>
       </group>
 
