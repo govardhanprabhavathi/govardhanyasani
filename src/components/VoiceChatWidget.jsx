@@ -313,8 +313,8 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                     <span className="w-2 h-2 rounded-full bg-[#38BDF8]/35 border border-white/20 mt-1" />
                   </motion.div>
 
-                  {/* 3D Plush White Cloud Dot Mascot */}
-                  <div className="w-28 h-28 sm:w-32 sm:h-32 pointer-events-none -my-1">
+                  {/* 3D Plush Rounded-Triangle Dot Mascot */}
+                  <div className="w-36 h-36 sm:w-40 sm:h-40 pointer-events-none overflow-visible">
                     <Suspense fallback={null}>
                       <DotCharacter3DCanvas variant="white" isHovered={agentState === 'thinking'} />
                     </Suspense>
