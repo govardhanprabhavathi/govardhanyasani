@@ -19,30 +19,33 @@ function LinkedinIcon({ className = "w-5 h-5" }) {
   );
 }
 
+function LiveISTClock() {
+  const [currentTime, setCurrentTime] = useState('');
+
+  useEffect(() => {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
+    const updateTime = () => setCurrentTime(formatter.format(new Date()));
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return <span>{currentTime || 'IST'}</span>;
+}
+
 export default function ContactSection() {
   const [copied, setCopied] = useState(false);
-  const [currentTime, setCurrentTime] = useState('');
 
   const email = GOVARDHAN_PROFILE.personal.email;
   const phone = GOVARDHAN_PROFILE.personal.phone;
   const githubUrl = GOVARDHAN_PROFILE.personal.links.github;
   const linkedinUrl = GOVARDHAN_PROFILE.personal.links.linkedin;
-
-  useEffect(() => {
-    const updateTime = () => {
-      const options = {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      };
-      setCurrentTime(new Intl.DateTimeFormat('en-US', options).format(new Date()));
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   const handleCopyEmail = (e) => {
     e.stopPropagation();
@@ -57,7 +60,12 @@ export default function ContactSection() {
       className="relative w-full bg-black text-white font-inter select-none overflow-hidden pt-8 sm:pt-12 md:pt-14 pb-8 sm:pb-12 px-4 sm:px-8 md:px-12 lg:px-20 flex flex-col items-center justify-center z-30"
     >
       {/* Background Soft Electric Blue Ambient Glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85vw] max-w-5xl h-[350px] bg-[#0055FF]/[0.07] blur-[150px] rounded-full pointer-events-none z-0" />
+      <div
+        className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-5xl h-[460px] rounded-full pointer-events-none z-0"
+        style={{
+          background: 'radial-gradient(ellipse at center, rgba(0, 85, 255, 0.12) 0%, rgba(0, 85, 255, 0.04) 45%, transparent 72%)',
+        }}
+      />
 
       {/* Main Container */}
       <div className="w-full max-w-5xl relative z-10 flex flex-col items-start text-left">
@@ -191,7 +199,7 @@ export default function ContactSection() {
             <MapPin className="w-3.5 h-3.5 text-[#0055FF]" />
             <span>Bangalore, India</span>
             <span className="text-zinc-600">•</span>
-            <span>{currentTime || 'IST'}</span>
+            <LiveISTClock />
           </div>
 
           <div className="text-center sm:text-right">

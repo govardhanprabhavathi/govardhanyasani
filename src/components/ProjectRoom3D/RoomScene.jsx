@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Text } from '@react-three/drei';
+import { Text, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import ProjectDisplay from './ProjectDisplay';
 
@@ -17,12 +17,6 @@ import mob3 from '../../mobproject3.png';
 import mob4 from '../../mobproject4.png';
 import mob5 from '../../mobproject5.png';
 import mob6 from '../../mobproject6.png';
-import { useTexture } from '@react-three/drei';
-
-// Preload project textures so cards render with zero pop-in
-[desk1, desk2, desk3, desk4, desk5, desk6, mob1, mob2, mob3, mob4, mob5, mob6].forEach(img => {
-  if (img) useTexture.preload(img);
-});
 
 export const PROJECTS_DATA = [
   {
@@ -106,6 +100,13 @@ export const PROJECTS_DATA = [
 ];
 
 export default function RoomScene({ scrollYProgress, isMobile }) {
+  // Preload only the active device's 6 project textures
+  useEffect(() => {
+    PROJECTS_DATA.forEach((p) => {
+      const src = isMobile ? p.mobImage : p.deskImage;
+      if (src) useTexture.preload(src);
+    });
+  }, [isMobile]);
   // Completely Synchronized Flight Paths:
   // Desktop & Mobile both follow the same graceful cinematic S-curve corridor choreography:
   // Intro (Center High) -> 01 Left -> 02 Right -> 03 Left -> 04 Right -> 05 Left -> 06 Center Finale

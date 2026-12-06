@@ -30,14 +30,15 @@ export default function FloatingHeaderName({ isRevealed }) {
 
   return (
     <div
-      className={`fixed inset-0 w-full h-full overflow-hidden flex items-center justify-center pointer-events-none z-[9999] transition-opacity duration-1000 ease-out ${
+      className={`fixed inset-0 w-full h-full overflow-hidden flex items-center justify-center pointer-events-none z-[9999] transition-opacity ${
         isRevealed ? 'opacity-100' : 'opacity-0'
       }`}
       style={{
         mixBlendMode: 'difference',
         color: '#ffffff',
-        transitionDuration: '1200ms',
-        transitionDelay: '150ms',
+        transitionDuration: '750ms',
+        transitionDelay: '0ms',
+        transitionTimingFunction: 'cubic-bezier(0.33, 0, 0.2, 1)',
         transform: 'translate3d(0,0,0)',
         backfaceVisibility: 'hidden',
       }}

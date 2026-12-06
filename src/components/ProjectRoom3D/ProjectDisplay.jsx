@@ -80,23 +80,22 @@ export default function ProjectDisplay({
   const btnScaleRef = useRef(1);
   const btnGroupRef = useRef();
 
-  // Load custom desktop and mobile card textures
-  const deskTexture = useTexture(project.deskImage || project.image);
-  const mobTexture = useTexture(project.mobImage || project.image);
-  const texture = isMobile ? mobTexture : deskTexture;
+  // Load only the active device's card texture (avoids uploading unused desktop/mobile textures to GPU)
+  const textureSrc = isMobile
+    ? (project.mobImage || project.deskImage || project.image)
+    : (project.deskImage || project.mobImage || project.image);
+  const texture = useTexture(textureSrc);
 
   useMemo(() => {
-    [deskTexture, mobTexture].forEach(tex => {
-      if (tex) {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.generateMipmaps = true;
-        tex.anisotropy = 16;
-        tex.needsUpdate = true;
-      }
-    });
-  }, [deskTexture, mobTexture]);
+    if (texture) {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.generateMipmaps = true;
+      texture.anisotropy = 4;
+      texture.needsUpdate = true;
+    }
+  }, [texture]);
 
   // Card dimensions: Desktop is 16:9 (12.8 x 7.2), Mobile is 4:5 vertical (6.4 x 8.0)
   const cardWidth = isMobile ? 6.4 : 12.8;
@@ -105,7 +104,7 @@ export default function ProjectDisplay({
 
   // Exact rounded front face geometry with perfect 0..1 UV mapping
   const frontGeo = useMemo(() => {
-    return createRoundedRectGeometry(cardWidth, cardHeight, cardRadius, 32);
+    return createRoundedRectGeometry(cardWidth, cardHeight, cardRadius, 12);
   }, [cardWidth, cardHeight, cardRadius]);
 
   // Desktop Content Layout (Right half of 16:9 card)
@@ -192,13 +191,19 @@ export default function ProjectDisplay({
     return rows;
   }, [project.tech]);
 
-  // Smooth hover physics for button
+  // Smooth hover physics for button (skips work when idle)
   useFrame((state, delta) => {
-    if (btnGroupRef.current) {
-      const targetScale = btnHovered ? 1.025 : 1.0;
-      btnScaleRef.current = THREE.MathUtils.damp(btnScaleRef.current, targetScale, 10, delta);
-      btnGroupRef.current.scale.set(btnScaleRef.current, btnScaleRef.current, 1);
+    if (!btnGroupRef.current) return;
+    const targetScale = btnHovered ? 1.025 : 1.0;
+    if (Math.abs(btnScaleRef.current - targetScale) < 0.0005) {
+      if (btnScaleRef.current !== targetScale) {
+        btnScaleRef.current = targetScale;
+        btnGroupRef.current.scale.set(targetScale, targetScale, 1);
+      }
+      return;
     }
+    btnScaleRef.current = THREE.MathUtils.damp(btnScaleRef.current, targetScale, 10, delta);
+    btnGroupRef.current.scale.set(btnScaleRef.current, btnScaleRef.current, 1);
   });
 
   // Desktop Button Specs
@@ -231,7 +236,7 @@ export default function ProjectDisplay({
       <RoundedBox 
         args={[cardWidth, cardHeight, 0.12]} 
         radius={cardRadius} 
-        smoothness={16}
+        smoothness={4}
         position={[0, 0, -0.06]}
       >
         <meshStandardMaterial 

@@ -101,10 +101,10 @@ html {
 .black-orb {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.75) 35%, rgba(0, 0, 0, 0.35) 65%, rgba(0, 0, 0, 0.08) 85%, transparent 100%);
-  filter: blur(16px);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.8) 30%, rgba(0, 0, 0, 0.42) 58%, rgba(0, 0, 0, 0.12) 80%, transparent 100%);
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -165,9 +165,8 @@ html {
 /* Desktop & Laptop (>= 768px): Reduced height, lower position, gentle fade strength */
 @media (min-width: 768px) {
   .black-orb {
-    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 35%, rgba(0, 0, 0, 0.2) 65%, rgba(0, 0, 0, 0.04) 85%, transparent 100%);
-    filter: blur(14px);
-    opacity: 0.85;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 32%, rgba(0, 0, 0, 0.24) 60%, rgba(0, 0, 0, 0.05) 82%, transparent 100%);
+    opacity: 0.88;
   }
   
   .black-orb-1 {
@@ -297,39 +296,41 @@ html {
 .bento-glow-orb {
   position: absolute;
   border-radius: 50%;
-  opacity: 0.75;
-  will-change: transform, filter;
-  animation: bentoWaveFlow 25s infinite alternate ease-in-out, bentoColorShift 12s infinite alternate ease-in-out;
+  opacity: 0.55;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: bentoWaveFlow 25s infinite alternate ease-in-out, bentoPulseOpacity 12s infinite alternate ease-in-out;
 }
 
 /* Orb 1: Bright Electric Blue (Centered Upper-Middle) */
 .bento-orb-1 {
-  width: 60vw;
-  height: 28vh;
-  background: #0055ff;
-  top: 18%;
-  left: 8%;
+  width: 75vw;
+  height: 36vh;
+  background: radial-gradient(circle at center, rgba(0, 85, 255, 0.65) 0%, rgba(0, 85, 255, 0.25) 45%, transparent 72%);
+  top: 14%;
+  left: 2%;
   animation-duration: 25s, 8s;
 }
 
 /* Orb 2: Deep Vivid Blue (Centered Lower-Middle) */
 .bento-orb-2 {
-  width: 65vw;
-  height: 30vh;
-  background: #0033cc;
-  top: 36%;
-  right: 4%;
+  width: 80vw;
+  height: 38vh;
+  background: radial-gradient(circle at center, rgba(0, 51, 204, 0.65) 0%, rgba(0, 51, 204, 0.25) 45%, transparent 72%);
+  top: 32%;
+  right: -2%;
   animation-duration: 20s, 10s;
   animation-delay: -5s, -2s;
 }
 
 /* Orb 3: Light Neon Electric Blue (Dead Center Core) */
 .bento-orb-3 {
-  width: 50vw;
-  height: 25vh;
-  background: #0099ff;
-  top: 26%;
-  left: 18%;
+  width: 65vw;
+  height: 32vh;
+  background: radial-gradient(circle at center, rgba(0, 153, 255, 0.55) 0%, rgba(0, 153, 255, 0.2) 45%, transparent 72%);
+  top: 22%;
+  left: 12%;
   animation-duration: 30s, 12s;
   animation-delay: -15s, -7s;
 }
@@ -337,74 +338,75 @@ html {
 /* Desktop sizing */
 @media (min-width: 768px) {
   .bento-orb-1 {
-    width: 90vw;
-    max-width: 1000px;
-    height: 50vh;
-    top: 15%;
-    left: 5%;
+    width: 105vw;
+    max-width: 1200px;
+    height: 62vh;
+    top: 10%;
+    left: 0%;
   }
 
   .bento-orb-2 {
-    width: 95vw;
-    max-width: 1100px;
-    height: 55vh;
-    top: 35%;
-    right: 0%;
+    width: 110vw;
+    max-width: 1300px;
+    height: 66vh;
+    top: 30%;
+    right: -5%;
   }
 
   .bento-orb-3 {
-    width: 80vw;
-    max-width: 900px;
-    height: 45vh;
-    top: 25%;
-    left: 15%;
+    width: 95vw;
+    max-width: 1100px;
+    height: 56vh;
+    top: 20%;
+    left: 10%;
   }
 }
 
-/* Movement Animation: Moves and stretches the orbs organically around the center */
+/* Movement Animation: GPU-only transform motion */
 @keyframes bentoWaveFlow {
   0% {
-    transform: translate(0, 0) scale(1) rotate(0deg);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
   25% {
-    transform: translate(6vw, -6vh) scale(1.08) rotate(8deg);
+    transform: translate3d(6vw, -6vh, 0) scale(1.08) rotate(8deg);
   }
   50% {
-    transform: translate(-5vw, 6vh) scale(0.95) rotate(-10deg);
+    transform: translate3d(-5vw, 6vh, 0) scale(0.95) rotate(-10deg);
   }
   75% {
-    transform: translate(-8vw, -4vh) scale(1.10) rotate(-6deg);
+    transform: translate3d(-8vw, -4vh, 0) scale(1.10) rotate(-6deg);
   }
   100% {
-    transform: translate(5vw, 5vh) scale(1.04) rotate(10deg);
+    transform: translate3d(5vw, 5vh, 0) scale(1.04) rotate(10deg);
   }
 }
 
-/* Color Animation: Applies a massive blur and pulses the brightness/hue */
-@keyframes bentoColorShift {
+/* GPU-only Opacity Pulse (replaces heavy per-frame filter: blur + hue-rotate) */
+@keyframes bentoPulseOpacity {
   0% {
-    filter: blur(70px) hue-rotate(-20deg) brightness(0.9);
+    opacity: 0.42;
   }
   50% {
-    filter: blur(70px) hue-rotate(0deg) brightness(1.2);
+    opacity: 0.72;
   }
   100% {
-    filter: blur(70px) hue-rotate(25deg) brightness(1.0);
+    opacity: 0.5;
   }
 }
 
-@media (min-width: 768px) {
-  @keyframes bentoColorShift {
-    0% {
-      filter: blur(100px) hue-rotate(-20deg) brightness(0.9);
-    }
-    50% {
-      filter: blur(100px) hue-rotate(0deg) brightness(1.2);
-    }
-    100% {
-      filter: blur(100px) hue-rotate(25deg) brightness(1.0);
-    }
+/* GPU-only subtle floating animation for StatementSection icons */
+@keyframes iconFloat {
+  0%, 100% {
+    transform: translate3d(0, -4px, 0) rotate(-2deg);
   }
+  50% {
+    transform: translate3d(0, 4px, 0) rotate(2deg);
+  }
+}
+
+.animate-icon-float {
+  animation: iconFloat 4.2s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* =========================================================
@@ -412,7 +414,7 @@ html {
    ========================================================= */
 .cv-auto {
   content-visibility: auto;
-  contain-intrinsic-size: 1px 800px;
+  contain-intrinsic-size: auto 900px;
 }
 
 

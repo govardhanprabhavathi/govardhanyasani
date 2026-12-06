@@ -19,7 +19,7 @@ const ProjectHUD = memo(function ProjectHUD({ smoothProgress }) {
   useEffect(() => {
     return smoothProgress.on('change', (latest) => {
       const idx = Math.min(5, Math.max(0, Math.floor(latest * 6)));
-      setActiveProjectIndex(idx);
+      setActiveProjectIndex((prev) => (prev === idx ? prev : idx));
     });
   }, [smoothProgress]);
 
@@ -58,10 +58,11 @@ export default function ProjectRoom3D() {
   const [isInView, setIsInView] = useState(false);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile, { passive: true });
-    return () => window.removeEventListener('resize', checkMobile);
+    const mq = window.matchMedia('(max-width: 767px)');
+    const updateMatch = () => setIsMobile(mq.matches);
+    updateMatch();
+    mq.addEventListener('change', updateMatch);
+    return () => mq.removeEventListener('change', updateMatch);
   }, []);
 
   // Performance: Pause WebGL canvas rendering when off-screen
@@ -88,7 +89,7 @@ export default function ProjectRoom3D() {
     stiffness: 55,
     damping: 20,
     mass: 0.5,
-    restDelta: 0.0001
+    restDelta: 0.001
   });
 
   return (
@@ -108,7 +109,7 @@ export default function ProjectRoom3D() {
             near: 0.5,
             far: 180
           }}
-          dpr={[1, 2]}
+          dpr={[1, 1.5]}
           gl={{ 
             antialias: true, 
             alpha: false, 

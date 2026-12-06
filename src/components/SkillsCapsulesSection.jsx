@@ -59,7 +59,7 @@ function InteractiveCapsule({ skill }) {
         return 'bg-[#FFFFFF] text-black border-transparent shadow-[0_2px_10px_rgba(0,0,0,0.4)] hover:bg-white';
       case 'outline':
       default:
-        return 'bg-[#101015]/90 backdrop-blur-md border border-white/15 text-white shadow-[0_2px_10px_rgba(0,0,0,0.4)] hover:border-white/50 hover:bg-[#181820]';
+        return 'bg-[#101015]/95 border border-white/15 text-white shadow-[0_2px_10px_rgba(0,0,0,0.4)] hover:border-white/50 hover:bg-[#181820]';
     }
   };
 
@@ -115,7 +115,12 @@ export default function SkillsCapsulesSection() {
       className="relative w-full pt-16 pb-0 sm:pt-24 sm:pb-0 md:pt-32 md:pb-0 bg-black text-white font-inter select-none overflow-hidden flex flex-col items-center justify-center"
     >
       {/* Background Soft Electric Blue Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-4xl h-[420px] bg-[#0055FF]/[0.08] blur-[160px] rounded-full pointer-events-none z-0" />
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] max-w-5xl h-[540px] rounded-full pointer-events-none z-0"
+        style={{
+          background: 'radial-gradient(ellipse at center, rgba(0, 85, 255, 0.14) 0%, rgba(0, 85, 255, 0.04) 45%, transparent 72%)',
+        }}
+      />
 
       {/* Header */}
       <div className="text-center mb-8 sm:mb-12 md:mb-14 relative z-10 px-4">
@@ -155,7 +160,8 @@ export default function SkillsCapsulesSection() {
           src={skillsSecBottomImg}
           alt="Skills Section Bottom Graphic"
           className="w-full h-auto object-cover block select-none pointer-events-none"
-          loading="eager"
+          loading="lazy"
+          decoding="async"
         />
       </div>
     </section>

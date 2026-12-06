@@ -30,7 +30,7 @@ export default function RollingTicker({ isRevealed = true }) {
       }}
       initial={{ opacity: 0 }}
       animate={{ opacity: isRevealed ? 1 : 0 }}
-      transition={{ duration: 0.8, delay: 0.2 }}
+      transition={{ duration: 0.75, delay: 0.05, ease: [0.33, 0, 0.2, 1] }}
       className="fixed top-4 sm:top-6 md:top-8 left-0 right-0 w-full z-[10000] pointer-events-auto select-none"
     >
       <div className="w-full bg-[#0066FF] overflow-hidden">

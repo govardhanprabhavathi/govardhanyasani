@@ -22,6 +22,8 @@ export default function AudioSynthesizerSection() {
   const animationFrameRef = useRef(null);
   const canvasRef = useRef(null);
   const sliderRef = useRef(null);
+  const containerRef = useRef(null);
+  const dataArrayRef = useRef(new Uint8Array(512));
   const isDraggingRef = useRef(false);
 
   // Initialize Web Audio graph connected to the song file
@@ -87,13 +89,28 @@ export default function AudioSynthesizerSection() {
     }
   };
 
-  // Pre-load audio data & warm up AudioContext on first user interaction
+  // Pre-buffer audio when approaching viewport & warm up AudioContext on first user interaction
   useEffect(() => {
     const audio = audioRef.current;
+    const container = containerRef.current;
     if (!audio) return;
 
-    // Immediately buffer audio
-    audio.load();
+    let hasPreloaded = false;
+    let observer = null;
+    if (container && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && !hasPreloaded) {
+            hasPreloaded = true;
+            audio.preload = 'auto';
+            audio.load();
+            observer?.disconnect();
+          }
+        },
+        { rootMargin: '400px 0px' }
+      );
+      observer.observe(container);
+    }
 
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
@@ -116,6 +133,7 @@ export default function AudioSynthesizerSection() {
     window.addEventListener('keydown', warmUp, { once: true, passive: true });
 
     return () => {
+      observer?.disconnect();
       audio.removeEventListener('play', onPlay);
       audio.removeEventListener('pause', onPause);
       audio.removeEventListener('ended', onEnded);
@@ -204,18 +222,19 @@ export default function AudioSynthesizerSection() {
       ctx.clearRect(0, 0, width, height);
 
       let bufferLength = 256;
-      let dataArray = new Uint8Array(bufferLength);
-
       if (analyserRef.current && isPlaying && volume > 0) {
         bufferLength = analyserRef.current.frequencyBinCount;
-        dataArray = new Uint8Array(bufferLength);
-        analyserRef.current.getByteTimeDomainData(dataArray);
-      } else {
-        // Flat resting line centered at centerY
-        for (let i = 0; i < bufferLength; i++) {
-          dataArray[i] = 128;
+        if (dataArrayRef.current.length !== bufferLength) {
+          dataArrayRef.current = new Uint8Array(bufferLength);
         }
+        analyserRef.current.getByteTimeDomainData(dataArrayRef.current);
+      } else {
+        if (dataArrayRef.current.length < bufferLength) {
+          dataArrayRef.current = new Uint8Array(bufferLength);
+        }
+        dataArrayRef.current.fill(128, 0, bufferLength);
       }
+      const dataArray = dataArrayRef.current;
 
       ctx.lineWidth = 2.2;
       ctx.strokeStyle = '#FFFFFF';
@@ -256,14 +275,14 @@ export default function AudioSynthesizerSection() {
   }, [isPlaying, volume]);
 
   return (
-    <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col items-center select-none font-inter text-white">
+    <div ref={containerRef} className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col items-center select-none font-inter text-white">
 
       {/* Hidden Audio Stream Element */}
       <audio
         ref={audioRef}
         src={songFile}
         loop
-        preload="auto"
+        preload="metadata"
         playsInline
       />
 

@@ -1,5 +1,5 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import React, { useRef, useEffect } from 'react';
+import { useScroll, useSpring } from 'framer-motion';
 import tickManImg from '../tick man.png';
 
 const TARGET_LINES = [
@@ -21,8 +21,27 @@ const REVEAL_RANKS = [
   15, 23,  5, 10     // h, e, r, e (Line 3)
 ];
 
+const TOTAL_LETTERS = 25;
+const STEP = 0.58 / TOTAL_LETTERS;
+const SCRAMBLE_WINDOW = STEP * 1.8;
+
+const CLASS_RESOLVED = "inline-block text-[#0055FF] font-extrabold select-none";
+const CLASS_SCRAMBLING = "inline-block text-[#0055FF] opacity-90 font-extrabold select-none scale-[1.03]";
+const CLASS_EMERGING = "inline-block text-[#B0B8C8] opacity-80 font-bold select-none";
+const CLASS_PLACEHOLDER = "inline-block text-[#DDE2EC] opacity-55 font-medium select-none";
+
+// Build static metadata once outside component
+let _charCounter = 0;
+const LINES_DATA = TARGET_LINES.map((line) =>
+  line.split('').map((char) => {
+    const globalIdx = _charCounter++;
+    return { char, globalIdx };
+  })
+);
+
 export default function GlyphScrollRevealSection() {
   const containerRef = useRef(null);
+  const charRefs = useRef([]);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -33,91 +52,50 @@ export default function GlyphScrollRevealSection() {
     stiffness: 120,
     damping: 26,
     mass: 0.4,
-    restDelta: 0.0001
+    restDelta: 0.001
   });
 
-  const [progressVal, setProgressVal] = useState(0);
-
+  // Update glyph spans directly via DOM refs on scroll change — zero React re-renders
   useEffect(() => {
-    return smoothProgress.on('change', (latest) => {
-      setProgressVal(latest);
-    });
+    const applyProgress = (progressVal) => {
+      for (let lineIdx = 0; lineIdx < LINES_DATA.length; lineIdx++) {
+        const line = LINES_DATA[lineIdx];
+        for (let i = 0; i < line.length; i++) {
+          const { char, globalIdx } = line[i];
+          if (char === ' ') continue;
+          const node = charRefs.current[globalIdx];
+          if (!node) continue;
+
+          const rank = REVEAL_RANKS[globalIdx] >= 0 ? REVEAL_RANKS[globalIdx] : globalIdx;
+          const start = 0.02 + rank * STEP;
+          const resolve = start + SCRAMBLE_WINDOW;
+
+          let nextText;
+          let nextClass;
+          if (progressVal >= resolve) {
+            nextText = char;
+            nextClass = CLASS_RESOLVED;
+          } else if (progressVal >= start) {
+            const scrambleSeed = Math.floor((progressVal * 400 + globalIdx * 7) % GLYPHS.length);
+            nextText = GLYPHS[scrambleSeed];
+            nextClass = CLASS_SCRAMBLING;
+          } else if (progressVal >= start - 0.04) {
+            nextText = GLYPHS[(globalIdx * 3) % GLYPHS.length];
+            nextClass = CLASS_EMERGING;
+          } else {
+            nextText = GLYPHS[(globalIdx * 5) % GLYPHS.length];
+            nextClass = CLASS_PLACEHOLDER;
+          }
+
+          if (node.textContent !== nextText) node.textContent = nextText;
+          if (node.className !== nextClass) node.className = nextClass;
+        }
+      }
+    };
+
+    applyProgress(smoothProgress.get());
+    return smoothProgress.on('change', applyProgress);
   }, [smoothProgress]);
-
-  // Flatten all characters with line indices
-  let charCounter = 0;
-  const linesData = TARGET_LINES.map((line) => {
-    return line.split('').map((char) => {
-      const globalIdx = charCounter;
-      charCounter++;
-      return { char, globalIdx };
-    });
-  });
-
-  const totalLetters = 25; // non-space count
-
-  // Render a character directly and deterministically with randomized reveal order
-  const renderChar = (targetChar, globalIdx) => {
-    if (targetChar === ' ') {
-      return <span key={globalIdx} className="inline-block w-[0.28em]">&nbsp;</span>;
-    }
-
-    const rank = REVEAL_RANKS[globalIdx] >= 0 ? REVEAL_RANKS[globalIdx] : globalIdx;
-    const step = 0.58 / totalLetters;
-    const start = 0.02 + rank * step;
-    const scrambleWindow = step * 1.8;
-    const resolve = start + scrambleWindow;
-
-    if (progressVal >= resolve) {
-      // 100% Fully Resolved Solid Royal Electric Blue
-      return (
-        <span
-          key={globalIdx}
-          className="inline-block text-[#0055FF] font-extrabold select-none will-change-transform"
-          style={{ letterSpacing: '-0.025em' }}
-        >
-          {targetChar}
-        </span>
-      );
-    } else if (progressVal >= start) {
-      // Actively Scrambling in Electric Blue without interval lag
-      const scrambleSeed = Math.floor((progressVal * 400 + globalIdx * 7) % GLYPHS.length);
-      const glyph = GLYPHS[scrambleSeed];
-      return (
-        <span
-          key={globalIdx}
-          className="inline-block text-[#0055FF] opacity-90 font-extrabold select-none will-change-transform scale-[1.03]"
-          style={{ letterSpacing: '-0.025em' }}
-        >
-          {glyph}
-        </span>
-      );
-    } else if (progressVal >= start - 0.04) {
-      // Emerging visible grey glyph
-      const glyph = GLYPHS[(globalIdx * 3) % GLYPHS.length];
-      return (
-        <span
-          key={globalIdx}
-          className="inline-block text-[#B0B8C8] opacity-80 font-bold select-none"
-          style={{ letterSpacing: '-0.025em' }}
-        >
-          {glyph}
-        </span>
-      );
-    } else {
-      // Faint light grey glyph placeholder
-      const glyph = GLYPHS[(globalIdx * 5) % GLYPHS.length];
-      return (
-        <span
-          key={globalIdx}
-          className="inline-block text-[#DDE2EC] opacity-55 font-medium select-none"
-          style={{ letterSpacing: '-0.025em' }}
-        >
-          {glyph}
-        </span>
-      );
-    }
-  };
 
   return (
     <section
@@ -132,9 +110,22 @@ export default function GlyphScrollRevealSection() {
           {/* Left Column: Glyph Reveal Headline */}
           <div className="flex-1 flex flex-col items-start text-left shrink-0">
             <h2 className="text-[38px] sm:text-5xl md:text-[42px] lg:text-[52px] xl:text-[62px] font-extrabold tracking-tight leading-[1.10] md:leading-[1.12] text-left flex flex-col items-start">
-              {linesData.map((lineChars, lineIdx) => (
+              {LINES_DATA.map((lineChars, lineIdx) => (
                 <div key={lineIdx} className="flex whitespace-nowrap items-baseline text-left">
-                  {lineChars.map(({ char, globalIdx }) => renderChar(char, globalIdx))}
+                  {lineChars.map(({ char, globalIdx }) =>
+                    char === ' ' ? (
+                      <span key={globalIdx} className="inline-block w-[0.28em]">&nbsp;</span>
+                    ) : (
+                      <span
+                        key={globalIdx}
+                        ref={(el) => { charRefs.current[globalIdx] = el; }}
+                        className={CLASS_PLACEHOLDER}
+                        style={{ letterSpacing: '-0.025em' }}
+                      >
+                        {GLYPHS[(globalIdx * 5) % GLYPHS.length]}
+                      </span>
+                    )
+                  )}
                 </div>
               ))}
             </h2>
@@ -146,7 +137,8 @@ export default function GlyphScrollRevealSection() {
               src={tickManImg}
               alt="Tick Man Character Illustration"
               className="w-[280px] sm:w-[340px] md:w-[320px] lg:w-[400px] xl:w-[440px] max-w-[90vw] h-auto object-contain select-none pointer-events-none"
-              loading="eager"
+              loading="lazy"
+              decoding="async"
             />
           </div>
 

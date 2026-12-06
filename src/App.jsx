@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import Preloader from './components/Preloader';
 import Hero from './components/Hero';
 import StatementSection from './components/StatementSection';
@@ -16,33 +16,53 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 const loadProjectRoom3D = () => import('./components/ProjectRoom3D/ProjectRoom3D');
 const ProjectRoom3D = lazy(loadProjectRoom3D);
 
-// Immediately prefetch 3D Room chunk in background idle time
-if (typeof window !== 'undefined') {
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(() => { loadProjectRoom3D(); });
-  } else {
-    setTimeout(() => { loadProjectRoom3D(); }, 100);
-  }
-}
-
 export default function App() {
   const [preloaderKey, setPreloaderKey] = useState(0);
   const [isPreloaderActive, setIsPreloaderActive] = useState(true);
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
+  const [canMount3D, setCanMount3D] = useState(false);
 
-  const handlePreloaderComplete = () => {
+  const handleHeroReveal = useCallback(() => {
+    setIsHeroRevealed(true);
+  }, []);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setIsHeroRevealed(true);
     setIsPreloaderActive(false);
-    requestAnimationFrame(() => {
-      setIsHeroRevealed(true);
-    });
-  };
+  }, []);
 
-  const handleReplayAnimation = () => {
+  const handleReplayAnimation = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     setIsHeroRevealed(false);
     setIsPreloaderActive(true);
     setPreloaderKey(prev => prev + 1);
-  };
+  }, []);
+
+  // Defer 3D Room chunk download & WebGL initialization until after preloader dissolve completes
+  useEffect(() => {
+    if (isPreloaderActive || !isHeroRevealed || canMount3D) return;
+
+    let cancelled = false;
+    const start3D = () => {
+      if (cancelled) return;
+      loadProjectRoom3D();
+      setCanMount3D(true);
+    };
+
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(start3D, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timerId = setTimeout(start3D, 150);
+    return () => {
+      cancelled = true;
+      clearTimeout(timerId);
+    };
+  }, [isPreloaderActive, isHeroRevealed, canMount3D]);
 
   // Keyboard shortcut 'R' to replay intro
   useEffect(() => {
@@ -53,13 +73,17 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [handleReplayAnimation]);
 
   return (
     <div className="relative w-full min-h-screen bg-black selection:bg-white selection:text-black font-inter text-white">
       {/* Launch Preloader */}
       {isPreloaderActive && (
-        <Preloader key={preloaderKey} onComplete={handlePreloaderComplete} />
+        <Preloader
+          key={preloaderKey}
+          onReveal={handleHeroReveal}
+          onComplete={handlePreloaderComplete}
+        />
       )}
 
       {/* 
@@ -88,9 +112,13 @@ export default function App() {
         </section>
 
         {/* 4. Interactive 3D Project Room: Built So Far */}
-        <Suspense fallback={<div className="w-full h-screen bg-black" />}>
-          <ProjectRoom3D />
-        </Suspense>
+        {canMount3D ? (
+          <Suspense fallback={<div className="w-full h-screen bg-black" />}>
+            <ProjectRoom3D />
+          </Suspense>
+        ) : (
+          <div className="w-full h-screen bg-black" />
+        )}
 
         {/* 5. Bento Grid Projects & Contact Showcase */}
         <div className="cv-auto">
@@ -102,10 +130,8 @@ export default function App() {
           <SkillsCapsulesSection />
         </div>
 
-        {/* 7. Vision & Concept: Glyph Scroll Reveal Section */}
-        <div className="cv-auto">
-          <GlyphScrollRevealSection />
-        </div>
+        {/* 7. Vision & Concept: Glyph Scroll Reveal Section (kept out of cv-auto so useScroll target offsets stay exact) */}
+        <GlyphScrollRevealSection />
 
         {/* 8. Black Background Contact & Footer Section */}
         <div className="cv-auto">

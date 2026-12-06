@@ -49,6 +49,8 @@ export default function Hero({ isRevealed }) {
             alt="Govardhan Yasani Portrait"
             className="w-full h-full object-cover object-center pointer-events-none select-none block"
             loading="eager"
+            decoding="async"
+            fetchPriority="high"
             style={{
               transform: 'translate3d(0, 0, 0)',
               backfaceVisibility: 'hidden',
@@ -77,22 +79,6 @@ export default function Hero({ isRevealed }) {
         <div className="black-orb black-orb-5" />
         <div className="black-orb black-orb-6" />
       </div>
-
-      {/* 
-        3. Fast & Smooth White Dissolve Overlay:
-        Fades out rapidly (280ms) after preloader zoom-in with zero latency
-      */}
-      <div
-        className={`absolute inset-0 bg-white pointer-events-none z-40 transition-opacity ease-out ${
-          isRevealed ? 'opacity-0' : 'opacity-100'
-        }`}
-        style={{
-          transitionDuration: '280ms',
-          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-          willChange: 'opacity',
-          transform: 'translate3d(0, 0, 0)',
-        }}
-      />
     </section>
   );
 }

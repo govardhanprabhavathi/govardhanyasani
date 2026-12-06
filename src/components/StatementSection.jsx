@@ -67,7 +67,7 @@ function Letter({ char, index, totalLetters, scrollYProgress }) {
         opacity,
         scale,
       }}
-      className="inline-block transition-colors duration-75 will-change-[color,transform]"
+      className="inline-block"
     >
       {char === ' ' ? '\u00A0' : char}
     </motion.span>
@@ -113,11 +113,11 @@ export default function StatementSection() {
   );
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobileScreen(window.innerWidth < 768);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const mq = window.matchMedia('(max-width: 767px)');
+    const updateMatch = () => setIsMobileScreen(mq.matches);
+    updateMatch();
+    mq.addEventListener('change', updateMatch);
+    return () => mq.removeEventListener('change', updateMatch);
   }, []);
 
   const icons = isMobileScreen ? MOBILE_ICONS : DESKTOP_ICONS;
@@ -148,20 +148,8 @@ export default function StatementSection() {
         
         {/* Render 5 Custom Icons */}
         {icons.map((icon) => (
-          <motion.div
+          <div
             key={`${isMobileScreen ? 'mob' : 'desk'}-${icon.id}`}
-            animate={{
-              x: icon.x,
-              y: [icon.y - 5, icon.y + 5, icon.y - 5],
-              rotate: [icon.rotate - 2, icon.rotate + 2, icon.rotate - 2],
-              scale: icon.scale,
-            }}
-            transition={{
-              y: { duration: 4 + (icon.id % 3) * 0.6, repeat: Infinity, ease: 'easeInOut' },
-              rotate: { duration: 4.5 + (icon.id % 2) * 0.8, repeat: Infinity, ease: 'easeInOut' },
-              scale: { duration: 0.2 },
-            }}
-            whileHover={{ scale: icon.scale * 1.15, rotate: icon.rotate }}
             style={{
               position: 'absolute',
               left: '50%',
@@ -171,18 +159,28 @@ export default function StatementSection() {
               marginLeft: -icon.size / 2,
               marginTop: -icon.size / 2,
               zIndex: 20,
+              transform: `translate3d(${icon.x}px, ${icon.y}px, 0) scale(${icon.scale}) rotate(${icon.rotate}deg)`,
             }}
-            className="select-none cursor-pointer pointer-events-auto filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)] hover:drop-shadow-[0_16px_32px_rgba(0,102,255,0.4)] transition-shadow duration-300"
+            className="select-none cursor-pointer pointer-events-auto"
             title={icon.name}
           >
-            {/* Custom Icon Image without background */}
-            <img
-              src={icon.src}
-              alt={icon.name}
-              className="w-full h-full object-contain pointer-events-none select-none block"
-              draggable={false}
-            />
-          </motion.div>
+            <div
+              className="w-full h-full animate-icon-float transition-transform duration-200 hover:scale-110"
+              style={{
+                animationDuration: `${4 + (icon.id % 3) * 0.6}s`,
+                animationDelay: `${-(icon.id * 0.7)}s`,
+              }}
+            >
+              {/* Custom Icon Image without background */}
+              <img
+                src={icon.src}
+                alt={icon.name}
+                className="w-full h-full object-contain pointer-events-none select-none block"
+                draggable={false}
+                decoding="async"
+              />
+            </div>
+          </div>
         ))}
 
         {/* Center Headline */}
