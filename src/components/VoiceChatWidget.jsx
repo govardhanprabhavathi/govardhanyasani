@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mic,
@@ -14,7 +14,8 @@ import {
 import { useVoiceAgent } from '../hooks/useVoiceAgent';
 import { getActiveGeminiKey, saveGeminiKey } from '../services/aiAgentService';
 import ChatGPTVoiceMode from './ChatGPTVoiceMode';
-import FridayCharacterButton from './FridayCharacterButton';
+
+const DotCharacterButton = lazy(() => import('./DotCharacterButton'));
 
 // Short, punchy 4 capsule prompts mapped to full conversational queries
 const CAPSULE_PROMPTS = [
@@ -224,11 +225,13 @@ export default function VoiceChatWidget({ isRevealed = true }) {
       </AnimatePresence>
 
       {/* 
-        3. COLLAPSED FLOATING TRIGGER: Cute 3D animated blue character buddy
+        3. COLLAPSED FLOATING TRIGGER: Cute 3D plush animated blue Dot character
       */}
       <AnimatePresence>
         {!isOpen && isRevealed && (
-          <FridayCharacterButton onClick={() => setIsOpen(true)} />
+          <Suspense fallback={null}>
+            <DotCharacterButton onClick={() => setIsOpen(true)} />
+          </Suspense>
         )}
       </AnimatePresence>
 
@@ -253,7 +256,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight">Friday</h3>
+                    <h3 className="text-xs sm:text-sm font-bold text-zinc-900 tracking-tight">Dot</h3>
                     <p className="text-[10px] text-zinc-500 font-medium">Govardhan's Assistant</p>
                   </div>
                 </div>
@@ -342,7 +345,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                     type="text"
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
-                    placeholder="Ask Friday about AI, projects or skills..."
+                    placeholder="Ask Dot about AI, projects or skills..."
                     disabled={agentState === 'thinking'}
                     className="flex-1 bg-transparent border-none text-xs sm:text-[13px] text-white placeholder-zinc-500 outline-none px-2"
                   />

@@ -44,16 +44,16 @@ export default function ChatGPTVoiceMode({
         transition={{ duration: 0.3 }}
         className="fixed inset-0 z-[9999999] bg-black/95 backdrop-blur-3xl flex flex-col justify-between items-center p-6 sm:p-8 font-inter select-none"
       >
-        {/* Top Header: Friday Title */}
+        {/* Top Header: Dot Title */}
         <div className="w-full max-w-md flex items-center justify-center pt-3">
           <div className="flex flex-col items-center">
-            <span className="text-sm font-semibold tracking-wide text-white/90">Friday</span>
+            <span className="text-sm font-semibold tracking-wide text-white/90">Dot</span>
             <span className="text-[11px] text-zinc-500 font-normal">Govardhan's Assistant</span>
           </div>
         </div>
 
         {/* 
-          CENTER: COMPACT 3D BLUE SPHERICAL ORB (FRIDAY)
+          CENTER: COMPACT 3D BLUE SPHERICAL ORB (DOT)
           With Ultra-Smooth, Blurred Multi-Directional Blue & White Flowing Waves
         */}
         <div className="relative flex flex-col items-center justify-center my-auto">
@@ -77,7 +77,7 @@ export default function ChatGPTVoiceMode({
           />
 
           {/* 
-            THE 3D BLUE LIGHT SPHERE (Friday)
+            THE 3D BLUE LIGHT SPHERE (Dot)
           */}
           <motion.div
             initial={{ scale: 0.4, y: 80, opacity: 0 }}
@@ -214,12 +214,12 @@ export default function ChatGPTVoiceMode({
             ) : (
               <p className="text-xs sm:text-sm text-zinc-400 font-normal">
                 {isSpeaking
-                  ? "Friday is speaking..."
+                  ? "Dot is speaking..."
                   : isListening
-                  ? "Friday is listening..."
+                  ? "Dot is listening..."
                   : isThinking
-                  ? "Friday is thinking..."
-                  : "Tap Friday to speak"}
+                  ? "Dot is thinking..."
+                  : "Tap Dot to speak"}
               </p>
             )}
           </div>
@@ -236,7 +236,7 @@ export default function ChatGPTVoiceMode({
             className="flex-1 h-14 rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 px-5 flex items-center space-x-3 text-zinc-400 hover:text-white transition cursor-pointer shadow-lg"
           >
             <Plus className="w-5 h-5 text-white/80" strokeWidth={2.5} />
-            <span className="text-sm font-normal text-zinc-400 truncate">Ask Friday...</span>
+            <span className="text-sm font-normal text-zinc-400 truncate">Ask Dot...</span>
           </button>
 
           {/* Mic Mute / Unmute Button */}

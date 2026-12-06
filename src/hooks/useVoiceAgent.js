@@ -13,7 +13,7 @@ export function useVoiceAgent() {
     {
       id: 'welcome-msg',
       sender: 'agent',
-      text: "Hello. I am Friday, Govardhan's Assistant. Ask me anything about his AI projects, engineering background, leadership, or how to get in touch.",
+      text: "Hello. I am Dot, Govardhan's Assistant. Ask me anything about his AI projects, engineering background, leadership, or how to get in touch.",
       timestamp: Date.now()
     }
   ]);
@@ -59,7 +59,7 @@ export function useVoiceAgent() {
   }, []);
 
   /**
-   * Send a message to Friday
+   * Send a message to Dot
    */
   const sendMessage = useCallback(async (userText, isVoice = false) => {
     if (!userText || !userText.trim()) return;
@@ -203,7 +203,7 @@ export function useVoiceAgent() {
       {
         id: 'welcome-msg-reset',
         sender: 'agent',
-        text: "Hello. I am Friday, Govardhan's Assistant. What would you like to explore about his work, background, or projects?",
+        text: "Hello. I am Dot, Govardhan's Assistant. What would you like to explore about his work, background, or projects?",
         timestamp: Date.now()
       }
     ]);

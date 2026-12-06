@@ -139,7 +139,7 @@ export default function App() {
         </div>
       </main>
 
-      {/* Floating Voice & Chat AI Agent (Friday) */}
+      {/* Floating Voice & Chat AI Agent (Dot) */}
       <VoiceChatWidget isRevealed={isHeroRevealed} />
 
       {/* Vercel Web Analytics & Speed Insights */}

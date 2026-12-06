@@ -1,7 +1,7 @@
 import { GOVARDHAN_PROFILE, generateSystemPrompt } from '../data/govardhanProfile';
 
 /**
- * AI Agent Service for Govardhan's Assistant (Friday)
+ * AI Agent Service for Govardhan's Assistant (Dot)
  * 
  * Features:
  * - Multi-Key Load Balancing & Pool Rotation (Round-robin across multiple API keys)
@@ -168,7 +168,7 @@ function getOfflineFallbackResponse(userMessage) {
     return "Govardhan is the President (2025–26) of the Rotaract Club of Bangalore Warriors (RID 3192), leading community initiatives like Project Warmth for All and international twin club pacts with Sri Lanka and Bangladesh. He is also the Student Lead Coordinator for NSS RUAS RTC.";
   }
 
-  return "Hello. I am Friday, Govardhan's Assistant. I can tell you all about his AI projects (FisherBowl, AirMouse, PixInspect), his full-stack engineering stack, leadership roles, or how to get in touch with him. What would you like to explore?";
+  return "Hello. I am Dot, Govardhan's Assistant. I can tell you all about his AI projects (FisherBowl, AirMouse, PixInspect), his full-stack engineering stack, leadership roles, or how to get in touch with him. What would you like to explore?";
 }
 
 /**
@@ -189,7 +189,7 @@ export function cleanTextForVoice(text) {
 }
 
 /**
- * Sends a message to Friday with Multi-Key Rotation and Automatic 429 Failover.
+ * Sends a message to Dot with Multi-Key Rotation and Automatic 429 Failover.
  * 
  * @param {string} userMessage - The user's input prompt
  * @param {Array<{role: 'user' | 'model', text: string}>} chatHistory - Previous messages
