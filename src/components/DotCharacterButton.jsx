@@ -456,12 +456,6 @@ export default function DotCharacterButton({ onClick }) {
         whileTap={{ scale: 0.92 }}
         className="group relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 cursor-pointer select-none focus:outline-none bg-transparent"
       >
-        <div
-          className="absolute inset-3 rounded-full pointer-events-none transition-opacity duration-300 opacity-60 group-hover:opacity-100"
-          style={{
-            background: 'radial-gradient(circle at 50% 52%, rgba(0, 102, 255, 0.34) 0%, rgba(56, 189, 248, 0.12) 48%, transparent 72%)',
-          }}
-        />
         <div className="relative w-24 h-24 sm:w-28 sm:h-28 pointer-events-none">
           <DotCharacter3DCanvas variant="blue" isHovered={isHovered} />
         </div>
