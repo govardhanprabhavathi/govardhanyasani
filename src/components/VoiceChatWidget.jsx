@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  MessageSquare,
   Mic,
   Send,
   Plus,
@@ -15,6 +14,7 @@ import {
 import { useVoiceAgent } from '../hooks/useVoiceAgent';
 import { getActiveGeminiKey, saveGeminiKey } from '../services/aiAgentService';
 import ChatGPTVoiceMode from './ChatGPTVoiceMode';
+import FridayCharacterButton from './FridayCharacterButton';
 
 // Short, punchy 4 capsule prompts mapped to full conversational queries
 const CAPSULE_PROMPTS = [
@@ -224,25 +224,11 @@ export default function VoiceChatWidget({ isRevealed = true }) {
       </AnimatePresence>
 
       {/* 
-        3. COLLAPSED FLOATING TRIGGER: Pops up smoothly ONLY after entering the hero section
+        3. COLLAPSED FLOATING TRIGGER: Cute 3D animated blue character buddy
       */}
       <AnimatePresence>
         {!isOpen && isRevealed && (
-          <aside aria-label="AI Assistant" className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-[9999] font-inter">
-            <motion.button
-              initial={{ scale: 0, opacity: 0, y: 30 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0, opacity: 0, y: 20 }}
-              transition={{ type: 'spring', damping: 20, stiffness: 260, delay: 0.3 }}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
-              onClick={() => setIsOpen(true)}
-              aria-label="Open Chat with Govardhan AI"
-              className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white text-black shadow-[0_8px_30px_rgba(0,0,0,0.6)] cursor-pointer select-none"
-            >
-              <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-black" strokeWidth={2.2} />
-            </motion.button>
-          </aside>
+          <FridayCharacterButton onClick={() => setIsOpen(true)} />
         )}
       </AnimatePresence>
 
