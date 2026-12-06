@@ -314,7 +314,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
     }
 
     if (glassesRef.current) {
-      glassesRef.current.position.y = 0.2 + hopBounce * 0.08;
+      glassesRef.current.position.y = 0.18 + hopBounce * 0.08;
     }
   });
 
@@ -324,7 +324,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
       <mesh geometry={bodyGeo} material={bodyPlushMat} />
 
       {/* Cute Round-Oval Black Glasses + Eyes */}
-      <group ref={glassesRef} position={[0, 0.2, 0.28]} rotation={[-0.14, 0, 0]}>
+      <group ref={glassesRef} position={[0, 0.18, 0.345]} rotation={[-0.12, 0, 0]}>
         <mesh material={darkMatteMat} position={[-0.22, 0, 0.02]} scale={[0.84, 1.22, 1]}>
           <torusGeometry args={[0.175, 0.024, 20, 48]} />
         </mesh>
