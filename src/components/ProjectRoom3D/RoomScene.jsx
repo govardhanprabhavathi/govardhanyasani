@@ -183,7 +183,7 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
           anchorY="middle"
           letterSpacing={-0.035}
           font="/fonts/Inter-800.ttf"
-          sdfGlyphSize={128}
+          sdfGlyphSize={256}
           outlineWidth={0}
           material-blending={THREE.CustomBlending}
           material-blendEquation={THREE.AddEquation}
@@ -200,7 +200,7 @@ export default function RoomScene({ scrollYProgress, isMobile }) {
           anchorY="middle"
           letterSpacing={-0.01}
           font="/fonts/Inter-500.ttf"
-          sdfGlyphSize={128}
+          sdfGlyphSize={256}
           outlineWidth={0}
           material-blending={THREE.CustomBlending}
           material-blendEquation={THREE.AddEquation}

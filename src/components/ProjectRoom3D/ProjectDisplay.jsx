@@ -92,7 +92,7 @@ export default function ProjectDisplay({
       texture.minFilter = THREE.LinearMipmapLinearFilter;
       texture.magFilter = THREE.LinearFilter;
       texture.generateMipmaps = true;
-      texture.anisotropy = 4;
+      texture.anisotropy = 16;
       texture.needsUpdate = true;
     }
   }, [texture]);
@@ -288,7 +288,7 @@ export default function ProjectDisplay({
             anchorY="middle"
             letterSpacing={-0.035}
             font={FONT_BLACK}
-            sdfGlyphSize={128}
+            sdfGlyphSize={256}
             depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
@@ -306,7 +306,7 @@ export default function ProjectDisplay({
             maxWidth={5.0}
             lineHeight={1.38}
             font={FONT_REGULAR}
-            sdfGlyphSize={128}
+            sdfGlyphSize={256}
             depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
@@ -419,7 +419,7 @@ export default function ProjectDisplay({
             anchorY="middle"
             letterSpacing={-0.035}
             font={FONT_BLACK}
-            sdfGlyphSize={128}
+            sdfGlyphSize={256}
             depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
@@ -437,7 +437,7 @@ export default function ProjectDisplay({
             maxWidth={contentWidth}
             lineHeight={1.42}
             font={FONT_REGULAR}
-            sdfGlyphSize={128}
+            sdfGlyphSize={256}
             depthOffset={-1}
             outlineWidth={0}
             material-toneMapped={false}
