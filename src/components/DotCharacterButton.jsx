@@ -114,21 +114,28 @@ function createRoundedTriangleBodyGeometry() {
   return geo;
 }
 
-function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
+function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleepChange }) {
   const rootRef = useRef(null);
   const leftEyeOpenRef = useRef(null);
   const rightEyeOpenRef = useRef(null);
   const eyesGroupRef = useRef(null);
+  const pawGroupRef = useRef(null);
+  const mouthRef = useRef(null);
 
   const isWhite = variant === 'white';
 
   const animState = useRef({
-    nextBlinkTime: 0.8,
+    phase: 'wave', // 'wave' | 'awake' | 'yawn' | 'sleep'
+    phaseTime: 0,
+    awakeDuration: 5.5,
+    sleepDuration: 5.5,
+    nextBlinkTime: 1.0,
     blinkProgress: -1,
-    blinkMode: 'both', // 'both' | 'double-both' | 'wink-left' | 'wink-right'
+    blinkMode: 'both',
     blinkCount: 0,
     hopEnergy: 0,
     prevHovered: false,
+    reportedSleeping: false,
   });
 
   const bodyGeo = useMemo(() => createRoundedTriangleBodyGeometry(), []);
@@ -198,109 +205,230 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
     const delta = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
     const s = animState.current;
+    s.phaseTime += delta;
 
+    // Hover immediately wakes Dot with a cheerful hop & wink
     if (isHovered && !s.prevHovered) {
       s.hopEnergy = 1.0;
+      if (s.phase === 'yawn' || s.phase === 'sleep') {
+        s.phase = 'awake';
+        s.phaseTime = 0;
+        s.awakeDuration = 6.0;
+      }
       s.blinkProgress = 0;
       s.blinkMode = s.blinkCount % 2 === 0 ? 'wink-right' : 'wink-left';
       s.blinkCount += 1;
     }
     s.prevHovered = isHovered;
 
+    // Phase transitions: wave (first entry ~2.4s) -> awake -> yawn (~2.8s) -> sleep (~5.5s) -> awake ...
+    if (s.phase === 'wave' && s.phaseTime >= 2.4) {
+      s.phase = 'awake';
+      s.phaseTime = 0;
+      s.awakeDuration = 5.0 + Math.random() * 2.0;
+      s.nextBlinkTime = t + 0.8;
+    } else if (s.phase === 'awake' && !isHovered && s.phaseTime >= s.awakeDuration) {
+      s.phase = 'yawn';
+      s.phaseTime = 0;
+      s.blinkProgress = -1;
+    } else if (s.phase === 'yawn' && s.phaseTime >= 2.8) {
+      s.phase = 'sleep';
+      s.phaseTime = 0;
+      s.sleepDuration = 5.0 + Math.random() * 2.2;
+    } else if (s.phase === 'sleep' && s.phaseTime >= s.sleepDuration) {
+      s.phase = 'awake';
+      s.phaseTime = 0;
+      s.awakeDuration = 4.5 + Math.random() * 2.5;
+      s.blinkProgress = 0;
+      s.blinkMode = 'double-both';
+      s.nextBlinkTime = t + 1.4;
+    }
+
+    const isSleepingNow = s.phase === 'sleep';
+    if (s.reportedSleeping !== isSleepingNow) {
+      s.reportedSleeping = isSleepingNow;
+      if (onSleepChange) onSleepChange(isSleepingNow);
+    }
+
     if (s.hopEnergy > 0) {
       s.hopEnergy = Math.max(0, s.hopEnergy - delta * 2.5);
     }
-    const hopBounce = Math.sin(s.hopEnergy * Math.PI) * 0.14;
+    const hopBounce = Math.sin(s.hopEnergy * Math.PI) * 0.13;
 
-    // Frequent, expressive blinking: alternates often between both eyes, double-blinks, and single-eye winks
-    if (s.blinkProgress < 0 && t >= s.nextBlinkTime) {
-      const modes = ['both', 'wink-right', 'double-both', 'wink-left', 'both', 'wink-right'];
-      s.blinkMode = modes[s.blinkCount % modes.length];
-      s.blinkCount += 1;
-      s.blinkProgress = 0;
-      s.nextBlinkTime = t + 1.15 + Math.random() * 0.95;
-    }
-
+    // Eye animation per phase
     let leftSquash = 1.0;
     let rightSquash = 1.0;
     let winkTilt = 0;
 
-    if (s.blinkProgress >= 0) {
-      const speed = s.blinkMode === 'double-both' ? 2.4 : 4.2;
-      s.blinkProgress += delta * speed;
+    if (s.phase === 'yawn') {
+      // Smoothly squint/close eyes during yawn
+      const yp = s.phaseTime / 2.8;
+      const yawnEnv = Math.sin(yp * Math.PI);
+      const squint = Math.max(0.14, 1 - Math.min(1, yawnEnv * 1.4) * 0.86);
+      leftSquash = squint;
+      rightSquash = squint;
+    } else if (s.phase === 'sleep') {
+      // Cozy closed eyes while snoozing
+      leftSquash = 0.12;
+      rightSquash = 0.12;
+    } else {
+      // Frequent expressive blinks & winks during wave & awake
+      if (s.blinkProgress < 0 && t >= s.nextBlinkTime) {
+        const modes = ['both', 'wink-right', 'double-both', 'wink-left', 'both', 'wink-right'];
+        s.blinkMode = modes[s.blinkCount % modes.length];
+        s.blinkCount += 1;
+        s.blinkProgress = 0;
+        s.nextBlinkTime = t + 1.15 + Math.random() * 0.95;
+      }
 
-      if (s.blinkProgress >= 1) {
-        s.blinkProgress = -1;
-      } else {
-        let closeCurve = 0;
-        if (s.blinkMode === 'double-both') {
-          // Two crisp blinks in one cycle
-          const p = s.blinkProgress;
-          if (p < 0.42) {
-            closeCurve = Math.sin((p / 0.42) * Math.PI);
-          } else if (p > 0.54) {
-            closeCurve = Math.sin(((p - 0.54) / 0.46) * Math.PI);
-          }
+      if (s.blinkProgress >= 0) {
+        const speed = s.blinkMode === 'double-both' ? 2.4 : 4.2;
+        s.blinkProgress += delta * speed;
+
+        if (s.blinkProgress >= 1) {
+          s.blinkProgress = -1;
         } else {
-          closeCurve = Math.sin(s.blinkProgress * Math.PI);
-        }
+          let closeCurve = 0;
+          if (s.blinkMode === 'double-both') {
+            const p = s.blinkProgress;
+            if (p < 0.42) {
+              closeCurve = Math.sin((p / 0.42) * Math.PI);
+            } else if (p > 0.54) {
+              closeCurve = Math.sin(((p - 0.54) / 0.46) * Math.PI);
+            }
+          } else {
+            closeCurve = Math.sin(s.blinkProgress * Math.PI);
+          }
 
-        const squashVal = Math.max(0.11, 1 - closeCurve * 0.89);
+          const squashVal = Math.max(0.11, 1 - closeCurve * 0.89);
 
-        if (s.blinkMode === 'both' || s.blinkMode === 'double-both') {
-          leftSquash = squashVal;
-          rightSquash = squashVal;
-        } else if (s.blinkMode === 'wink-left') {
-          leftSquash = squashVal;
-          winkTilt = closeCurve * 0.07;
-        } else if (s.blinkMode === 'wink-right') {
-          rightSquash = squashVal;
-          winkTilt = -closeCurve * 0.07;
+          if (s.blinkMode === 'both' || s.blinkMode === 'double-both') {
+            leftSquash = squashVal;
+            rightSquash = squashVal;
+          } else if (s.blinkMode === 'wink-left') {
+            leftSquash = squashVal;
+            winkTilt = closeCurve * 0.07;
+          } else if (s.blinkMode === 'wink-right') {
+            rightSquash = squashVal;
+            winkTilt = -closeCurve * 0.07;
+          }
         }
       }
     }
 
     if (leftEyeOpenRef.current && rightEyeOpenRef.current) {
-      const leftWidthBoost = 1 + (1 - leftSquash) * 0.2;
-      const rightWidthBoost = 1 + (1 - rightSquash) * 0.2;
+      const leftWidthBoost = 1 + (1 - leftSquash) * 0.22;
+      const rightWidthBoost = 1 + (1 - rightSquash) * 0.22;
       leftEyeOpenRef.current.scale.set(leftWidthBoost, leftSquash, 0.78);
       rightEyeOpenRef.current.scale.set(rightWidthBoost, rightSquash, 0.78);
     }
 
-    const breath = Math.sin(t * 2.5);
-    const floatY = Math.sin(t * 2.1) * 0.05 + hopBounce;
-    const squashY = 1 + breath * 0.022 + Math.sin(s.hopEnergy * Math.PI) * 0.06;
+    // Yawning mouth animation (opens smoothly during yawn, hidden otherwise)
+    if (mouthRef.current) {
+      if (s.phase === 'yawn') {
+        const yp = s.phaseTime / 2.8;
+        // Open smoothly from 0.1 -> 0.85, hold peak, close smoothly
+        const mouthCurve = yp < 0.2 ? yp / 0.2 : yp < 0.75 ? 1 : Math.max(0, (1 - yp) / 0.25);
+        const smoothMouth = Math.sin(mouthCurve * Math.PI * 0.5);
+        mouthRef.current.visible = smoothMouth > 0.05;
+        mouthRef.current.scale.set(0.85 * smoothMouth, 1.15 * smoothMouth, 0.65 * smoothMouth);
+      } else {
+        mouthRef.current.visible = false;
+      }
+    }
+
+    // Single right paw animation: waves on first entry, covers mouth during yawn, hides cleanly otherwise
+    if (pawGroupRef.current) {
+      let targetX = -0.34;
+      let targetY = -0.18;
+      let targetZ = -0.15;
+      let targetRotZ = 0.2;
+      let targetScale = 0.001;
+
+      if (s.phase === 'wave') {
+        const wp = s.phaseTime / 2.4;
+        const emerge = wp < 0.16 ? wp / 0.16 : wp > 0.84 ? Math.max(0, (1 - wp) / 0.16) : 1;
+        targetX = -0.68;
+        targetY = -0.02 + Math.sin(s.phaseTime * 10.5) * 0.08;
+        targetZ = 0.16;
+        targetRotZ = 0.72 + Math.sin(s.phaseTime * 11.5) * 0.42;
+        targetScale = emerge;
+      } else if (s.phase === 'yawn') {
+        const yp = s.phaseTime / 2.8;
+        const cover = yp < 0.22 ? yp / 0.22 : yp > 0.78 ? Math.max(0, (1 - yp) / 0.22) : 1;
+        const smoothCover = Math.sin(cover * Math.PI * 0.5);
+        // Right paw sweeps gently up in front of Dot's yawning mouth
+        targetX = THREE.MathUtils.lerp(-0.56, -0.09, smoothCover);
+        targetY = THREE.MathUtils.lerp(-0.22, -0.18 + Math.sin(s.phaseTime * 5) * 0.015, smoothCover);
+        targetZ = THREE.MathUtils.lerp(0.08, 0.48, smoothCover);
+        targetRotZ = THREE.MathUtils.lerp(0.4, -0.55, smoothCover);
+        targetScale = Math.min(1, smoothCover * 1.15);
+      }
+
+      const lerpRate = s.phase === 'wave' || s.phase === 'yawn' ? 11 : 12;
+      pawGroupRef.current.position.x = THREE.MathUtils.damp(pawGroupRef.current.position.x, targetX, lerpRate, delta);
+      pawGroupRef.current.position.y = THREE.MathUtils.damp(pawGroupRef.current.position.y, targetY, lerpRate, delta);
+      pawGroupRef.current.position.z = THREE.MathUtils.damp(pawGroupRef.current.position.z, targetZ, lerpRate, delta);
+      pawGroupRef.current.rotation.z = THREE.MathUtils.damp(pawGroupRef.current.rotation.z, targetRotZ, lerpRate, delta);
+
+      const nextScale = THREE.MathUtils.damp(pawGroupRef.current.scale.x, targetScale, 12, delta);
+      pawGroupRef.current.scale.setScalar(nextScale);
+      pawGroupRef.current.visible = nextScale > 0.03;
+    }
+
+    // Body breathing, float, head tilt & snooze posture
+    const breathSpeed = s.phase === 'sleep' ? 1.45 : s.phase === 'yawn' ? 1.8 : 2.5;
+    const breathAmp = s.phase === 'sleep' ? 0.042 : s.phase === 'yawn' ? 0.05 : 0.022;
+    const breath = Math.sin(t * breathSpeed);
+    const floatAmp = s.phase === 'sleep' ? 0.022 : 0.05;
+    const floatY = Math.sin(t * (s.phase === 'sleep' ? 1.45 : 2.1)) * floatAmp + hopBounce;
+
+    const yawnStretch = s.phase === 'yawn' ? Math.sin((s.phaseTime / 2.8) * Math.PI) * 0.045 : 0;
+    const squashY = 1 + breath * breathAmp + yawnStretch + Math.sin(s.hopEnergy * Math.PI) * 0.06;
     const squashXZ = 1 / Math.sqrt(squashY);
 
     if (rootRef.current) {
-      rootRef.current.position.y = floatY;
+      rootRef.current.position.y = floatY - (s.phase === 'sleep' ? 0.04 : 0);
       rootRef.current.scale.set(
-        THREE.MathUtils.lerp(rootRef.current.scale.x, squashXZ * 0.88, 0.2),
-        THREE.MathUtils.lerp(rootRef.current.scale.y, squashY * 0.88, 0.2),
-        THREE.MathUtils.lerp(rootRef.current.scale.z, squashXZ * 0.88, 0.2)
+        THREE.MathUtils.lerp(rootRef.current.scale.x, squashXZ * 0.86, 0.2),
+        THREE.MathUtils.lerp(rootRef.current.scale.y, squashY * 0.86, 0.2),
+        THREE.MathUtils.lerp(rootRef.current.scale.z, squashXZ * 0.86, 0.2)
       );
 
-      const targetRotY = pointerRef.current.x * 0.36 + (isHovered ? Math.sin(t * 8.5) * 0.09 : Math.sin(t * 1.1) * 0.06);
-      const targetRotX = -pointerRef.current.y * 0.22 + Math.cos(t * 1.4) * 0.03;
-      const targetRotZ = (isHovered ? Math.sin(t * 7.5) * 0.08 : Math.sin(t * 1.5) * 0.03) + winkTilt;
+      let targetRotY = pointerRef.current.x * 0.36 + (isHovered ? Math.sin(t * 8.5) * 0.09 : Math.sin(t * 1.1) * 0.06);
+      let targetRotX = -pointerRef.current.y * 0.22 + Math.cos(t * 1.4) * 0.03;
+      let targetRotZ = (isHovered ? Math.sin(t * 7.5) * 0.08 : Math.sin(t * 1.5) * 0.03) + winkTilt;
 
-      rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, targetRotY, 7, delta);
-      rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, targetRotX, 7, delta);
-      rootRef.current.rotation.z = THREE.MathUtils.damp(rootRef.current.rotation.z, targetRotZ, 7, delta);
+      if (s.phase === 'wave') {
+        targetRotZ += Math.sin(s.phaseTime * 6) * 0.05 + 0.06;
+      } else if (s.phase === 'yawn') {
+        const yTilt = Math.sin((s.phaseTime / 2.8) * Math.PI);
+        targetRotX = -0.14 * yTilt;
+        targetRotY = 0.06 * yTilt;
+        targetRotZ = 0.05 * yTilt;
+      } else if (s.phase === 'sleep') {
+        targetRotX = 0.16 + Math.sin(t * 1.45) * 0.035;
+        targetRotY = 0.08;
+        targetRotZ = -0.09 + Math.sin(t * 0.9) * 0.025;
+      }
+
+      rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, targetRotY, 6, delta);
+      rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, targetRotX, 6, delta);
+      rootRef.current.rotation.z = THREE.MathUtils.damp(rootRef.current.rotation.z, targetRotZ, 6, delta);
     }
 
     if (eyesGroupRef.current) {
-      eyesGroupRef.current.position.y = 0.05 + hopBounce * 0.08;
+      eyesGroupRef.current.position.y = 0.07 + hopBounce * 0.08;
     }
   });
 
   return (
-    <group ref={rootRef} position={[0, 0, 0]} scale={0.88}>
+    <group ref={rootRef} position={[0, 0, 0]} scale={0.86}>
       {/* Smooth Pillowy 3D Rounded Triangle Body */}
       <mesh geometry={bodyGeo} material={bodyPlushMat} />
 
       {/* Large Glossy Vertical Rounded Capsule Eyes */}
-      <group ref={eyesGroupRef} position={[0, 0.05, 0.34]} rotation={[-0.08, 0, 0]}>
+      <group ref={eyesGroupRef} position={[0, 0.07, 0.34]} rotation={[-0.08, 0, 0]}>
         <mesh
           ref={leftEyeOpenRef}
           material={glossyEyeMat}
@@ -318,6 +446,33 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
           <capsuleGeometry args={[0.088, 0.165, 14, 28]} />
         </mesh>
       </group>
+
+      {/* Cute Yawning Mouth (only visible during yawn) */}
+      <mesh
+        ref={mouthRef}
+        visible={false}
+        material={glossyEyeMat}
+        position={[0, -0.22, 0.34]}
+      >
+        <sphereGeometry args={[0.105, 22, 22]} />
+      </mesh>
+
+      {/* Single Cute Right Little Paw (waves on entry & covers mouth on yawn, hides otherwise) */}
+      <group
+        ref={pawGroupRef}
+        visible={false}
+        position={[-0.34, -0.18, -0.15]}
+        scale={0.001}
+      >
+        {/* Little Arm Stub */}
+        <mesh material={bodyPlushMat} position={[0, -0.04, 0]} rotation={[0.25, 0, 0.15]}>
+          <capsuleGeometry args={[0.09, 0.14, 12, 20]} />
+        </mesh>
+        {/* Rounded Plush Paw Tip */}
+        <mesh material={bodyPlushMat} position={[0, 0.07, 0.03]} scale={[1.05, 0.95, 0.92]}>
+          <sphereGeometry args={[0.115, 20, 20]} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -327,6 +482,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
  */
 export function DotCharacter3DCanvas({ variant = 'blue', isHovered = false }) {
   const pointerRef = useRef({ x: 0, y: 0 });
+  const [isSleeping, setIsSleeping] = useState(false);
 
   useEffect(() => {
     const handlePointerMove = (e) => {
@@ -340,24 +496,34 @@ export function DotCharacter3DCanvas({ variant = 'blue', isHovered = false }) {
   }, []);
 
   return (
-    <Suspense fallback={null}>
-      <Canvas
-        dpr={[1, 2]}
-        camera={{ position: [0, 0, 4.55], fov: 36 }}
-        gl={{
-          alpha: true,
-          antialias: true,
-          powerPreference: 'high-performance',
-        }}
-        style={{ width: '100%', height: '100%', background: 'transparent' }}
-      >
-        <hemisphereLight args={['#e0f2fe', variant === 'white' ? '#1e3a8a' : '#0038a8', variant === 'white' ? 1.25 : 1.4]} />
-        <directionalLight position={[2.8, 4.2, 4.2]} intensity={2.15} color="#ffffff" />
-        <directionalLight position={[-3.2, 1.8, -2.2]} intensity={1.35} color="#60a5fa" />
-        <pointLight position={[0.4, 1.1, 3.6]} intensity={1.1} color="#ffffff" />
-        <PlushTriangleDotMesh isHovered={isHovered} pointerRef={pointerRef} variant={variant} />
-      </Canvas>
-    </Suspense>
+    <div className="relative w-full h-full">
+      {/* Subtle floating Zzz indicator while Dot is snoozing */}
+      {isSleeping && (
+        <div className="absolute top-1 right-2 pointer-events-none select-none z-10 flex items-end gap-0.5 font-inter font-bold text-sky-200/90">
+          <span className="text-[10px] leading-none dot-zzz-1">z</span>
+          <span className="text-[12px] leading-none dot-zzz-2">z</span>
+        </div>
+      )}
+
+      <Suspense fallback={null}>
+        <Canvas
+          dpr={[1, 2]}
+          camera={{ position: [0, 0, 4.65], fov: 36 }}
+          gl={{
+            alpha: true,
+            antialias: true,
+            powerPreference: 'high-performance',
+          }}
+          style={{ width: '100%', height: '100%', background: 'transparent' }}
+        >
+          <hemisphereLight args={['#e0f2fe', variant === 'white' ? '#1e3a8a' : '#0038a8', variant === 'white' ? 1.25 : 1.4]} />
+          <directionalLight position={[2.8, 4.2, 4.2]} intensity={2.15} color="#ffffff" />
+          <directionalLight position={[-3.2, 1.8, -2.2]} intensity={1.35} color="#60a5fa" />
+          <pointLight position={[0.4, 1.1, 3.6]} intensity={1.1} color="#ffffff" />
+          <PlushTriangleDotMesh isHovered={isHovered} pointerRef={pointerRef} variant={variant} onSleepChange={setIsSleeping} />
+        </Canvas>
+      </Suspense>
+    </div>
   );
 }
 

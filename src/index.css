@@ -424,6 +424,28 @@ html {
   will-change: transform;
 }
 
+@keyframes dotZzzFloat {
+  0% {
+    transform: translate3d(0, 3px, 0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(4px, -10px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.dot-zzz-1 {
+  animation: dotZzzFloat 2s ease-in-out infinite;
+}
+
+.dot-zzz-2 {
+  animation: dotZzzFloat 2s ease-in-out 0.65s infinite;
+}
+
 /* =========================================================
    OFFSCREEN SECTION DOM OPTIMIZATION (Zero Layout Blocking)
    ========================================================= */
