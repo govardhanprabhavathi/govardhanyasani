@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import pixcrossImg from '../pixcrossImg.jpg';
 import SpidyBannerVector from './SpidyBannerVector';
+import GrainyBlobs from './GrainyBlobs';
 import { Play, Download } from 'lucide-react';
 
 // Custom SVG Icons
@@ -117,17 +118,14 @@ export default function ProjectsBentoSection() {
   return (
     <section 
       id="more-projects" 
-      className="relative z-30 w-full bg-black text-white pt-6 pb-0 flex flex-col items-center select-none overflow-hidden font-inter"
+      className="relative z-30 w-full bg-black text-white flex flex-col items-center select-none overflow-hidden font-inter"
     >
-      {/* Realistic Electric Blue Flowing Gradient Orbs */}
-      <div className="bento-glow-container">
-        <div className="bento-glow-orb bento-orb-1" />
-        <div className="bento-glow-orb bento-orb-2" />
-        <div className="bento-glow-orb bento-orb-3" />
-      </div>
+      {/* Grainy Shimmer WebGL Blobs behind Bento Projects Grid */}
+      <div className="relative w-full pt-6 pb-6 sm:pb-10 md:pb-12 flex flex-col items-center overflow-hidden">
+        <GrainyBlobs variant="floating-blobs" palette="cyan" />
 
-      {/* Main Container */}
-      <div className="w-full max-w-4xl lg:max-w-[1000px] px-2.5 sm:px-4 md:px-6 relative z-10">
+        {/* Main Container */}
+        <div className="w-full max-w-4xl lg:max-w-[1000px] px-2.5 sm:px-4 md:px-6 relative z-10">
         
         {/* Section Header: "Live Vibes" with My Vibe Font */}
         <div className="w-full flex items-center justify-start mb-3 sm:mb-4 md:mb-5 pl-1">
@@ -280,12 +278,13 @@ export default function ProjectsBentoSection() {
 
         </div>
 
+        </div>
       </div>
 
       {/* ========================================================================= */}
       {/* PURE VECTOR SPIDY BANNER: 100% Crisp Tiny Boxes Edge-to-Edge              */}
       {/* ========================================================================= */}
-      <div className="w-full mt-6 sm:mt-10 md:mt-12 select-none relative z-10 overflow-hidden bg-black cursor-pointer">
+      <div className="w-full select-none relative z-10 overflow-hidden bg-black cursor-pointer">
         <SpidyBannerVector className="w-full h-auto block select-none cursor-pointer" />
       </div>
     </section>
