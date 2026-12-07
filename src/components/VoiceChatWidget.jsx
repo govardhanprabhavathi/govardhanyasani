@@ -326,7 +326,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                         <span
                           className={`w-2 h-2 rounded-full ${
                             isWakeWordEnabled
-                              ? 'bg-sky-400 animate-pulse shadow-[0_0_8px_rgba(56,189,248,0.9)]'
+                              ? 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]'
                               : wakePermissionDenied
                                 ? 'bg-rose-400'
                                 : 'bg-zinc-400'
