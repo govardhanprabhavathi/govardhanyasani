@@ -51,55 +51,37 @@ const FRAGMENT_SHADER_SRC = `
     float aspect = uResolution.x / max(1.0, uResolution.y);
     vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
     vec2 cursorP = (uPointer - 0.5) * vec2(aspect, 1.0);
-    float t = uTime * 0.92;
+    float t = uTime * 0.78;
 
     float cursorDist = length(p - cursorP);
-    float hoverSpot = exp(-cursorDist * cursorDist * 4.5) * uHover;
+    float hoverSpot = exp(-cursorDist * cursorDist * 4.2) * uHover;
 
-    // Crisp base GOV silhouette + soft edge aura
-    float baseText = texture2D(uTextTex, vUv).a;
+    // Crisp flame-free GOV silhouette mask
+    float textMask = texture2D(uTextTex, vUv).a;
 
-    // Multi-frequency upward turbulent noise for uneven, continuously licking flames
-    float n1 = noise(vec2(p.x * 5.2 + sin(t * 0.85 + p.y * 3.2) * 0.35, p.y * 4.2 - t * 2.35));
-    float n2 = noise(vec2(p.x * 11.5 - t * 0.68, p.y * 8.6 - t * 3.75));
-    float n3 = noise(vec2(p.x * 21.0 + t * 0.95, p.y * 13.5 - t * 5.1));
-    float flameField = n1 * 0.52 + n2 * 0.32 + n3 * 0.16;
+    // Flowing organic grainy shimmer waves purely inside the GOV letterforms
+    float n1 = noise(p * 3.8 + vec2(t * 0.52, -t * 0.44));
+    float n2 = noise(p * 6.8 - vec2(t * 0.68, t * 0.36));
+    float wave = 0.5 + 0.5 * sin(p.x * 4.2 - p.y * 3.1 + t * 1.25 + n1 * 3.4);
+    float shimmerEnergy = 0.36 + 0.38 * wave + 0.26 * n2 + hoverSpot * 0.65;
 
-    // Sample lower rows upward so flame tongues erupt unevenly off G O V strokes
-    float xWobble = (n2 - 0.5) * 0.038 + (n3 - 0.5) * 0.014;
-    float riseHigh = 0.055 + 0.175 * pow(flameField, 1.28);
-    float riseLow = 0.02 + 0.095 * flameField;
-
-    float sampleHigh = texture2D(uTextTex, clamp(vec2(vUv.x + xWobble, vUv.y - riseHigh), 0.0, 1.0)).a;
-    float sampleMid = texture2D(uTextTex, clamp(vec2(vUv.x - xWobble * 0.75, vUv.y - riseLow), 0.0, 1.0)).a;
-
-    float flameTongue = smoothstep(0.24, 0.88, sampleHigh * (0.38 + 0.92 * flameField));
-    float flameCrown = smoothstep(0.18, 0.80, sampleMid * (0.50 + 0.70 * n1));
-    float outerFlame = max(flameTongue * 0.84, flameCrown * 0.90);
-
-    // Uneven shimmering plasma intensity inside the GOV body itself
-    float innerRipple = noise(vec2(p.x * 6.8 + t * 0.45, p.y * 5.5 - t * 1.95));
-    float coreEnergy = baseText * (0.58 + 0.42 * smoothstep(0.20, 0.85, flameField * 0.65 + innerRipple * 0.35));
-
-    float energy = clamp(max(coreEnergy, outerFlame * 0.92) + hoverSpot * 0.48 * max(baseText, outerFlame), 0.0, 1.0);
+    float energy = clamp(textMask * shimmerEnergy, 0.0, 1.0);
 
     // Exact grainy-blobs.js stipple dithering & sparkle shimmer pipeline
     float stipple = hash12(floor(gl_FragCoord.xy));
-    float slowField = noise(p * 4.4 + vec2(t * 0.55, -t * 1.4));
-    float sparklePhase = 0.5 + 0.5 * sin(uTime * 3.1 + slowField * 6.2831 + stipple * 6.2831);
-    float shimmerLift = (sparklePhase - 0.46) * (0.16 + 0.08 * uHover) * smoothstep(0.08, 0.78, energy);
+    float slowField = noise(p * 4.4 + vec2(t * 0.55, -t * 0.42));
+    float sparklePhase = 0.5 + 0.5 * sin(uTime * 2.8 + slowField * 6.2831 + stipple * 6.2831);
+    float shimmerLift = (sparklePhase - 0.46) * (0.15 + 0.08 * uHover) * smoothstep(0.08, 0.78, energy);
     float boosted = clamp(energy + shimmerLift, 0.0, 1.0);
     float dither = smoothstep(stipple - 0.16, stipple + 0.16, boosted * 1.08);
     float coreSmooth = smoothstep(0.70, 0.99, boosted);
     float lum = clamp(mix(dither * boosted * 1.15, boosted, 0.24 * coreSmooth), 0.0, 1.0);
 
     vec3 col = mix(uDeep, uMid, smoothstep(0.06, 0.46, lum));
-    col = mix(col, uBright, smoothstep(0.46, 0.82, lum));
-    col = mix(col, uCore, smoothstep(0.82, 0.99, clamp(lum * 0.76 + coreEnergy * 0.28, 0.0, 1.0)));
+    col = mix(col, uBright, smoothstep(0.46, 0.84, lum));
+    col = mix(col, uCore, smoothstep(0.84, 0.99, clamp(lum * 0.78 + textMask * 0.22, 0.0, 1.0)));
 
-    // Crisp bottom/top edge guard inside canvas bounds
-    float edgeGuard = smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
-    float alpha = clamp(smoothstep(0.02, 0.34, lum) * 0.98 * edgeGuard, 0.0, 1.0);
+    float alpha = clamp(smoothstep(0.02, 0.32, lum) * textMask * 0.98, 0.0, 1.0);
     gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
@@ -125,30 +107,20 @@ function buildGovMaskCanvas(width, height) {
 
   ctx.clearRect(0, 0, off.width, off.height);
 
-  // Size GOV generously while reserving top ~35% headroom for upward uneven flames
+  // Sculptural Syne 800 display font sizing centered vertically
   const targetWidth = off.width * 0.84;
-  let fontSize = Math.round(off.height * 0.66);
-  ctx.font = `900 ${fontSize}px "Inter", "Open Sauce Sans", sans-serif`;
+  let fontSize = Math.round(off.height * 0.74);
+  ctx.font = `800 ${fontSize}px "Syne", "Inter", sans-serif`;
   const measured = ctx.measureText('GOV').width || 1;
   if (measured > targetWidth) {
     fontSize = Math.floor(fontSize * (targetWidth / measured));
   }
 
-  ctx.font = `900 ${fontSize}px "Inter", "Open Sauce Sans", sans-serif`;
+  ctx.font = `800 ${fontSize}px "Syne", "Inter", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-
-  const cx = off.width * 0.5;
-  const cy = off.height * 0.62;
-
-  ctx.save();
-  ctx.shadowColor = '#ffffff';
-  ctx.shadowBlur = Math.max(8, Math.round(fontSize * 0.08));
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('GOV', cx, cy);
-  ctx.shadowBlur = 0;
-  ctx.fillText('GOV', cx, cy);
-  ctx.restore();
+  ctx.fillText('GOV', off.width * 0.5, off.height * 0.52);
 
   return off;
 }
@@ -225,7 +197,7 @@ export default function FlamingGovText() {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cssW = Math.max(240, Math.round(rect.width));
-      const cssH = Math.max(120, Math.round(rect.height));
+      const cssH = Math.max(110, Math.round(rect.height));
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
 
@@ -275,7 +247,6 @@ export default function FlamingGovText() {
       }
     };
 
-    // Wait briefly for web fonts so GOV renders in Inter 900 cleanly
     syncTextureAndSize();
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
@@ -339,8 +310,8 @@ export default function FlamingGovText() {
     <div ref={containerRef} className="relative w-full max-w-5xl mx-auto px-2 sm:px-6 flex justify-center">
       <canvas
         ref={canvasRef}
-        aria-label="GOV — Grainy Electric Blue & White Shimmer Flame"
-        className="w-full h-[180px] sm:h-[250px] md:h-[310px] lg:h-[350px] block"
+        aria-label="GOV — Grainy Electric Blue & White Shimmer Typography"
+        className="w-full h-[150px] sm:h-[210px] md:h-[270px] lg:h-[310px] block"
       />
     </div>
   );

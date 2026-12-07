@@ -32,8 +32,8 @@ function buildGitHub3DParticles(width, height) {
   offCtx.restore();
 
   const imgData = offCtx.getImageData(0, 0, width, height).data;
-  // Dense sampling (~2px step) for crisp high-density 3D silhouette
-  const step = Math.max(2, Math.round(Math.min(width, height) / 215));
+  // Ultra-dense pixel-level sampling (step = 1) capped smoothly for ~15k crisp micro-particles
+  const step = 1;
   const particles = [];
 
   const isFilled = (x, y) => {
@@ -41,18 +41,23 @@ function buildGitHub3DParticles(width, height) {
     return imgData[(y * width + x) * 4 + 3] > 135;
   };
 
+  // Scale keep probability so total particles stay crisp & fast (~14k–16k) regardless of canvas size
+  const densityKeep = Math.min(0.72, Math.max(0.42, 42000 / Math.max(1, logoDiameter * logoDiameter)));
+
   for (let y = 0; y < height; y += step) {
     for (let x = 0; x < width; x += step) {
       if (!isFilled(x, y)) continue;
 
       const isEdge =
-        !isFilled(x - step, y) ||
-        !isFilled(x + step, y) ||
-        !isFilled(x, y - step) ||
-        !isFilled(x, y + step);
+        !isFilled(x - 1, y) ||
+        !isFilled(x + 1, y) ||
+        !isFilled(x, y - 1) ||
+        !isFilled(x, y + 1);
 
-      const jitterX = (Math.random() - 0.5) * (isEdge ? 0.65 : step * 0.72);
-      const jitterY = (Math.random() - 0.5) * (isEdge ? 0.65 : step * 0.72);
+      if (!isEdge && Math.random() > densityKeep) continue;
+
+      const jitterX = (Math.random() - 0.5) * (isEdge ? 0.45 : 1.15);
+      const jitterY = (Math.random() - 0.5) * (isEdge ? 0.45 : 1.15);
 
       // Local 3D coordinates centered at (0, 0, 0)
       const lx = x + jitterX - cx;
@@ -72,28 +77,28 @@ function buildGitHub3DParticles(width, height) {
         vx: 0,
         vy: 0,
         vz: 0,
-        r: isEdge ? 1.28 : 0.98 + Math.random() * 0.34,
+        r: isEdge ? 0.78 : 0.48 + Math.random() * 0.24,
         isEdge,
         baseLayer: isEdge ? 3 : 2,
         swirlSign: Math.random() > 0.5 ? 1 : -1,
         zKick: (Math.random() - 0.38) * 1.4,
       });
 
-      // Tightly packed 3D side-wall extrusion for clean solid thickness when tilted
-      if (isEdge) {
+      // Tightly packed 3D side-wall extrusion for clean solid thickness when tilted (subsampled slightly on edge)
+      if (isEdge && Math.random() < 0.72) {
         const depthLayers = [-2.5, -5.5, -8.5, -11.5];
         for (let dIdx = 0; dIdx < depthLayers.length; dIdx++) {
           particles.push({
-            ox: lx + (Math.random() - 0.5) * 0.5,
-            oy: ly + (Math.random() - 0.5) * 0.5,
-            oz: depthLayers[dIdx] + (Math.random() - 0.5) * 0.9,
+            ox: lx + (Math.random() - 0.5) * 0.45,
+            oy: ly + (Math.random() - 0.5) * 0.45,
+            oz: depthLayers[dIdx] + (Math.random() - 0.5) * 0.85,
             dx: 0,
             dy: 0,
             dz: 0,
             vx: 0,
             vy: 0,
             vz: 0,
-            r: 1.08 - dIdx * 0.06,
+            r: 0.66 - dIdx * 0.05,
             isEdge: true,
             baseLayer: dIdx < 2 ? 1 : 0,
             swirlSign: Math.random() > 0.5 ? 1 : -1,
@@ -305,7 +310,7 @@ export default function GitHubParticleSection() {
         const finalPersp = fov / Math.max(110, fov - finalZ);
         const fx = cx + (targetX + pt.dx) * finalPersp;
         const fy = cy + (targetY + pt.dy) * finalPersp;
-        const fr = Math.max(0.45, pt.r * finalPersp);
+        const fr = Math.max(0.32, pt.r * finalPersp);
 
         bucketPts[pt.baseLayer].push(fx, fy, fr);
       }
@@ -320,8 +325,7 @@ export default function GitHubParticleSection() {
           const x = arr[j];
           const y = arr[j + 1];
           const r = arr[j + 2];
-          ctx.moveTo(x + r, y);
-          ctx.arc(x, y, r, 0, TWO_PI);
+          ctx.rect(x - r, y - r, r * 2, r * 2);
         }
         ctx.fill();
       }
