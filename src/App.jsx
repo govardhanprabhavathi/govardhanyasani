@@ -8,8 +8,8 @@ import FloatingHeaderName from './components/FloatingHeaderName';
 import RollingTicker from './components/RollingTicker';
 import VoiceChatWidget from './components/VoiceChatWidget';
 import SkillsCapsulesSection from './components/SkillsCapsulesSection';
-import GitHubContributionsSection from './components/GitHubContributionsSection';
-import GitHubRhythmSection from './components/GitHubRhythmSection';
+import GlyphScrollRevealSection from './components/GlyphScrollRevealSection';
+import ContactSection from './components/ContactSection';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
@@ -20,6 +20,7 @@ export default function App() {
   const [preloaderKey, setPreloaderKey] = useState(0);
   const [isPreloaderActive, setIsPreloaderActive] = useState(true);
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
+  const [isHeaderDocked, setIsHeaderDocked] = useState(false);
   const [canMount3D, setCanMount3D] = useState(false);
 
   const handleHeroReveal = useCallback(() => {
@@ -37,39 +38,6 @@ export default function App() {
     setIsPreloaderActive(true);
     setPreloaderKey(prev => prev + 1);
   }, []);
-
-  // Lock scrolling completely until the Preloader fades out and reveals the Hero
-  useEffect(() => {
-    if (isHeroRevealed) return;
-
-    window.scrollTo(0, 0);
-    const html = document.documentElement;
-    const body = document.body;
-    const prevHtmlOverflow = html.style.overflow;
-    const prevBodyOverflow = body.style.overflow;
-
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-
-    const preventScrollKeys = (e) => {
-      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
-        e.preventDefault();
-      }
-    };
-    const preventWheelOrTouch = (e) => e.preventDefault();
-
-    window.addEventListener('wheel', preventWheelOrTouch, { passive: false });
-    window.addEventListener('touchmove', preventWheelOrTouch, { passive: false });
-    window.addEventListener('keydown', preventScrollKeys);
-
-    return () => {
-      html.style.overflow = prevHtmlOverflow || '';
-      body.style.overflow = prevBodyOverflow || '';
-      window.removeEventListener('wheel', preventWheelOrTouch);
-      window.removeEventListener('touchmove', preventWheelOrTouch);
-      window.removeEventListener('keydown', preventScrollKeys);
-    };
-  }, [isHeroRevealed]);
 
   // Defer 3D Room chunk download & WebGL initialization until after Dot's entrance wave (~3.8s) or when scrolling near #3d-room
   useEffect(() => {
@@ -124,13 +92,13 @@ export default function App() {
         GLOBAL TOP-LAYER FLOATING HEADER NAME:
         Rendered at root with z-[9999], morphs into header and stays permanently visible across all sections
       */}
-      <FloatingHeaderName isRevealed={isHeroRevealed} />
+      <FloatingHeaderName isRevealed={isHeroRevealed} onDockChange={setIsHeaderDocked} />
 
       {/* 
         TOP SOLID ROLLING TICKER BANNER:
         Rendered at z-[10000] cleanly OVER the vertical grid lines
       */}
-      <RollingTicker isRevealed={isHeroRevealed} />
+      <RollingTicker isRevealed={isHeroRevealed} isHeaderDocked={isHeaderDocked} />
 
       {/* Main Content Sections in New Sequential Order */}
       <main className="w-full">
@@ -154,19 +122,23 @@ export default function App() {
           <div className="w-full h-screen bg-black" />
         )}
 
-        {/* 5. Bento Grid Projects & Contact Showcase (kept out of cv-auto so WebGL canvas sizes immediately) */}
-        <ProjectsBentoSection />
+        {/* 5. Bento Grid Projects & Contact Showcase */}
+        <div className="cv-auto">
+          <ProjectsBentoSection />
+        </div>
 
         {/* 6. Technical Stack & Skills Capsules (Powering the Build) */}
         <div className="cv-auto">
           <SkillsCapsulesSection />
         </div>
 
-        {/* 7. Live GitHub Contributions Activity Section */}
-        <GitHubContributionsSection />
+        {/* 7. Vision & Concept: Glyph Scroll Reveal Section (kept out of cv-auto so useScroll target offsets stay exact) */}
+        <GlyphScrollRevealSection />
 
-        {/* 8. GitHub Weekly Coding Rhythm Section */}
-        <GitHubRhythmSection />
+        {/* 8. Black Background Contact & Footer Section */}
+        <div className="cv-auto">
+          <ContactSection />
+        </div>
       </main>
 
       {/* Floating Voice & Chat AI Agent (Dot) */}

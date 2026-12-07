@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import skillsSecBottomImg from '../SkillsSecBottom.png';
 
 // Distinct skill sets curated for 4 alternating marquee rows
 const ROW_1_SKILLS = [
@@ -111,7 +112,7 @@ export default function SkillsCapsulesSection() {
   return (
     <section 
       id="skills" 
-      className="relative w-full pt-16 pb-16 sm:pt-24 sm:pb-24 md:pt-32 md:pb-32 bg-black text-white font-inter select-none overflow-hidden flex flex-col items-center justify-center"
+      className="relative w-full pt-16 pb-0 sm:pt-24 sm:pb-0 md:pt-32 md:pb-0 bg-black text-white font-inter select-none overflow-hidden flex flex-col items-center justify-center"
     >
       {/* Background Soft Electric Blue Ambient Glow */}
       <div
@@ -151,6 +152,17 @@ export default function SkillsCapsulesSection() {
 
         {/* Row 4: Rolls Right */}
         <CapsuleMarqueeRow skills={ROW_4_SKILLS} direction="right" speed={40} />
+      </div>
+
+      {/* Full-Bleed Bottom Section Image (Mapped Edge-to-Edge) */}
+      <div className="w-full mt-12 sm:mt-16 md:mt-24 overflow-hidden relative z-10 select-none pointer-events-none">
+        <img
+          src={skillsSecBottomImg}
+          alt="Skills Section Bottom Graphic"
+          className="w-full h-auto object-cover block select-none pointer-events-none"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
     </section>
   );
