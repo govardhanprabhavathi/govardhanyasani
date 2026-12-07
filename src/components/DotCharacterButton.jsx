@@ -167,7 +167,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
   const { bodyColorMap, bodyBumpMap, darkColorMap, darkBumpMap } = useMemo(() => {
     const body = isWhite
       ? createPlushTextures('#f5f8fc', 'rgba(219, 234, 254, 0.85)', 'rgba(148, 163, 184, 0.18)')
-      : createPlushTextures('#0d6eff', 'rgba(147, 197, 253, 0.9)', 'rgba(0, 32, 115, 0.16)');
+      : createPlushTextures('#0070ff', 'rgba(125, 211, 252, 0.9)', 'rgba(0, 85, 255, 0.18)');
     const dark = createPlushTextures('#191b22', 'rgba(71, 85, 105, 0.6)', 'rgba(0, 0, 0, 0.35)');
     return {
       bodyColorMap: body.colorMap,
@@ -192,11 +192,14 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
         map: bodyColorMap,
         bumpMap: bodyBumpMap,
         bumpScale: 0.036,
-        roughness: 0.9,
+        roughness: 0.88,
         metalness: 0.0,
         sheen: 1.0,
-        sheenRoughness: 0.65,
-        sheenColor: new THREE.Color(isWhite ? '#ffffff' : '#93c5fd'),
+        sheenRoughness: 0.6,
+        sheenColor: new THREE.Color(isWhite ? '#ffffff' : '#7dd3fc'),
+        emissive: new THREE.Color(isWhite ? '#000000' : '#0055ff'),
+        emissiveIntensity: isWhite ? 0 : 0.24,
+        toneMapped: isWhite,
       }),
     [bodyColorMap, bodyBumpMap, isWhite]
   );
@@ -424,7 +427,7 @@ export function DotCharacter3DCanvas({ variant = 'blue', isHovered = false }) {
         }}
         style={{ width: '100%', height: '100%', background: 'transparent' }}
       >
-        <hemisphereLight args={['#e0f2fe', variant === 'white' ? '#1e3a8a' : '#061233', 1.25]} />
+        <hemisphereLight args={['#e0f2fe', variant === 'white' ? '#1e3a8a' : '#0038a8', variant === 'white' ? 1.25 : 1.4]} />
         <directionalLight position={[2.8, 4.2, 4.2]} intensity={2.15} color="#ffffff" />
         <directionalLight position={[-3.2, 1.8, -2.2]} intensity={1.35} color="#60a5fa" />
         <pointLight position={[0.4, 1.1, 3.6]} intensity={1.1} color="#ffffff" />
