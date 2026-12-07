@@ -114,29 +114,6 @@ function createRoundedTriangleBodyGeometry() {
   return geo;
 }
 
-/**
- * Creates a rounded triangular bow-tie wing geometry
- */
-function createBowWingGeometry() {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.05, 0.06, 0.16, 0.14, 0.21, 0.11);
-  shape.bezierCurveTo(0.25, 0.07, 0.25, -0.07, 0.21, -0.11);
-  shape.bezierCurveTo(0.16, -0.14, 0.05, -0.06, 0, 0);
-
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.03,
-    bevelEnabled: true,
-    bevelSegments: 10,
-    steps: 1,
-    bevelSize: 0.035,
-    bevelThickness: 0.045,
-    curveSegments: 16,
-  });
-  geo.computeVertexNormals();
-  return geo;
-}
-
 function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
   const rootRef = useRef(null);
   const leftEyeOpenRef = useRef(null);
@@ -155,25 +132,20 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
   });
 
   const bodyGeo = useMemo(() => createRoundedTriangleBodyGeometry(), []);
-  const bowWingGeo = useMemo(() => createBowWingGeometry(), []);
 
   useEffect(() => {
     return () => {
       bodyGeo.dispose();
-      bowWingGeo.dispose();
     };
-  }, [bodyGeo, bowWingGeo]);
+  }, [bodyGeo]);
 
-  const { bodyColorMap, bodyBumpMap, darkColorMap, darkBumpMap } = useMemo(() => {
+  const { bodyColorMap, bodyBumpMap } = useMemo(() => {
     const body = isWhite
       ? createPlushTextures('#f5f8fc', 'rgba(219, 234, 254, 0.85)', 'rgba(148, 163, 184, 0.18)')
       : createPlushTextures('#0070ff', 'rgba(125, 211, 252, 0.9)', 'rgba(0, 85, 255, 0.18)');
-    const dark = createPlushTextures('#191b22', 'rgba(71, 85, 105, 0.6)', 'rgba(0, 0, 0, 0.35)');
     return {
       bodyColorMap: body.colorMap,
       bodyBumpMap: body.bumpMap,
-      darkColorMap: dark.colorMap,
-      darkBumpMap: dark.bumpMap,
     };
   }, [isWhite]);
 
@@ -181,10 +153,8 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
     return () => {
       bodyColorMap.dispose();
       bodyBumpMap.dispose();
-      darkColorMap.dispose();
-      darkBumpMap.dispose();
     };
-  }, [bodyColorMap, bodyBumpMap, darkColorMap, darkBumpMap]);
+  }, [bodyColorMap, bodyBumpMap]);
 
   const bodyPlushMat = useMemo(
     () =>
@@ -204,21 +174,6 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
     [bodyColorMap, bodyBumpMap, isWhite]
   );
 
-  const darkMatteMat = useMemo(
-    () =>
-      new THREE.MeshPhysicalMaterial({
-        map: darkColorMap,
-        bumpMap: darkBumpMap,
-        bumpScale: 0.025,
-        roughness: 0.72,
-        metalness: 0.05,
-        sheen: 0.4,
-        sheenRoughness: 0.65,
-        sheenColor: new THREE.Color('#64748b'),
-      }),
-    [darkColorMap, darkBumpMap]
-  );
-
   const glossyEyeMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
@@ -235,10 +190,9 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
   useEffect(() => {
     return () => {
       bodyPlushMat.dispose();
-      darkMatteMat.dispose();
       glossyEyeMat.dispose();
     };
-  }, [bodyPlushMat, darkMatteMat, glossyEyeMat]);
+  }, [bodyPlushMat, glossyEyeMat]);
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -336,7 +290,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
     }
 
     if (eyesGroupRef.current) {
-      eyesGroupRef.current.position.y = 0.14 + hopBounce * 0.08;
+      eyesGroupRef.current.position.y = 0.05 + hopBounce * 0.08;
     }
   });
 
@@ -345,8 +299,8 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
       {/* Smooth Pillowy 3D Rounded Triangle Body */}
       <mesh geometry={bodyGeo} material={bodyPlushMat} />
 
-      {/* Large Glossy Vertical Rounded Capsule Eyes (no glasses) */}
-      <group ref={eyesGroupRef} position={[0, 0.14, 0.34]} rotation={[-0.1, 0, 0]}>
+      {/* Large Glossy Vertical Rounded Capsule Eyes */}
+      <group ref={eyesGroupRef} position={[0, 0.05, 0.34]} rotation={[-0.08, 0, 0]}>
         <mesh
           ref={leftEyeOpenRef}
           material={glossyEyeMat}
@@ -362,15 +316,6 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
           scale={[1, 1, 0.78]}
         >
           <capsuleGeometry args={[0.088, 0.165, 14, 28]} />
-        </mesh>
-      </group>
-
-      {/* Cute Black Bow Tie at Bottom Front */}
-      <group position={[0, -0.47, 0.32]} scale={0.92}>
-        <mesh geometry={bowWingGeo} material={darkMatteMat} position={[0.02, 0, 0]} />
-        <mesh geometry={bowWingGeo} material={darkMatteMat} position={[-0.02, 0, 0]} scale={[-1, 1, 1]} />
-        <mesh material={darkMatteMat} position={[0, 0, 0.02]} scale={[0.85, 0.95, 0.75]}>
-          <sphereGeometry args={[0.055, 16, 16]} />
         </mesh>
       </group>
     </group>
