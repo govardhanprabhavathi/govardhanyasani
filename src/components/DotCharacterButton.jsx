@@ -8,7 +8,7 @@ import * as THREE from 'three';
  * on an offscreen canvas for a tactile soft-matte 3D finish.
  */
 function createPlushTextures(baseHex, accentHex, darkAccentHex) {
-  const size = 256;
+  const size = 128;
 
   const colorCanvas = document.createElement('canvas');
   colorCanvas.width = size;
@@ -32,18 +32,18 @@ function createPlushTextures(baseHex, accentHex, darkAccentHex) {
     return (seed - 1) / 2147483646;
   };
 
-  for (let i = 0; i < 6000; i++) {
+  for (let i = 0; i < 1800; i++) {
     const x = rand() * size;
     const y = rand() * size;
     const angle = rand() * Math.PI * 2;
-    const len = 1.6 + rand() * 3.4;
+    const len = 1.4 + rand() * 2.8;
     const dx = Math.cos(angle) * len;
     const dy = Math.sin(angle) * len;
 
     const shade = rand();
     cCtx.strokeStyle = shade > 0.52 ? accentHex : darkAccentHex;
     cCtx.globalAlpha = shade > 0.52 ? 0.14 : 0.11;
-    cCtx.lineWidth = 0.8 + rand() * 0.8;
+    cCtx.lineWidth = 0.8 + rand() * 0.7;
     cCtx.beginPath();
     cCtx.moveTo(x, y);
     cCtx.lineTo(x + dx, y + dy);
@@ -52,17 +52,17 @@ function createPlushTextures(baseHex, accentHex, darkAccentHex) {
     const bumpVal = Math.floor(92 + rand() * 155);
     bCtx.strokeStyle = `rgb(${bumpVal},${bumpVal},${bumpVal})`;
     bCtx.globalAlpha = 0.5;
-    bCtx.lineWidth = 0.9 + rand() * 1.0;
+    bCtx.lineWidth = 0.8 + rand() * 0.8;
     bCtx.beginPath();
     bCtx.moveTo(x, y);
     bCtx.lineTo(x + dx, y + dy);
     bCtx.stroke();
   }
 
-  for (let i = 0; i < 2000; i++) {
+  for (let i = 0; i < 650; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    const r = 0.5 + rand() * 1.0;
+    const r = 0.5 + rand() * 0.9;
     const v = rand() > 0.5 ? 230 : 60;
     bCtx.fillStyle = `rgb(${v},${v},${v})`;
     bCtx.globalAlpha = 0.22;
@@ -127,7 +127,8 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
   const animState = useRef({
     phase: 'wave', // 'wave' | 'awake' | 'yawn' | 'sleep'
     phaseTime: 0,
-    awakeDuration: 42.2, // 2.8s wave + 42.2s awake = yawns at 45s after entry
+    warmedFrames: 0,
+    awakeDuration: 42.0, // 3.0s wave + 42.0s awake = yawns at 45s after entry
     sleepDuration: 7.5,
     nextBlinkTime: 1.0,
     blinkProgress: -1,
@@ -224,6 +225,11 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     const delta = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
     const s = animState.current;
+    // Wait 2 initial render frames so all WebGL shaders & textures are compiled before wave clock starts
+    if (s.warmedFrames < 2) {
+      s.warmedFrames += 1;
+      return;
+    }
     s.phaseTime += delta;
 
     // Hover immediately wakes Dot with a cheerful hop & wink
@@ -240,9 +246,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     }
     s.prevHovered = isHovered;
 
-    // Continuous phase transitions: wave (2.8s) -> awake (42.2s => yawn at 45s) -> yawn (3.2s) -> sleep (7.5s) -> awake
+    // Continuous phase transitions: wave (3.0s) -> awake (42.0s => yawn at 45s) -> yawn (3.2s) -> sleep (7.5s) -> awake
+    const WAVE_DURATION = 3.0;
     const YAWN_DURATION = 3.2;
-    if (s.phase === 'wave' && s.phaseTime >= 2.8) {
+    if (s.phase === 'wave' && s.phaseTime >= WAVE_DURATION) {
       s.phase = 'awake';
       s.phaseTime = 0;
       s.nextBlinkTime = t + 0.8;
@@ -366,68 +373,79 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       }
     }
 
-    // Single cute chubby right paw animation: waves clearly on entry, gently pats near open yawn mouth, hides cleanly otherwise
+    // Single cute chubby right paw animation: waves smoothly without pauses on entry, gently pats near open yawn mouth, tucks cleanly behind body otherwise
     if (pawGroupRef.current) {
-      let targetX = -0.36;
-      let targetY = -0.20;
-      let targetZ = -0.18;
-      let targetRotX = 0;
-      let targetRotY = 0;
-      let targetRotZ = 0.2;
-      let targetScale = 0.001;
-
       if (s.phase === 'wave') {
-        // Brief 0.22s settle as button fades in, then 3.5 smooth continuous waves on a single synced arc, then smooth tuck
-        const WAVE_TOTAL = 2.8;
-        const activeT = Math.max(0, s.phaseTime - 0.22);
-        const activeDur = WAVE_TOTAL - 0.22;
+        // Direct analytic curve (zero damp lag, zero frequency beating, zero mid-wave pause)
+        // Brief 0.45s settle while white preloader veil dissolves, then 2.55s unbroken wave
+        const settleEnd = 0.45;
+        const activeT = Math.max(0, s.phaseTime - settleEnd);
+        const activeDur = WAVE_DURATION - settleEnd;
         const wp = Math.min(1, activeT / activeDur);
         const smooth = (x) => x * x * (3 - 2 * x);
-        const emerge = s.phaseTime < 0.22
-          ? 0.001
-          : wp < 0.14
-          ? smooth(wp / 0.14)
-          : wp > 0.84
-          ? smooth(Math.max(0, (1 - wp) / 0.16))
-          : 1;
 
-        // Single unified frequency so X, Y, and rotZ move in one continuous arc with zero beating/pauses
-        const wavePhase = activeT * 10.5;
-        const swing = Math.sin(wavePhase);
-        const arcLift = Math.cos(wavePhase);
-        targetX = -0.82 - swing * 0.045;
-        targetY = 0.08 + arcLift * 0.045;
-        targetZ = 0.28;
-        targetRotX = -0.12;
-        targetRotY = 0.2;
-        targetRotZ = 0.46 + swing * 0.44;
-        targetScale = Math.max(0.001, emerge * 1.38);
-      } else if (s.phase === 'yawn') {
-        const yp = yawnProgress;
-        const cover = yp < 0.22 ? yp / 0.22 : yp > 0.78 ? Math.max(0, (1 - yp) / 0.22) : 1;
-        const smoothCover = Math.sin(cover * Math.PI * 0.5);
-        const gentlePat = yp > 0.22 && yp < 0.78 ? Math.sin(s.phaseTime * 6.5) * 0.025 : 0;
-        // Positioned slightly left of mouth center so BOTH the open yawn mouth and the plush paw are clearly visible
-        targetX = THREE.MathUtils.lerp(-0.70, -0.20, smoothCover);
-        targetY = THREE.MathUtils.lerp(-0.24, -0.21 + gentlePat, smoothCover);
-        targetZ = THREE.MathUtils.lerp(0.18, 0.50, smoothCover);
-        targetRotX = -0.14;
-        targetRotY = 0.16;
-        targetRotZ = THREE.MathUtils.lerp(0.35, -0.45 + gentlePat * 2.5, smoothCover);
-        targetScale = Math.min(1.26, smoothCover * 1.32);
+        if (s.phaseTime < settleEnd) {
+          pawGroupRef.current.position.set(-0.36, -0.20, -0.28);
+          pawGroupRef.current.rotation.set(0, 0, 0.2);
+          pawGroupRef.current.scale.setScalar(0.001);
+        } else {
+          const emerge = wp < 0.16
+            ? smooth(wp / 0.16)
+            : wp > 0.82
+            ? smooth(Math.max(0, (1 - wp) / 0.18))
+            : 1;
+
+          // 3 smooth symmetric waves (0 -> 6*PI) so start and end align cleanly with emerge/tuck
+          const waveAngle = wp * Math.PI * 6;
+          const swing = Math.sin(waveAngle) * emerge;
+          const arcLift = (1 - Math.cos(waveAngle)) * 0.5;
+
+          pawGroupRef.current.position.set(
+            THREE.MathUtils.lerp(-0.46, -0.82, emerge) - swing * 0.04,
+            THREE.MathUtils.lerp(-0.18, 0.07, emerge) + arcLift * 0.035,
+            THREE.MathUtils.lerp(-0.18, 0.28, emerge)
+          );
+          pawGroupRef.current.rotation.set(
+            -0.12 * emerge,
+            0.2 * emerge,
+            0.46 * emerge + swing * 0.46
+          );
+          pawGroupRef.current.scale.setScalar(Math.max(0.001, emerge * 1.38));
+        }
+      } else {
+        let targetX = -0.36;
+        let targetY = -0.20;
+        let targetZ = -0.28;
+        let targetRotX = 0;
+        let targetRotY = 0;
+        let targetRotZ = 0.2;
+        let targetScale = 0.001;
+
+        if (s.phase === 'yawn') {
+          const yp = yawnProgress;
+          const cover = yp < 0.22 ? yp / 0.22 : yp > 0.78 ? Math.max(0, (1 - yp) / 0.22) : 1;
+          const smoothCover = Math.sin(cover * Math.PI * 0.5);
+          const gentlePat = yp > 0.22 && yp < 0.78 ? Math.sin(s.phaseTime * 6.5) * 0.025 : 0;
+          targetX = THREE.MathUtils.lerp(-0.70, -0.20, smoothCover);
+          targetY = THREE.MathUtils.lerp(-0.24, -0.21 + gentlePat, smoothCover);
+          targetZ = THREE.MathUtils.lerp(0.18, 0.50, smoothCover);
+          targetRotX = -0.14;
+          targetRotY = 0.16;
+          targetRotZ = THREE.MathUtils.lerp(0.35, -0.45 + gentlePat * 2.5, smoothCover);
+          targetScale = Math.max(0.001, Math.min(1.26, smoothCover * 1.32));
+        }
+
+        const lerpRate = s.phase === 'yawn' ? 12 : 14;
+        pawGroupRef.current.position.x = THREE.MathUtils.damp(pawGroupRef.current.position.x, targetX, lerpRate, delta);
+        pawGroupRef.current.position.y = THREE.MathUtils.damp(pawGroupRef.current.position.y, targetY, lerpRate, delta);
+        pawGroupRef.current.position.z = THREE.MathUtils.damp(pawGroupRef.current.position.z, targetZ, lerpRate, delta);
+        pawGroupRef.current.rotation.x = THREE.MathUtils.damp(pawGroupRef.current.rotation.x, targetRotX, lerpRate, delta);
+        pawGroupRef.current.rotation.y = THREE.MathUtils.damp(pawGroupRef.current.rotation.y, targetRotY, lerpRate, delta);
+        pawGroupRef.current.rotation.z = THREE.MathUtils.damp(pawGroupRef.current.rotation.z, targetRotZ, lerpRate, delta);
+
+        const nextScale = THREE.MathUtils.damp(pawGroupRef.current.scale.x, targetScale, 16, delta);
+        pawGroupRef.current.scale.setScalar(nextScale);
       }
-
-      const lerpRate = s.phase === 'wave' ? 20 : s.phase === 'yawn' ? 12 : 14;
-      pawGroupRef.current.position.x = THREE.MathUtils.damp(pawGroupRef.current.position.x, targetX, lerpRate, delta);
-      pawGroupRef.current.position.y = THREE.MathUtils.damp(pawGroupRef.current.position.y, targetY, lerpRate, delta);
-      pawGroupRef.current.position.z = THREE.MathUtils.damp(pawGroupRef.current.position.z, targetZ, lerpRate, delta);
-      pawGroupRef.current.rotation.x = THREE.MathUtils.damp(pawGroupRef.current.rotation.x, targetRotX, lerpRate, delta);
-      pawGroupRef.current.rotation.y = THREE.MathUtils.damp(pawGroupRef.current.rotation.y, targetRotY, lerpRate, delta);
-      pawGroupRef.current.rotation.z = THREE.MathUtils.damp(pawGroupRef.current.rotation.z, targetRotZ, lerpRate, delta);
-
-      const nextScale = THREE.MathUtils.damp(pawGroupRef.current.scale.x, targetScale, 16, delta);
-      pawGroupRef.current.scale.setScalar(nextScale);
-      pawGroupRef.current.visible = nextScale > 0.03;
     }
 
     // Body breathing, float, head tilt & seamless yawn -> snooze posture blend
@@ -516,9 +534,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         </mesh>
       </group>
 
-      {/* Cute Yawning Mouth (only visible during yawn) */}
+      {/* Cute Yawning Mouth (pre-warmed at tiny hidden scale behind face on mount) */}
       <mesh
         ref={mouthRef}
+        frustumCulled={false}
         visible={false}
         material={glossyEyeMat}
         position={[0, -0.20, 0.34]}
@@ -526,11 +545,11 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         <sphereGeometry args={[0.118, 24, 24]} />
       </mesh>
 
-      {/* Single Cute Chubby Right Paw (plump cushion + 3 rounded toe knuckles, no forearm/pads) */}
+      {/* Single Cute Chubby Right Paw (kept visible at scale 0.001 tucked behind body so pawPlushMat compiles on frame 1 with zero mid-wave hitch) */}
       <group
         ref={pawGroupRef}
-        visible={false}
-        position={[-0.36, -0.20, -0.18]}
+        frustumCulled={false}
+        position={[-0.36, -0.20, -0.28]}
         scale={0.001}
       >
         {/* Plump Paw Cushion */}

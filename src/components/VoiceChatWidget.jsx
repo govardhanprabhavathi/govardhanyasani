@@ -14,9 +14,10 @@ import { useVoiceAgent } from '../hooks/useVoiceAgent';
 import { getActiveGeminiKey, saveGeminiKey } from '../services/aiAgentService';
 import ChatGPTVoiceMode from './ChatGPTVoiceMode';
 
-const DotCharacterButton = lazy(() => import('./DotCharacterButton'));
+const loadDotCharacterButton = () => import('./DotCharacterButton');
+const DotCharacterButton = lazy(loadDotCharacterButton);
 const DotCharacter3DCanvas = lazy(() =>
-  import('./DotCharacterButton').then((mod) => ({ default: mod.DotCharacter3DCanvas }))
+  loadDotCharacterButton().then((mod) => ({ default: mod.DotCharacter3DCanvas }))
 );
 
 // Short, punchy 4 capsule prompts mapped to full conversational queries
@@ -182,6 +183,14 @@ export default function VoiceChatWidget({ isRevealed = true }) {
   };
 
   const hasUserMessages = messages.some(m => m.sender === 'user');
+
+  // Prefetch 3D Dot chunk while preloader runs so entrance wave has zero network/parse stall
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadDotCharacterButton();
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <>

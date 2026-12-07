@@ -38,7 +38,7 @@ export default function App() {
     setPreloaderKey(prev => prev + 1);
   }, []);
 
-  // Defer 3D Room chunk download & WebGL initialization until after preloader dissolve completes
+  // Defer 3D Room chunk download & WebGL initialization until after Dot's entrance wave (~3.8s) or when scrolling near #3d-room
   useEffect(() => {
     if (isPreloaderActive || !isHeroRevealed || canMount3D) return;
 
@@ -49,18 +49,19 @@ export default function App() {
       setCanMount3D(true);
     };
 
-    if ('requestIdleCallback' in window) {
-      const idleId = window.requestIdleCallback(start3D, { timeout: 600 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(idleId);
-      };
-    }
+    const timerId = setTimeout(start3D, 3400);
 
-    const timerId = setTimeout(start3D, 150);
+    const handleScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.6) {
+        start3D();
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
     return () => {
       cancelled = true;
       clearTimeout(timerId);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, [isPreloaderActive, isHeroRevealed, canMount3D]);
 
