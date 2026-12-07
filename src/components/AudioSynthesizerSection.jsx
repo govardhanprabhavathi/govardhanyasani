@@ -359,7 +359,7 @@ export default function AudioSynthesizerSection() {
         {/* ================= MODULE 2: VISUALIZER MUSIC GIF ================= */}
         <div className="col-span-2 order-1 md:order-2 md:col-span-6 flex flex-col mb-1.5 sm:mb-2 md:mb-0">
           <span
-            className="text-2xl sm:text-3xl font-normal tracking-wide text-white mb-1.5 sm:mb-2 pl-1 select-none text-left"
+            className="text-2xl sm:text-3xl font-normal tracking-wide text-white mb-1.5 sm:mb-2 select-none text-center"
             style={{
               fontFamily: '"Sedgwick Ave Display", "Permanent Marker", cursive, sans-serif',
               letterSpacing: '0.04em'

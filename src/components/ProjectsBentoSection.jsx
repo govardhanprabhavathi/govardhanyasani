@@ -128,7 +128,7 @@ export default function ProjectsBentoSection() {
         <div className="w-full max-w-4xl lg:max-w-[1000px] px-2.5 sm:px-4 md:px-6 relative z-10">
         
         {/* Section Header: "Live Vibes" with My Vibe Font */}
-        <div className="w-full flex items-center justify-start mb-3 sm:mb-4 md:mb-5 pl-1">
+        <div className="w-full flex items-center justify-center text-center mb-3 sm:mb-4 md:mb-5">
           <h2
             className="text-2xl sm:text-3xl md:text-4xl font-normal tracking-wide text-white select-none"
             style={{

@@ -8,8 +8,9 @@ import FloatingHeaderName from './components/FloatingHeaderName';
 import RollingTicker from './components/RollingTicker';
 import VoiceChatWidget from './components/VoiceChatWidget';
 import SkillsCapsulesSection from './components/SkillsCapsulesSection';
-import GlyphScrollRevealSection from './components/GlyphScrollRevealSection';
-import ContactSection from './components/ContactSection';
+import GitHubParticleSection from './components/GitHubParticleSection';
+import NextIdeaSection from './components/NextIdeaSection';
+import BlueRiseSection from './components/BlueRiseSection';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
@@ -38,6 +39,72 @@ export default function App() {
     setIsPreloaderActive(true);
     setPreloaderKey(prev => prev + 1);
   }, []);
+
+  // Strictly restrict all scrolling before the preloader finishes fading into the Hero/home page
+  useEffect(() => {
+    const isLocked = isPreloaderActive || !isHeroRevealed;
+    if (!isLocked) return;
+
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyTouchAction = body.style.touchAction;
+
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    body.style.touchAction = 'none';
+
+    const BLOCKED_KEYS = new Set([
+      'ArrowUp',
+      'ArrowDown',
+      'PageUp',
+      'PageDown',
+      'Home',
+      'End',
+      ' ',
+      'Spacebar',
+    ]);
+
+    const preventScroll = (e) => {
+      e.preventDefault();
+    };
+
+    const preventKeyScroll = (e) => {
+      if (BLOCKED_KEYS.has(e.key)) {
+        e.preventDefault();
+      }
+    };
+
+    const clampTop = () => {
+      if (window.scrollY !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+    window.addEventListener('keydown', preventKeyScroll, { passive: false });
+    window.addEventListener('scroll', clampTop, { passive: true });
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.touchAction = prevBodyTouchAction;
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('keydown', preventKeyScroll);
+      window.removeEventListener('scroll', clampTop);
+    };
+  }, [isPreloaderActive, isHeroRevealed]);
 
   // Defer 3D Room chunk download & WebGL initialization until after Dot's entrance wave (~3.8s) or when scrolling near #3d-room
   useEffect(() => {
@@ -132,13 +199,16 @@ export default function App() {
           <SkillsCapsulesSection />
         </div>
 
-        {/* 7. Vision & Concept: Glyph Scroll Reveal Section (kept out of cv-auto so useScroll target offsets stay exact) */}
-        <GlyphScrollRevealSection />
-
-        {/* 8. Black Background Contact & Footer Section */}
+        {/* 7. Interactive Particle-Morph GitHub Logo + Wine Glass Transition */}
         <div className="cv-auto">
-          <ContactSection />
+          <GitHubParticleSection />
         </div>
+
+        {/* 8. White Section: Rolling Pan-Up/Down Headline & Next Element */}
+        <NextIdeaSection />
+
+        {/* 9. Rising Blue U-Shape Blending into Black Footer Section */}
+        <BlueRiseSection />
       </main>
 
       {/* Floating Voice & Chat AI Agent (Dot) */}
