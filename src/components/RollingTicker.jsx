@@ -10,7 +10,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
  * - Crisp white rolling marquee text with seamless infinite loop
  * - Natural 1:1 scroll progression matching hero scroll
  */
-export default function RollingTicker({ isRevealed = true, isHeaderDocked = false }) {
+export default function RollingTicker({ isRevealed = true }) {
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, (value) => -value);
 
@@ -31,9 +31,7 @@ export default function RollingTicker({ isRevealed = true, isHeaderDocked = fals
       initial={{ opacity: 0 }}
       animate={{ opacity: isRevealed ? 1 : 0 }}
       transition={{ duration: 0.75, delay: 0.05, ease: [0.33, 0, 0.2, 1] }}
-      className={`fixed left-0 right-0 w-full z-[10000] pointer-events-auto select-none transition-[top] duration-500 ease-out ${
-        isHeaderDocked ? 'top-14 sm:top-16 md:top-[68px]' : 'top-4 sm:top-6 md:top-8'
-      }`}
+      className="fixed top-4 sm:top-6 md:top-8 left-0 right-0 w-full z-[10000] pointer-events-auto select-none"
     >
       <div className="w-full bg-[#0066FF] overflow-hidden">
         <div className="relative w-full h-5 sm:h-[22px] md:h-6 flex items-center overflow-hidden">

@@ -75,6 +75,28 @@ const PALETTES = {
     cssFallback:
       "radial-gradient(circle at 64% 34%, rgba(230,0,184,0.22), rgba(201,0,74,0.14) 42%, transparent 72%)",
   },
+  "warm-shimmer": {
+    deep: [0.68, 0.64, 0.62],
+    mid: [0.85, 0.82, 0.79],
+    bright: [0.96, 0.94, 0.91],
+    core: [1.0, 0.99, 0.97],
+    cssFallback: "none",
+  },
+  "green-gold": {
+    deep: [0.03, 0.28, 0.14],
+    mid: [0.10, 0.68, 0.32],
+    bright: [0.54, 0.92, 0.34],
+    core: [0.98, 0.94, 0.38],
+    cssFallback:
+      "linear-gradient(135deg, #FEF08A 0%, #4ADE80 50%, #14532D 100%)",
+  },
+  "lime-shimmer": {
+    deep: [0.52, 0.76, 0.54],
+    mid: [0.74, 0.92, 0.64],
+    bright: [0.94, 0.98, 0.72],
+    core: [1.0, 0.99, 0.86],
+    cssFallback: "none",
+  },
 };
 const VERTEX_SHADER_SRC = `
   attribute vec2 aPosition;
@@ -325,18 +347,18 @@ const FRAGMENT_SHADER_SRC = `
       baseMask = edge * edgeFeather;
       sheen = clamp(baseMask * (0.28 + 0.36 * coreGlow + 0.26 * shimmerWave + hoverSpot * 0.55), 0.0, 0.92);
     } else {
-      float slowT = uTime * 0.18;
-      float driftA = noise(p * 2.2 + vec2(slowT * 0.6, -slowT * 0.4));
+      float slowT = uTime * 0.22;
+      float driftA = noise(p * 2.2 + vec2(slowT * 0.65, -slowT * 0.45));
       float stipple = hash12(gl_FragCoord.xy);
       float stipple2 = hash12(gl_FragCoord.xy + vec2(37.1, 91.7));
       float denseGrain = (stipple + stipple2) * 0.5;
-      float sparklePhase = 0.5 + 0.5 * sin(uTime * 0.8 + driftA * 6.2831 + stipple * 6.2831);
-      float smoothGrad = clamp(0.62 + 0.24 * driftA + 0.10 * sin(p.x * 2.0 + p.y * 1.4 - slowT), 0.48, 0.96);
-      float grainDelta = (denseGrain - 0.5) * 0.18 + (sparklePhase - 0.5) * 0.14;
-      float lum = clamp(smoothGrad + grainDelta, 0.44, 1.0);
-      vec3 col = mix(uDeep, uMid, smoothstep(0.10, 0.48, lum));
-      col = mix(col, uBright, smoothstep(0.48, 0.82, lum));
-      col = mix(col, uCore, smoothstep(0.82, 0.99, lum));
+      float sparklePhase = 0.5 + 0.5 * sin(uTime * 0.85 + driftA * 6.2831 + stipple * 6.2831);
+      float smoothGrad = clamp(0.56 + 0.28 * driftA + 0.14 * sin(p.x * 2.1 + p.y * 1.5 - slowT), 0.28, 0.98);
+      float grainDelta = (denseGrain - 0.5) * 0.16 + (sparklePhase - 0.5) * 0.14;
+      float lum = clamp(smoothGrad + grainDelta, 0.26, 1.0);
+      vec3 col = mix(uDeep, uMid, smoothstep(0.08, 0.45, lum));
+      col = mix(col, uBright, smoothstep(0.45, 0.78, lum));
+      col = mix(col, uCore, smoothstep(0.78, 0.98, lum));
       gl_FragColor = vec4(col, 1.0);
       return;
     }

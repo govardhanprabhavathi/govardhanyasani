@@ -1,11 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring, useMotionValue } from 'framer-motion';
-
-const getHeaderTargetY = () => {
-  if (typeof window === 'undefined') return -380;
-  const headerCenterFromTop = window.innerWidth < 640 ? 26 : 32;
-  return -(window.innerHeight / 2 - headerCenterFromTop);
-};
+import React from 'react';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 
 /**
  * Global Persistent Header Name with Negative / Inverted Blend Mode:
@@ -14,69 +8,25 @@ const getHeaderTargetY = () => {
  * - Pure white (#ffffff) over black (#000000) => White (#ffffff)
  * - Pure white (#ffffff) over white (#ffffff) => Black (#000000)
  * - Grid lines strictly mapped to the exact edges of the text on both mobile and desktop
- * - Slides smoothly from Hero center into top header (80px -> 420px), then stays permanently pinned
- *   at the header across all scroll positions (scrolling up or down) until an explicit intro replay.
+ * - Spring-damped scroll physics for buttery-smooth, jitter-free and jump-free scroll up/down
  */
-export default function FloatingHeaderName({ isRevealed, onDockChange }) {
+export default function FloatingHeaderName({ isRevealed }) {
   const { scrollY } = useScroll();
-  const isDockedRef = useRef(false);
 
-  // Raw hero-to-header transition progress (0 = Hero center, 1 = Pinned in header)
-  const rawProgress = useMotionValue(0);
-  const headerTargetY = useMotionValue(getHeaderTargetY());
-
-  // Spring-smoothed progress prevents jumps or abrupt breaks during fast scroll
-  const smoothProgress = useSpring(rawProgress, {
-    stiffness: 320,
-    damping: 36,
-    mass: 0.12,
+  // High-performance spring damper eliminates mobile address bar jitter and sudden scroll reversal jumps
+  const smoothScrollY = useSpring(scrollY, {
+    stiffness: 380,
+    damping: 38,
+    mass: 0.1,
     restDelta: 0.001,
   });
 
-  // Reset dock state only when intro is explicitly hidden/replayed
-  useEffect(() => {
-    if (!isRevealed) {
-      isDockedRef.current = false;
-      rawProgress.set(0);
-      onDockChange?.(false);
-    }
-  }, [isRevealed, rawProgress, onDockChange]);
+  // Grid lines fade out smoothly on scroll (0px -> 160px)
+  const gridOpacity = useTransform(smoothScrollY, [0, 160], [1, 0]);
 
-  // Keep header Y accurately anchored to top edge on resize / mobile bar changes
-  useEffect(() => {
-    const syncHeaderY = () => {
-      headerTargetY.set(getHeaderTargetY());
-    };
-    syncHeaderY();
-    window.addEventListener('resize', syncHeaderY, { passive: true });
-    return () => window.removeEventListener('resize', syncHeaderY);
-  }, [headerTargetY]);
-
-  // Track scroll and permanently pin once slid into the header
-  useEffect(() => {
-    const updateFromScroll = (latest) => {
-      if (isDockedRef.current) return;
-
-      const p = Math.min(1, Math.max(0, (latest - 80) / 340));
-      rawProgress.set(p);
-
-      if (p >= 1) {
-        isDockedRef.current = true;
-        rawProgress.set(1);
-        onDockChange?.(true);
-      }
-    };
-
-    updateFromScroll(scrollY.get());
-    return scrollY.on('change', updateFromScroll);
-  }, [scrollY, rawProgress, onDockChange]);
-
-  // Grid lines fade out smoothly during the first part of scroll (0 -> ~180px)
-  const gridOpacity = useTransform(smoothProgress, [0, 0.3], [1, 0]);
-
-  // Smooth continuous glide from Hero center (0px) to fixed top header center
-  const nameY = useTransform([smoothProgress, headerTargetY], ([p, targetY]) => p * targetY);
-  const nameScale = useTransform(smoothProgress, [0, 1], [1, 0.35]);
+  // Smooth continuous scroll progression: Stationary in hero (0 -> 80px), then glides to top header (80px -> 420px)
+  const nameY = useTransform(smoothScrollY, [0, 80, 420], ['0vh', '0vh', '-44vh'], { clamp: true });
+  const nameScale = useTransform(smoothScrollY, [0, 80, 420], [1, 1, 0.35], { clamp: true });
 
   return (
     <div
