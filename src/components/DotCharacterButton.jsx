@@ -125,10 +125,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
   const isWhite = variant === 'white';
 
   const animState = useRef({
-    phase: 'wave', // 'wave' | 'awake' | 'yawn' | 'drowsy' | 'sleep'
+    phase: 'wave', // 'wave' | 'awake' | 'yawn' | 'sleep'
     phaseTime: 0,
     awakeDuration: 42.4, // 2.6s wave + 42.4s awake = yawns at 45s after entry
-    sleepDuration: 7.0,
+    sleepDuration: 7.5,
     nextBlinkTime: 1.0,
     blinkProgress: -1,
     blinkMode: 'both',
@@ -229,7 +229,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     // Hover immediately wakes Dot with a cheerful hop & wink
     if (isHovered && !s.prevHovered) {
       s.hopEnergy = 1.0;
-      if (s.phase === 'yawn' || s.phase === 'drowsy' || s.phase === 'sleep') {
+      if (s.phase === 'yawn' || s.phase === 'sleep') {
         s.phase = 'awake';
         s.phaseTime = 0;
         s.awakeDuration = 40.0;
@@ -240,7 +240,8 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     }
     s.prevHovered = isHovered;
 
-    // Phase transitions: wave (2.6s) -> awake (42.4s => yawn at 45s) -> yawn (2.8s) -> drowsy (5s) -> sleep (7s)
+    // Continuous phase transitions: wave (2.6s) -> awake (42.4s => yawn at 45s) -> yawn (3.2s) -> sleep (7.5s) -> awake
+    const YAWN_DURATION = 3.2;
     if (s.phase === 'wave' && s.phaseTime >= 2.6) {
       s.phase = 'awake';
       s.phaseTime = 0;
@@ -249,15 +250,11 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       s.phase = 'yawn';
       s.phaseTime = 0;
       s.blinkProgress = -1;
-    } else if (s.phase === 'yawn' && s.phaseTime >= 2.8) {
-      // Wait 5 seconds after yawning before falling asleep
-      s.phase = 'drowsy';
-      s.phaseTime = 0;
-      s.nextBlinkTime = t + 0.7;
-    } else if (s.phase === 'drowsy' && !isHovered && s.phaseTime >= 5.0) {
+    } else if (s.phase === 'yawn' && s.phaseTime >= YAWN_DURATION) {
+      // Flow directly from yawn into continuous snooze with zero gap
       s.phase = 'sleep';
       s.phaseTime = 0;
-      s.sleepDuration = 6.5 + Math.random() * 2.0;
+      s.sleepDuration = 7.0 + Math.random() * 2.0;
     } else if (s.phase === 'sleep' && s.phaseTime >= s.sleepDuration) {
       s.phase = 'awake';
       s.phaseTime = 0;
@@ -267,7 +264,9 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       s.nextBlinkTime = t + 1.4;
     }
 
-    const isSleepingNow = s.phase === 'sleep';
+    // Show Zzz as soon as Dot finishes exhaling into snooze (last 25% of yawn) and throughout sleep
+    const yawnProgress = s.phase === 'yawn' ? Math.min(1, s.phaseTime / YAWN_DURATION) : 0;
+    const isSleepingNow = s.phase === 'sleep' || (s.phase === 'yawn' && yawnProgress > 0.78);
     if (s.reportedSleeping !== isSleepingNow) {
       s.reportedSleeping = isSleepingNow;
       if (onSleepChange) onSleepChange(isSleepingNow);
@@ -284,10 +283,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     let winkTilt = 0;
 
     if (s.phase === 'yawn') {
-      // Smoothly squint/close eyes during yawn
-      const yp = s.phaseTime / 2.8;
-      const yawnEnv = Math.sin(yp * Math.PI);
-      const squint = Math.max(0.14, 1 - Math.min(1, yawnEnv * 1.4) * 0.86);
+      // Smoothly close eyes at start of yawn (0..0.28) and KEEP them closed straight into sleep
+      const closeT = Math.min(1, yawnProgress / 0.28);
+      const easedClose = closeT * closeT * (3 - 2 * closeT);
+      const squint = 1 - easedClose * 0.88; // settles smoothly at 0.12, matching sleep
       leftSquash = squint;
       rightSquash = squint;
     } else if (s.phase === 'sleep') {
@@ -346,21 +345,28 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       rightEyeOpenRef.current.scale.set(rightWidthBoost, rightSquash, 0.78);
     }
 
-    // Yawning mouth animation (opens smoothly during yawn, hidden otherwise)
+    // Expressive yawning mouth animation (wide "O" inhale -> gentle exhale close straight into sleep)
     if (mouthRef.current) {
       if (s.phase === 'yawn') {
-        const yp = s.phaseTime / 2.8;
-        // Open smoothly from 0.1 -> 0.85, hold peak, close smoothly
-        const mouthCurve = yp < 0.2 ? yp / 0.2 : yp < 0.75 ? 1 : Math.max(0, (1 - yp) / 0.25);
-        const smoothMouth = Math.sin(mouthCurve * Math.PI * 0.5);
-        mouthRef.current.visible = smoothMouth > 0.05;
-        mouthRef.current.scale.set(0.85 * smoothMouth, 1.15 * smoothMouth, 0.65 * smoothMouth);
+        const yp = yawnProgress;
+        let mouthOpen = 0;
+        if (yp < 0.24) {
+          const p = yp / 0.24;
+          mouthOpen = p * p * (3 - 2 * p);
+        } else if (yp < 0.68) {
+          mouthOpen = 1 + Math.sin((yp - 0.24) * 14) * 0.06;
+        } else if (yp < 0.92) {
+          const p = (0.92 - yp) / 0.24;
+          mouthOpen = p * p * (3 - 2 * p);
+        }
+        mouthRef.current.visible = mouthOpen > 0.04;
+        mouthRef.current.scale.set(0.92 * mouthOpen, 1.25 * mouthOpen, 0.65 * mouthOpen);
       } else {
         mouthRef.current.visible = false;
       }
     }
 
-    // Single cute chubby right paw animation (no arm/hand): waves clearly on entry, covers mouth during yawn, hides cleanly otherwise
+    // Single cute chubby right paw animation: waves clearly on entry, gently pats near open yawn mouth, hides cleanly otherwise
     if (pawGroupRef.current) {
       let targetX = -0.36;
       let targetY = -0.20;
@@ -381,16 +387,18 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         targetRotZ = 0.42 + Math.sin(s.phaseTime * 11.5) * 0.38;
         targetScale = emerge * 1.38;
       } else if (s.phase === 'yawn') {
-        const yp = s.phaseTime / 2.8;
+        const yp = yawnProgress;
         const cover = yp < 0.22 ? yp / 0.22 : yp > 0.78 ? Math.max(0, (1 - yp) / 0.22) : 1;
         const smoothCover = Math.sin(cover * Math.PI * 0.5);
-        targetX = THREE.MathUtils.lerp(-0.68, -0.04, smoothCover);
-        targetY = THREE.MathUtils.lerp(-0.24, -0.20 + Math.sin(s.phaseTime * 5) * 0.015, smoothCover);
-        targetZ = THREE.MathUtils.lerp(0.16, 0.55, smoothCover);
-        targetRotX = -0.12;
-        targetRotY = 0.1;
-        targetRotZ = THREE.MathUtils.lerp(0.35, -0.32, smoothCover);
-        targetScale = Math.min(1.32, smoothCover * 1.38);
+        const gentlePat = yp > 0.22 && yp < 0.78 ? Math.sin(s.phaseTime * 6.5) * 0.025 : 0;
+        // Positioned slightly left of mouth center so BOTH the open yawn mouth and the plush paw are clearly visible
+        targetX = THREE.MathUtils.lerp(-0.70, -0.20, smoothCover);
+        targetY = THREE.MathUtils.lerp(-0.24, -0.21 + gentlePat, smoothCover);
+        targetZ = THREE.MathUtils.lerp(0.18, 0.50, smoothCover);
+        targetRotX = -0.14;
+        targetRotY = 0.16;
+        targetRotZ = THREE.MathUtils.lerp(0.35, -0.45 + gentlePat * 2.5, smoothCover);
+        targetScale = Math.min(1.26, smoothCover * 1.32);
       }
 
       const lerpRate = s.phase === 'wave' || s.phase === 'yawn' ? 11 : 12;
@@ -406,19 +414,24 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       pawGroupRef.current.visible = nextScale > 0.03;
     }
 
-    // Body breathing, float, head tilt & snooze posture
-    const breathSpeed = s.phase === 'sleep' ? 1.45 : s.phase === 'yawn' ? 1.8 : 2.5;
+    // Body breathing, float, head tilt & seamless yawn -> snooze posture blend
+    const breathSpeed = s.phase === 'sleep' ? 1.45 : s.phase === 'yawn' ? 1.65 : 2.5;
     const breathAmp = s.phase === 'sleep' ? 0.042 : s.phase === 'yawn' ? 0.05 : 0.022;
     const breath = Math.sin(t * breathSpeed);
     const floatAmp = s.phase === 'sleep' ? 0.022 : 0.05;
     const floatY = Math.sin(t * (s.phase === 'sleep' ? 1.45 : 2.1)) * floatAmp + hopBounce;
 
-    const yawnStretch = s.phase === 'yawn' ? Math.sin((s.phaseTime / 2.8) * Math.PI) * 0.045 : 0;
+    const yawnStretch = s.phase === 'yawn' ? Math.sin(Math.min(1, yawnProgress / 0.78) * Math.PI) * 0.065 : 0;
     const squashY = 1 + breath * breathAmp + yawnStretch + Math.sin(s.hopEnergy * Math.PI) * 0.06;
     const squashXZ = 1 / Math.sqrt(squashY);
 
     if (rootRef.current) {
-      rootRef.current.position.y = floatY - (s.phase === 'sleep' ? 0.04 : 0);
+      const sleepDrop = s.phase === 'sleep'
+        ? 0.04
+        : s.phase === 'yawn' && yawnProgress > 0.68
+        ? ((yawnProgress - 0.68) / 0.32) * 0.04
+        : 0;
+      rootRef.current.position.y = floatY - sleepDrop;
       rootRef.current.scale.set(
         THREE.MathUtils.lerp(rootRef.current.scale.x, squashXZ * 0.86, 0.2),
         THREE.MathUtils.lerp(rootRef.current.scale.y, squashY * 0.86, 0.2),
@@ -432,10 +445,20 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       if (s.phase === 'wave') {
         targetRotZ += Math.sin(s.phaseTime * 6) * 0.05 + 0.06;
       } else if (s.phase === 'yawn') {
-        const yTilt = Math.sin((s.phaseTime / 2.8) * Math.PI);
-        targetRotX = -0.14 * yTilt;
-        targetRotY = 0.06 * yTilt;
-        targetRotZ = 0.05 * yTilt;
+        if (yawnProgress < 0.68) {
+          // Head tilts back gently as Dot inhales and yawns
+          const inhale = Math.sin((yawnProgress / 0.68) * Math.PI);
+          targetRotX = -0.16 * inhale;
+          targetRotY = 0.07 * inhale;
+          targetRotZ = 0.05 * inhale;
+        } else {
+          // Seamlessly nods forward directly into cozy sleep tilt
+          const settle = (yawnProgress - 0.68) / 0.32;
+          const smoothSettle = settle * settle * (3 - 2 * settle);
+          targetRotX = THREE.MathUtils.lerp(0, 0.16, smoothSettle);
+          targetRotY = THREE.MathUtils.lerp(0.02, 0.08, smoothSettle);
+          targetRotZ = THREE.MathUtils.lerp(0, -0.09, smoothSettle);
+        }
       } else if (s.phase === 'sleep') {
         targetRotX = 0.16 + Math.sin(t * 1.45) * 0.035;
         targetRotY = 0.08;
@@ -482,9 +505,9 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         ref={mouthRef}
         visible={false}
         material={glossyEyeMat}
-        position={[0, -0.22, 0.34]}
+        position={[0, -0.20, 0.34]}
       >
-        <sphereGeometry args={[0.105, 22, 22]} />
+        <sphereGeometry args={[0.118, 24, 24]} />
       </mesh>
 
       {/* Single Cute Chubby Right Paw (plump cushion + 3 rounded toe knuckles, no forearm/pads) */}
