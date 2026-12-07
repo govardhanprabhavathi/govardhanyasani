@@ -59,7 +59,7 @@ const GITHUB_MASK_URL = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 function GrainyShimmerGithubLogo() {
   return (
     <div
-      className="relative w-9 h-9 sm:w-11 sm:h-11"
+      className="relative w-9 h-9 sm:w-11 sm:h-11 bg-gradient-to-br from-[#E6F7FF] via-[#38BDF8] to-[#0055FF]"
       style={{
         WebkitMaskImage: GITHUB_MASK_URL,
         maskImage: GITHUB_MASK_URL,

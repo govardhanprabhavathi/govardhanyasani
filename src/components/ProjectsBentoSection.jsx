@@ -152,7 +152,7 @@ export default function ProjectsBentoSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-20px' }}
               transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.24) }}
-              className="col-span-1 bg-[#0e0e12]/95 text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-colors duration-300"
+              className="col-span-1 bg-[#0e0e12]/85 text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col justify-between shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-colors duration-300"
             >
               <div>
                 <h3 className="text-sm sm:text-lg md:text-2xl font-bold text-white tracking-tight">
@@ -194,7 +194,7 @@ export default function ProjectsBentoSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-20px' }}
             transition={{ duration: 0.35, delay: 0.25 }}
-            className="col-span-1 bg-[#0e0e12]/95 text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col items-center justify-between text-center shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-colors duration-300"
+            className="col-span-1 bg-[#0e0e12]/85 text-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 md:p-6 border border-white/[0.08] flex flex-col items-center justify-between text-center shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-colors duration-300"
           >
             <div className="flex flex-col items-center">
               <div className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center mb-0.5 sm:mb-1 text-white">
@@ -239,7 +239,7 @@ export default function ProjectsBentoSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-20px' }}
             transition={{ duration: 0.35, delay: 0.3 }}
-            className="col-span-2 bg-[#0e0e12]/95 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 md:p-6 border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
+            className="col-span-2 bg-[#0e0e12]/85 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 md:p-6 border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
           >
             <div className="flex items-center gap-3 sm:gap-4 md:gap-5 w-full sm:w-auto">
               {/* Clean Edge-to-Edge Pixcross Artwork Container */}

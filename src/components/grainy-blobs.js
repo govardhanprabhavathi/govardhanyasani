@@ -262,14 +262,14 @@ const FRAGMENT_SHADER_SRC = `
       float rawWave = swellBody * (0.58 + 0.42 * travel) + crestGlow * 0.88 + baseMask * hoverSpot * 0.52;
       sheen = clamp(0.92 * (1.0 - exp(-rawWave * 1.28)), 0.0, 1.0);
     } else if (uVariant < 8.5) {
-      float hScale = mix(0.45, 0.85, smoothstep(0.45, 1.15, aspect));
-      float maxX = max(0.03, aspect * 0.50 - 0.25 * hScale);
-      float maxY = max(0.10, 0.50 - 0.24 * hScale);
+      float hScale = mix(0.55, 1.0, smoothstep(0.45, 1.15, aspect));
+      float maxX = max(0.04, aspect * 0.50 - 0.28 * hScale);
+      float maxY = max(0.12, 0.50 - 0.26 * hScale);
       vec2 safePtr = clamp(ptrShift, vec2(-0.045), vec2(0.045));
       float d1 = blobDist(
         p,
         vec2(maxX * 0.95 * sin(t * 0.21 - 1.15), maxY * 0.92 * cos(t * 0.17 + 0.35)) + safePtr * 0.45,
-        0.115 * hScale,
+        0.165 * hScale,
         t * 0.28,
         vec2(0.88, 1.14),
         t * 0.75
@@ -277,7 +277,7 @@ const FRAGMENT_SHADER_SRC = `
       float d2 = blobDist(
         p,
         vec2(maxX * 0.98 * cos(t * 0.29 + 2.45), maxY * 0.95 * sin(t * 0.23 - 0.75)) + safePtr * 0.65,
-        0.072 * hScale,
+        0.105 * hScale,
         -t * 0.36 + 1.1,
         vec2(1.16, 0.86),
         t * 0.95 + 1.7
@@ -285,7 +285,7 @@ const FRAGMENT_SHADER_SRC = `
       float d3 = blobDist(
         p,
         vec2(maxX * 0.90 * sin(t * 0.18 + 0.20), maxY * 0.88 * sin(t * 0.26 + 1.45)) + safePtr * 0.50,
-        0.102 * hScale,
+        0.145 * hScale,
         t * 0.24 + 2.2,
         vec2(0.94, 1.08),
         t * 0.68 + 3.1
@@ -293,7 +293,7 @@ const FRAGMENT_SHADER_SRC = `
       float d4 = blobDist(
         p,
         vec2(maxX * 0.94 * sin(t * 0.25 + 1.40), maxY * 0.90 * cos(t * 0.20 + 2.15)) + safePtr * 0.55,
-        0.086 * hScale,
+        0.125 * hScale,
         -t * 0.31 + 0.7,
         vec2(1.12, 0.90),
         t * 0.88 + 4.4
@@ -301,7 +301,7 @@ const FRAGMENT_SHADER_SRC = `
       float d5 = blobDist(
         p,
         vec2(maxX * 0.88 * cos(t * 0.33 - 0.55), maxY * 0.86 * sin(t * 0.28 + 3.05)) + safePtr * 0.70,
-        0.056 * hScale,
+        0.085 * hScale,
         t * 0.41 + 1.8,
         vec2(0.85, 1.18),
         t * 1.08 + 2.3
@@ -309,7 +309,7 @@ const FRAGMENT_SHADER_SRC = `
       float d6 = blobDist(
         p,
         vec2(maxX * 0.96 * cos(t * 0.16 + 3.45), maxY * 0.94 * sin(t * 0.21 + 4.25)) + safePtr * 0.40,
-        0.110 * hScale,
+        0.160 * hScale,
         -t * 0.22 + 2.9,
         vec2(1.10, 0.92),
         t * 0.72 + 5.2
@@ -317,7 +317,7 @@ const FRAGMENT_SHADER_SRC = `
       float d7 = blobDist(
         p,
         vec2(maxX * 0.86 * sin(t * 0.27 + 2.85), maxY * 0.84 * cos(t * 0.24 + 0.90)) + safePtr * 0.60,
-        0.078 * hScale,
+        0.115 * hScale,
         t * 0.34 - 0.8,
         vec2(0.92, 1.10),
         t * 0.92 + 0.9
@@ -325,27 +325,27 @@ const FRAGMENT_SHADER_SRC = `
       float d8 = blobDist(
         p,
         vec2(maxX * 0.97 * sin(t * 0.31 + 4.50), maxY * 0.92 * cos(t * 0.27 + 3.35)) + safePtr * 0.75,
-        0.050 * hScale,
+        0.075 * hScale,
         -t * 0.44 + 1.4,
         vec2(1.18, 0.84),
         t * 1.15 + 3.8
       );
-      float dMin = smin(d1, d2, 0.04);
-      dMin = smin(dMin, d3, 0.04);
-      dMin = smin(dMin, d4, 0.04);
-      dMin = smin(dMin, d5, 0.04);
-      dMin = smin(dMin, d6, 0.04);
-      dMin = smin(dMin, d7, 0.04);
-      dMin = smin(dMin, d8, 0.04);
-      float edge = exp(-pow(max(dMin + 0.01, 0.0) * 11.5, 1.75));
+      float dMin = smin(d1, d2, 0.05);
+      dMin = smin(dMin, d3, 0.05);
+      dMin = smin(dMin, d4, 0.05);
+      dMin = smin(dMin, d5, 0.05);
+      dMin = smin(dMin, d6, 0.05);
+      dMin = smin(dMin, d7, 0.05);
+      dMin = smin(dMin, d8, 0.05);
+      float edge = exp(-pow(max(dMin + 0.015, 0.0) * 9.5, 1.7));
       float featherY = smoothstep(0.01, 0.14, vUv.y) * smoothstep(0.99, 0.86, vUv.y);
       float featherX = smoothstep(0.01, 0.08, vUv.x) * smoothstep(0.99, 0.92, vUv.x);
       float edgeFeather = featherX * featherY;
-      float coreGlow = smoothstep(0.025, -0.075, dMin);
+      float coreGlow = smoothstep(0.03, -0.085, dMin);
       float flowNoise = noise(p * 3.4 + vec2(t * 0.42, -t * 0.35));
       float shimmerWave = 0.5 + 0.5 * sin(p.x * 4.5 - p.y * 3.8 + t * 1.1 + flowNoise * 3.2);
       baseMask = edge * edgeFeather;
-      sheen = clamp(baseMask * (0.28 + 0.36 * coreGlow + 0.26 * shimmerWave + hoverSpot * 0.55), 0.0, 0.92);
+      sheen = clamp(baseMask * (0.40 + 0.42 * coreGlow + 0.28 * shimmerWave + hoverSpot * 0.65), 0.0, 0.98);
     } else {
       float slowT = uTime * 0.22;
       float driftA = noise(p * 2.2 + vec2(slowT * 0.65, -slowT * 0.45));
@@ -396,11 +396,175 @@ function compileShader(gl, type, source) {
   }
   return shader;
 }
+function buildNoiseTile(seed = 1) {
+  const size = 144;
+  const tile = document.createElement("canvas");
+  tile.width = size;
+  tile.height = size;
+  const tctx = tile.getContext("2d");
+  if (!tctx) return tile;
+  const img = tctx.createImageData(size, size);
+  const d = img.data;
+  let s = seed * 9301 + 49297;
+  for (let i = 0; i < d.length; i += 4) {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    const v = 90 + ((s >>> 24) & 127);
+    d[i] = v;
+    d[i + 1] = v;
+    d[i + 2] = v;
+    d[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return tile;
+}
+
+let cachedNoiseTileA = null;
+let cachedNoiseTileB = null;
+
+function mountTextShimmer2D(container, canvas, { palette = "electric-blue" } = {}) {
+  const colors = PALETTES[palette] ?? PALETTES["electric-blue"];
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const toRgb = (arr) =>
+    `rgb(${Math.round(arr[0] * 255)}, ${Math.round(arr[1] * 255)}, ${Math.round(arr[2] * 255)})`;
+  const deepRgb = toRgb(colors.deep);
+  const midRgb = toRgb(colors.mid);
+  const brightRgb = toRgb(colors.bright);
+  const coreRgb = toRgb(colors.core);
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    container.style.background = colors.cssFallback !== "none" ? colors.cssFallback : midRgb;
+    return () => {};
+  }
+
+  if (!cachedNoiseTileA) cachedNoiseTileA = buildNoiseTile(1);
+  if (!cachedNoiseTileB) cachedNoiseTileB = buildNoiseTile(2);
+  const patternA = ctx.createPattern(cachedNoiseTileA, "repeat");
+  const patternB = ctx.createPattern(cachedNoiseTileB, "repeat");
+
+  let rafId = null;
+  let isVisible = true;
+  let lastDraw = 0;
+  const startTime = performance.now();
+
+  const syncSize = () => {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+  };
+
+  const drawFrame = (now) => {
+    const w = canvas.width;
+    const h = canvas.height;
+    if (w <= 0 || h <= 0) return;
+
+    const elapsed = reducedMotion ? 1.8 : (now - startTime) * 0.001;
+    const shift = Math.sin(elapsed * 0.35) * 0.25;
+
+    // 1. Smooth slow-drifting color gradient
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    const grad = ctx.createLinearGradient(
+      w * (0.1 + shift),
+      0,
+      w * (0.9 - shift),
+      h
+    );
+    grad.addColorStop(0, coreRgb);
+    grad.addColorStop(0.28 + shift * 0.15, brightRgb);
+    grad.addColorStop(0.66 - shift * 0.1, midRgb);
+    grad.addColorStop(1, deepRgb);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Fine dense static micro-grain + slow twinkling grain layer
+    if (patternA) {
+      ctx.globalCompositeOperation = "overlay";
+      ctx.globalAlpha = 0.36;
+      ctx.fillStyle = patternA;
+      ctx.fillRect(0, 0, w, h);
+    }
+    if (patternB) {
+      const shimmerAlpha = 0.14 + 0.14 * (0.5 + 0.5 * Math.sin(elapsed * 0.9));
+      ctx.globalCompositeOperation = "overlay";
+      ctx.globalAlpha = shimmerAlpha;
+      ctx.save();
+      ctx.translate(
+        Math.round(Math.sin(elapsed * 0.28) * 18),
+        Math.round(Math.cos(elapsed * 0.24) * 18)
+      );
+      ctx.fillStyle = patternB;
+      ctx.fillRect(-24, -24, w + 48, h + 48);
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  };
+
+  const tick = (now) => {
+    if (now - lastDraw >= 40) {
+      lastDraw = now;
+      drawFrame(now);
+    }
+    if (isVisible && !reducedMotion) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = null;
+    }
+  };
+
+  const startLoop = () => {
+    if (rafId === null && isVisible && !reducedMotion) {
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  syncSize();
+  drawFrame(performance.now());
+  startLoop();
+
+  const resizeObserver = new ResizeObserver(() => {
+    syncSize();
+    drawFrame(performance.now());
+  });
+  resizeObserver.observe(container);
+  resizeObserver.observe(canvas);
+
+  const intersectionObserver = new IntersectionObserver(
+    (entries) => {
+      isVisible = entries[0]?.isIntersecting ?? true;
+      if (isVisible) {
+        drawFrame(performance.now());
+        startLoop();
+      } else if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    },
+    { rootMargin: "200px 0px", threshold: 0.01 }
+  );
+  intersectionObserver.observe(container);
+
+  return () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    resizeObserver.disconnect();
+    intersectionObserver.disconnect();
+  };
+}
+
 export function mountGrainyBlobs(
   container,
   canvas,
   { variant = "hero-arcs", palette = "cyan", interactive = true } = {}
 ) {
+  if (variant === "text-shimmer") {
+    return mountTextShimmer2D(container, canvas, { palette });
+  }
   const variantNum = VARIANT_INDEX[variant] ?? 0;
   const colors = PALETTES[palette] ?? PALETTES.cyan;
   const reducedMotion = window.matchMedia(
@@ -512,11 +676,13 @@ export function mountGrainyBlobs(
     syncSize();
     drawFrame(performance.now());
   });
+  resizeObserver.observe(container);
   resizeObserver.observe(canvas);
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
       isVisible = entries[0]?.isIntersecting ?? true;
       if (isVisible) {
+        syncSize();
         drawFrame(performance.now());
         startLoop();
       } else if (rafId !== null) {
@@ -533,6 +699,7 @@ export function mountGrainyBlobs(
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    applyFallback();
   };
   canvas.addEventListener("webglcontextlost", handleContextLost);
   const parent = container.parentElement;

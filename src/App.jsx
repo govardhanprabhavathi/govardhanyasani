@@ -38,6 +38,39 @@ export default function App() {
     setPreloaderKey(prev => prev + 1);
   }, []);
 
+  // Lock scrolling completely until the Preloader fades out and reveals the Hero
+  useEffect(() => {
+    if (isHeroRevealed) return;
+
+    window.scrollTo(0, 0);
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+
+    const preventScrollKeys = (e) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+    };
+    const preventWheelOrTouch = (e) => e.preventDefault();
+
+    window.addEventListener('wheel', preventWheelOrTouch, { passive: false });
+    window.addEventListener('touchmove', preventWheelOrTouch, { passive: false });
+    window.addEventListener('keydown', preventScrollKeys);
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow || '';
+      body.style.overflow = prevBodyOverflow || '';
+      window.removeEventListener('wheel', preventWheelOrTouch);
+      window.removeEventListener('touchmove', preventWheelOrTouch);
+      window.removeEventListener('keydown', preventScrollKeys);
+    };
+  }, [isHeroRevealed]);
+
   // Defer 3D Room chunk download & WebGL initialization until after Dot's entrance wave (~3.8s) or when scrolling near #3d-room
   useEffect(() => {
     if (isPreloaderActive || !isHeroRevealed || canMount3D) return;
@@ -121,10 +154,8 @@ export default function App() {
           <div className="w-full h-screen bg-black" />
         )}
 
-        {/* 5. Bento Grid Projects & Contact Showcase */}
-        <div className="cv-auto">
-          <ProjectsBentoSection />
-        </div>
+        {/* 5. Bento Grid Projects & Contact Showcase (kept out of cv-auto so WebGL canvas sizes immediately) */}
+        <ProjectsBentoSection />
 
         {/* 6. Technical Stack & Skills Capsules (Powering the Build) */}
         <div className="cv-auto">
