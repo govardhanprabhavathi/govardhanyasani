@@ -41,8 +41,8 @@ function buildGitHub3DParticles(width, height) {
     return imgData[(y * width + x) * 4 + 3] > 135;
   };
 
-  // Scale keep probability so total particles stay crisp & fast (~14k–16k) regardless of canvas size
-  const densityKeep = Math.min(0.72, Math.max(0.42, 42000 / Math.max(1, logoDiameter * logoDiameter)));
+  // Scale density so smaller micro-particles are 3x denser (~54k-65k) across viewport sizes
+  const interiorSamples = Math.min(2.16, Math.max(1.26, 126000 / Math.max(1, logoDiameter * logoDiameter)));
 
   for (let y = 0; y < height; y += step) {
     for (let x = 0; x < width; x += step) {
@@ -54,38 +54,44 @@ function buildGitHub3DParticles(width, height) {
         !isFilled(x, y - 1) ||
         !isFilled(x, y + 1);
 
-      if (!isEdge && Math.random() > densityKeep) continue;
+      const countHere = isEdge
+        ? 2
+        : Math.floor(interiorSamples) + (Math.random() < interiorSamples % 1 ? 1 : 0);
 
-      const jitterX = (Math.random() - 0.5) * (isEdge ? 0.45 : 1.15);
-      const jitterY = (Math.random() - 0.5) * (isEdge ? 0.45 : 1.15);
+      for (let s = 0; s < countHere; s++) {
+        const jitterX = (Math.random() - 0.5) * (isEdge ? 0.55 : 1.05);
+        const jitterY = (Math.random() - 0.5) * (isEdge ? 0.55 : 1.05);
 
-      // Local 3D coordinates centered at (0, 0, 0)
-      const lx = x + jitterX - cx;
-      const ly = y + jitterY - cy;
-      const rNorm = Math.min(1, Math.hypot(lx, ly) / Math.max(1, halfLogo));
+        // Local 3D coordinates centered at (0, 0, 0)
+        const lx = x + jitterX - cx;
+        const ly = y + jitterY - cy;
+        const rNorm = Math.min(1, Math.hypot(lx, ly) / Math.max(1, halfLogo));
 
-      // Subtle 3D domed front face (uniformly bright, no dark shadow bands)
-      const frontZ = 3 + 5.5 * (1 - rNorm * rNorm) + (Math.random() - 0.5) * 1.4;
+        // Subtle 3D domed front face (uniformly bright, no dark shadow bands)
+        const frontZ = 3 + 5.5 * (1 - rNorm * rNorm) + (Math.random() - 0.5) * 1.4;
 
-      particles.push({
-        ox: lx,
-        oy: ly,
-        oz: frontZ,
-        dx: 0,
-        dy: 0,
-        dz: 0,
-        vx: 0,
-        vy: 0,
-        vz: 0,
-        r: isEdge ? 0.78 : 0.48 + Math.random() * 0.24,
-        isEdge,
-        baseLayer: isEdge ? 3 : 2,
-        swirlSign: Math.random() > 0.5 ? 1 : -1,
-        zKick: (Math.random() - 0.38) * 1.4,
-      });
+        particles.push({
+          ox: lx,
+          oy: ly,
+          oz: frontZ,
+          dx: 0,
+          dy: 0,
+          dz: 0,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          r: isEdge ? 0.28 : 0.19 + Math.random() * 0.11,
+          isEdge,
+          baseLayer: isEdge ? 3 : 2,
+          swirlSign: Math.random() > 0.5 ? 1 : -1,
+          zKick: (Math.random() - 0.38) * 1.4,
+        });
+      }
 
-      // Tightly packed 3D side-wall extrusion for clean solid thickness when tilted (subsampled slightly on edge)
-      if (isEdge && Math.random() < 0.72) {
+      // Fine 3D side-wall extrusion along contour edges
+      if (isEdge) {
+        const lx = x + (Math.random() - 0.5) * 0.45 - cx;
+        const ly = y + (Math.random() - 0.5) * 0.45 - cy;
         const depthLayers = [-2.5, -5.5, -8.5, -11.5];
         for (let dIdx = 0; dIdx < depthLayers.length; dIdx++) {
           particles.push({
@@ -98,7 +104,7 @@ function buildGitHub3DParticles(width, height) {
             vx: 0,
             vy: 0,
             vz: 0,
-            r: 0.66 - dIdx * 0.05,
+            r: 0.24 - dIdx * 0.015,
             isEdge: true,
             baseLayer: dIdx < 2 ? 1 : 0,
             swirlSign: Math.random() > 0.5 ? 1 : -1,
@@ -111,13 +117,13 @@ function buildGitHub3DParticles(width, height) {
 
   // Subtle ambient space dust floating around the 3D GitHub emblem
   const stars = [];
-  const starCount = 85;
+  const starCount = 140;
   for (let i = 0; i < starCount; i++) {
     stars.push({
       x: (Math.random() - 0.5) * width * 0.95,
       y: (Math.random() - 0.5) * height * 0.92,
       z: (Math.random() - 0.5) * 260 - 40,
-      r: 0.55 + Math.random() * 0.75,
+      r: 0.32 + Math.random() * 0.42,
       speed: 0.2 + Math.random() * 0.45,
       phase: Math.random() * TWO_PI,
       bucket: Math.random() > 0.6 ? 1 : 0,
@@ -281,36 +287,50 @@ export default function GitHubParticleSection() {
           }
         }
 
-        // Immediate critically-damped 3D spring back onto the floating logo
-        pt.vx = (pt.vx - pt.dx * springK) * damping;
-        pt.vy = (pt.vy - pt.dy * springK) * damping;
-        pt.vz = (pt.vz - pt.dz * springK) * damping;
-
-        pt.dx += pt.vx;
-        pt.dy += pt.vy;
-        pt.dz += pt.vz;
+        let fx = screenX;
+        let fy = screenY;
+        let finalPersp = persp;
 
         if (
-          Math.abs(pt.dx) < 0.05 &&
-          Math.abs(pt.dy) < 0.05 &&
-          Math.abs(pt.dz) < 0.05 &&
-          Math.abs(pt.vx) < 0.04 &&
-          Math.abs(pt.vy) < 0.04 &&
-          Math.abs(pt.vz) < 0.04
+          pt.dx !== 0 ||
+          pt.dy !== 0 ||
+          pt.dz !== 0 ||
+          pt.vx !== 0 ||
+          pt.vy !== 0 ||
+          pt.vz !== 0
         ) {
-          pt.dx = 0;
-          pt.dy = 0;
-          pt.dz = 0;
-          pt.vx = 0;
-          pt.vy = 0;
-          pt.vz = 0;
+          // Immediate critically-damped 3D spring back onto the floating logo
+          pt.vx = (pt.vx - pt.dx * springK) * damping;
+          pt.vy = (pt.vy - pt.dy * springK) * damping;
+          pt.vz = (pt.vz - pt.dz * springK) * damping;
+
+          pt.dx += pt.vx;
+          pt.dy += pt.vy;
+          pt.dz += pt.vz;
+
+          if (
+            Math.abs(pt.dx) < 0.05 &&
+            Math.abs(pt.dy) < 0.05 &&
+            Math.abs(pt.dz) < 0.05 &&
+            Math.abs(pt.vx) < 0.04 &&
+            Math.abs(pt.vy) < 0.04 &&
+            Math.abs(pt.vz) < 0.04
+          ) {
+            pt.dx = 0;
+            pt.dy = 0;
+            pt.dz = 0;
+            pt.vx = 0;
+            pt.vy = 0;
+            pt.vz = 0;
+          }
+
+          const finalZ = targetZ + pt.dz;
+          finalPersp = fov / Math.max(110, fov - finalZ);
+          fx = cx + (targetX + pt.dx) * finalPersp;
+          fy = cy + (targetY + pt.dy) * finalPersp;
         }
 
-        const finalZ = targetZ + pt.dz;
-        const finalPersp = fov / Math.max(110, fov - finalZ);
-        const fx = cx + (targetX + pt.dx) * finalPersp;
-        const fy = cy + (targetY + pt.dy) * finalPersp;
-        const fr = Math.max(0.32, pt.r * finalPersp);
+        const fr = Math.max(0.16, pt.r * finalPersp);
 
         bucketPts[pt.baseLayer].push(fx, fy, fr);
       }

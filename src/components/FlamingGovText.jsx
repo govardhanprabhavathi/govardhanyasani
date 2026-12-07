@@ -107,16 +107,16 @@ function buildGovMaskCanvas(width, height) {
 
   ctx.clearRect(0, 0, off.width, off.height);
 
-  // Sculptural Syne 800 display font sizing centered vertically
+  // Monumental Unbounded 900 geometric display typography centered vertically
   const targetWidth = off.width * 0.84;
-  let fontSize = Math.round(off.height * 0.74);
-  ctx.font = `800 ${fontSize}px "Syne", "Inter", sans-serif`;
+  let fontSize = Math.round(off.height * 0.7);
+  ctx.font = `900 ${fontSize}px "Unbounded", "Inter", sans-serif`;
   const measured = ctx.measureText('GOV').width || 1;
   if (measured > targetWidth) {
     fontSize = Math.floor(fontSize * (targetWidth / measured));
   }
 
-  ctx.font = `800 ${fontSize}px "Syne", "Inter", sans-serif`;
+  ctx.font = `900 ${fontSize}px "Unbounded", "Inter", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
