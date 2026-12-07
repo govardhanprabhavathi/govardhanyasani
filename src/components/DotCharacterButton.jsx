@@ -199,19 +199,6 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     [bodyColorMap, bodyBumpMap, isWhite]
   );
 
-  const pawPadMat = useMemo(
-    () =>
-      new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(isWhite ? '#bfdbfe' : '#93c5fd'),
-        roughness: 0.72,
-        metalness: 0.0,
-        emissive: new THREE.Color(isWhite ? '#93c5fd' : '#38bdf8'),
-        emissiveIntensity: 0.22,
-        toneMapped: isWhite,
-      }),
-    [isWhite]
-  );
-
   const glossyEyeMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
@@ -229,10 +216,9 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     return () => {
       bodyPlushMat.dispose();
       pawPlushMat.dispose();
-      pawPadMat.dispose();
       glossyEyeMat.dispose();
     };
-  }, [bodyPlushMat, pawPlushMat, pawPadMat, glossyEyeMat]);
+  }, [bodyPlushMat, pawPlushMat, glossyEyeMat]);
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -501,7 +487,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         <sphereGeometry args={[0.105, 22, 22]} />
       </mesh>
 
-      {/* Single Cute Chubby Right Paw (plump cushion + 3 toe beans + paw pads, no forearm/hand) */}
+      {/* Single Cute Chubby Right Paw (plump cushion + 3 rounded toe knuckles, no forearm/pads) */}
       <group
         ref={pawGroupRef}
         visible={false}
@@ -522,22 +508,6 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         </mesh>
         <mesh material={pawPlushMat} position={[0.088, 0.112, 0.008]} scale={[0.98, 1.05, 0.76]}>
           <sphereGeometry args={[0.058, 18, 16]} />
-        </mesh>
-
-        {/* Main Inner Paw Pad */}
-        <mesh material={pawPadMat} position={[0, -0.02, 0.072]} scale={[1.05, 0.85, 0.25]}>
-          <sphereGeometry args={[0.082, 18, 16]} />
-        </mesh>
-
-        {/* 3 Cute Toe-Bean Pads */}
-        <mesh material={pawPadMat} position={[-0.086, 0.108, 0.048]} rotation={[0, 0, 0.2]} scale={[0.95, 1.1, 0.35]}>
-          <sphereGeometry args={[0.032, 14, 14]} />
-        </mesh>
-        <mesh material={pawPadMat} position={[0, 0.134, 0.054]} scale={[1.0, 1.12, 0.35]}>
-          <sphereGeometry args={[0.034, 14, 14]} />
-        </mesh>
-        <mesh material={pawPadMat} position={[0.086, 0.108, 0.048]} rotation={[0, 0, -0.2]} scale={[0.95, 1.1, 0.35]}>
-          <sphereGeometry args={[0.032, 14, 14]} />
         </mesh>
       </group>
     </group>
