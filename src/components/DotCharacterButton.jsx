@@ -141,7 +141,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
   const rootRef = useRef(null);
   const leftEyeOpenRef = useRef(null);
   const rightEyeOpenRef = useRef(null);
-  const glassesRef = useRef(null);
+  const eyesGroupRef = useRef(null);
 
   const isWhite = variant === 'white';
 
@@ -335,8 +335,8 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
       rootRef.current.rotation.z = THREE.MathUtils.damp(rootRef.current.rotation.z, targetRotZ, 7, delta);
     }
 
-    if (glassesRef.current) {
-      glassesRef.current.position.y = 0.18 + hopBounce * 0.08;
+    if (eyesGroupRef.current) {
+      eyesGroupRef.current.position.y = 0.14 + hopBounce * 0.08;
     }
   });
 
@@ -345,44 +345,23 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue' }) {
       {/* Smooth Pillowy 3D Rounded Triangle Body */}
       <mesh geometry={bodyGeo} material={bodyPlushMat} />
 
-      {/* Cute Round-Oval Black Glasses + Eyes */}
-      <group ref={glassesRef} position={[0, 0.18, 0.345]} rotation={[-0.12, 0, 0]}>
-        <mesh material={darkMatteMat} position={[-0.22, 0, 0.02]} scale={[0.84, 1.22, 1]}>
-          <torusGeometry args={[0.175, 0.024, 20, 48]} />
-        </mesh>
-        <mesh material={darkMatteMat} position={[0.22, 0, 0.02]} scale={[0.84, 1.22, 1]}>
-          <torusGeometry args={[0.175, 0.024, 20, 48]} />
-        </mesh>
-
-        {/* Glasses Bridge */}
-        <mesh material={darkMatteMat} position={[0, 0.02, 0.02]} rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[0.02, 0.11, 8, 16]} />
-        </mesh>
-
-        {/* Glasses Temple Stubs */}
-        <mesh material={darkMatteMat} position={[0.39, 0.01, -0.02]} rotation={[0, 0.35, Math.PI / 2]}>
-          <capsuleGeometry args={[0.02, 0.07, 8, 12]} />
-        </mesh>
-        <mesh material={darkMatteMat} position={[-0.39, 0.01, -0.02]} rotation={[0, -0.35, Math.PI / 2]}>
-          <capsuleGeometry args={[0.02, 0.07, 8, 12]} />
-        </mesh>
-
-        {/* Glossy Vertical Rounded Capsule Eyes */}
+      {/* Large Glossy Vertical Rounded Capsule Eyes (no glasses) */}
+      <group ref={eyesGroupRef} position={[0, 0.14, 0.34]} rotation={[-0.1, 0, 0]}>
         <mesh
           ref={leftEyeOpenRef}
           material={glossyEyeMat}
-          position={[-0.22, -0.005, 0.025]}
+          position={[-0.21, 0, 0.015]}
           scale={[1, 1, 0.78]}
         >
-          <capsuleGeometry args={[0.056, 0.115, 12, 24]} />
+          <capsuleGeometry args={[0.088, 0.165, 14, 28]} />
         </mesh>
         <mesh
           ref={rightEyeOpenRef}
           material={glossyEyeMat}
-          position={[0.22, -0.005, 0.025]}
+          position={[0.21, 0, 0.015]}
           scale={[1, 1, 0.78]}
         >
-          <capsuleGeometry args={[0.056, 0.115, 12, 24]} />
+          <capsuleGeometry args={[0.088, 0.165, 14, 28]} />
         </mesh>
       </group>
 
