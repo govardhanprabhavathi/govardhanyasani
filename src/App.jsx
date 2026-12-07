@@ -20,7 +20,6 @@ export default function App() {
   const [preloaderKey, setPreloaderKey] = useState(0);
   const [isPreloaderActive, setIsPreloaderActive] = useState(true);
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
-  const [isHeaderDocked, setIsHeaderDocked] = useState(false);
   const [canMount3D, setCanMount3D] = useState(false);
 
   const handleHeroReveal = useCallback(() => {
@@ -92,13 +91,13 @@ export default function App() {
         GLOBAL TOP-LAYER FLOATING HEADER NAME:
         Rendered at root with z-[9999], morphs into header and stays permanently visible across all sections
       */}
-      <FloatingHeaderName isRevealed={isHeroRevealed} onDockChange={setIsHeaderDocked} />
+      <FloatingHeaderName isRevealed={isHeroRevealed} />
 
       {/* 
         TOP SOLID ROLLING TICKER BANNER:
         Rendered at z-[10000] cleanly OVER the vertical grid lines
       */}
-      <RollingTicker isRevealed={isHeroRevealed} isHeaderDocked={isHeaderDocked} />
+      <RollingTicker isRevealed={isHeroRevealed} />
 
       {/* Main Content Sections in New Sequential Order */}
       <main className="w-full">
