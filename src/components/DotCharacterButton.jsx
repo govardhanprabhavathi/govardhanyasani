@@ -374,7 +374,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       }
     }
 
-    // Single right hand-paw animation: waves clearly outside body on first entry, covers mouth during yawn, hides cleanly otherwise
+    // Single cute chubby right paw animation (no arm/hand): waves clearly on entry, covers mouth during yawn, hides cleanly otherwise
     if (pawGroupRef.current) {
       let targetX = -0.36;
       let targetY = -0.20;
@@ -387,25 +387,24 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       if (s.phase === 'wave') {
         const wp = s.phaseTime / 2.6;
         const emerge = wp < 0.16 ? wp / 0.16 : wp > 0.84 ? Math.max(0, (1 - wp) / 0.16) : 1;
-        targetX = -0.80;
+        targetX = -0.84;
         targetY = 0.06 + Math.sin(s.phaseTime * 10.5) * 0.07;
         targetZ = 0.28;
-        targetRotX = -0.15;
-        targetRotY = 0.22;
-        targetRotZ = 0.56 + Math.sin(s.phaseTime * 11.5) * 0.42;
-        targetScale = emerge * 1.15;
+        targetRotX = -0.12;
+        targetRotY = 0.2;
+        targetRotZ = 0.42 + Math.sin(s.phaseTime * 11.5) * 0.38;
+        targetScale = emerge * 1.38;
       } else if (s.phase === 'yawn') {
         const yp = s.phaseTime / 2.8;
         const cover = yp < 0.22 ? yp / 0.22 : yp > 0.78 ? Math.max(0, (1 - yp) / 0.22) : 1;
         const smoothCover = Math.sin(cover * Math.PI * 0.5);
-        // Right hand-paw sweeps gently up in front of Dot's yawning mouth
-        targetX = THREE.MathUtils.lerp(-0.66, -0.06, smoothCover);
+        targetX = THREE.MathUtils.lerp(-0.68, -0.04, smoothCover);
         targetY = THREE.MathUtils.lerp(-0.24, -0.20 + Math.sin(s.phaseTime * 5) * 0.015, smoothCover);
-        targetZ = THREE.MathUtils.lerp(0.16, 0.54, smoothCover);
-        targetRotX = -0.15;
-        targetRotY = 0.12;
-        targetRotZ = THREE.MathUtils.lerp(0.45, -0.45, smoothCover);
-        targetScale = Math.min(1.12, smoothCover * 1.18);
+        targetZ = THREE.MathUtils.lerp(0.16, 0.55, smoothCover);
+        targetRotX = -0.12;
+        targetRotY = 0.1;
+        targetRotZ = THREE.MathUtils.lerp(0.35, -0.32, smoothCover);
+        targetScale = Math.min(1.32, smoothCover * 1.38);
       }
 
       const lerpRate = s.phase === 'wave' || s.phase === 'yawn' ? 11 : 12;
@@ -502,42 +501,43 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         <sphereGeometry args={[0.105, 22, 22]} />
       </mesh>
 
-      {/* Single Cute Right Hand-Paw (sculpted palm, 3 fingers, thumb & paw pad) */}
+      {/* Single Cute Chubby Right Paw (plump cushion + 3 toe beans + paw pads, no forearm/hand) */}
       <group
         ref={pawGroupRef}
         visible={false}
         position={[-0.36, -0.20, -0.18]}
         scale={0.001}
       >
-        {/* Forearm / Wrist */}
-        <mesh material={pawPlushMat} position={[0, -0.12, -0.02]} rotation={[0.15, 0, 0.08]}>
-          <capsuleGeometry args={[0.054, 0.14, 12, 20]} />
+        {/* Plump Paw Cushion */}
+        <mesh material={pawPlushMat} position={[0, -0.01, 0]} scale={[1.12, 0.96, 0.62]}>
+          <sphereGeometry args={[0.145, 24, 22]} />
         </mesh>
 
-        {/* Sculpted Palm */}
-        <mesh material={pawPlushMat} position={[0, 0.01, 0]} scale={[1.05, 0.92, 0.62]}>
-          <sphereGeometry args={[0.11, 22, 20]} />
+        {/* 3 Chubby Rounded Toe Knuckles */}
+        <mesh material={pawPlushMat} position={[-0.088, 0.112, 0.008]} scale={[0.98, 1.05, 0.76]}>
+          <sphereGeometry args={[0.058, 18, 16]} />
+        </mesh>
+        <mesh material={pawPlushMat} position={[0, 0.138, 0.012]} scale={[1.0, 1.08, 0.78]}>
+          <sphereGeometry args={[0.062, 18, 16]} />
+        </mesh>
+        <mesh material={pawPlushMat} position={[0.088, 0.112, 0.008]} scale={[0.98, 1.05, 0.76]}>
+          <sphereGeometry args={[0.058, 18, 16]} />
         </mesh>
 
-        {/* Inner Soft Paw Pad */}
-        <mesh material={pawPadMat} position={[0, -0.005, 0.056]} scale={[0.92, 0.78, 0.28]}>
-          <sphereGeometry args={[0.068, 18, 16]} />
+        {/* Main Inner Paw Pad */}
+        <mesh material={pawPadMat} position={[0, -0.02, 0.072]} scale={[1.05, 0.85, 0.25]}>
+          <sphereGeometry args={[0.082, 18, 16]} />
         </mesh>
 
-        {/* 3 Cute Rounded Fingers */}
-        <mesh material={pawPlushMat} position={[-0.068, 0.105, 0.006]} rotation={[0, 0, 0.28]}>
-          <capsuleGeometry args={[0.034, 0.068, 10, 16]} />
+        {/* 3 Cute Toe-Bean Pads */}
+        <mesh material={pawPadMat} position={[-0.086, 0.108, 0.048]} rotation={[0, 0, 0.2]} scale={[0.95, 1.1, 0.35]}>
+          <sphereGeometry args={[0.032, 14, 14]} />
         </mesh>
-        <mesh material={pawPlushMat} position={[0, 0.128, 0.01]} rotation={[0, 0, 0]}>
-          <capsuleGeometry args={[0.036, 0.078, 10, 16]} />
+        <mesh material={pawPadMat} position={[0, 0.134, 0.054]} scale={[1.0, 1.12, 0.35]}>
+          <sphereGeometry args={[0.034, 14, 14]} />
         </mesh>
-        <mesh material={pawPlushMat} position={[0.068, 0.102, 0.006]} rotation={[0, 0, -0.28]}>
-          <capsuleGeometry args={[0.033, 0.064, 10, 16]} />
-        </mesh>
-
-        {/* Cute Side Thumb */}
-        <mesh material={pawPlushMat} position={[0.102, 0.005, 0.022]} rotation={[0.1, 0, -0.82]}>
-          <capsuleGeometry args={[0.033, 0.062, 10, 16]} />
+        <mesh material={pawPadMat} position={[0.086, 0.108, 0.048]} rotation={[0, 0, -0.2]} scale={[0.95, 1.1, 0.35]}>
+          <sphereGeometry args={[0.032, 14, 14]} />
         </mesh>
       </group>
     </group>
