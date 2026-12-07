@@ -1,57 +1,13 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import GrainyBlobs from './GrainyBlobs';
-
-const GITHUB_USERNAME = 'govardhanprabhavathi';
-const CACHE_KEY = 'gh_contrib_v1_govardhanprabhavathi';
-const CACHE_TTL_MS = 1000 * 60 * 30; // 30 minutes
-
-const MONTHS_SHORT = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-
-// Compact verified fallback snapshot (2025-12-07 .. 2026-12-07)
-const FALLBACK_START = '2025-12-07';
-const FALLBACK_END = '2026-12-07';
-const FALLBACK_NONZERO = [
-  ['2026-04-14', 5, 3], ['2026-04-15', 3, 2], ['2026-04-17', 2, 1], ['2026-04-18', 6, 3],
-  ['2026-04-19', 7, 4], ['2026-04-23', 1, 1], ['2026-04-24', 2, 1], ['2026-04-26', 6, 3],
-  ['2026-04-28', 2, 1], ['2026-05-01', 3, 2], ['2026-05-06', 2, 1], ['2026-05-08', 2, 1],
-  ['2026-05-14', 3, 2], ['2026-05-15', 1, 1], ['2026-05-20', 2, 1], ['2026-05-22', 9, 4],
-  ['2026-05-23', 14, 4], ['2026-05-24', 5, 3], ['2026-05-25', 1, 1], ['2026-05-27', 2, 1],
-  ['2026-06-10', 1, 1], ['2026-06-13', 1, 1], ['2026-06-15', 4, 2], ['2026-06-16', 8, 4],
-  ['2026-06-17', 6, 3], ['2026-06-18', 3, 2], ['2026-06-21', 1, 1], ['2026-06-24', 2, 1],
-  ['2026-06-28', 1, 1], ['2026-08-02', 1, 1], ['2026-08-03', 5, 3], ['2026-08-04', 4, 2],
-  ['2026-08-05', 5, 3], ['2026-08-11', 2, 1], ['2026-08-14', 4, 2], ['2026-08-16', 4, 2],
-  ['2026-08-27', 2, 1], ['2026-09-02', 1, 1], ['2026-09-06', 8, 4], ['2026-09-07', 2, 1],
-  ['2026-10-05', 1, 1], ['2026-10-18', 1, 1], ['2026-10-19', 2, 1], ['2026-10-25', 5, 3],
-  ['2026-10-26', 9, 4], ['2026-10-27', 1, 1], ['2026-10-29', 10, 4], ['2026-10-30', 14, 4],
-  ['2026-10-31', 1, 1], ['2026-11-01', 7, 4], ['2026-11-03', 6, 3], ['2026-11-04', 1, 1],
-  ['2026-11-06', 1, 1], ['2026-11-08', 1, 1], ['2026-11-09', 14, 4], ['2026-11-10', 2, 1],
-  ['2026-11-11', 2, 1], ['2026-11-12', 3, 2], ['2026-11-13', 2, 1], ['2026-11-14', 1, 1],
-  ['2026-11-23', 4, 2], ['2026-11-24', 2, 1], ['2026-11-26', 5, 3], ['2026-11-27', 5, 3],
-  ['2026-11-28', 1, 1], ['2026-11-29', 23, 4], ['2026-11-30', 2, 1], ['2026-12-02', 1, 1],
-  ['2026-12-06', 1, 1], ['2026-12-07', 2, 1],
-];
-
-function buildFallbackDays() {
-  const map = new Map(FALLBACK_NONZERO.map(([d, count, level]) => [d, { count, level }]));
-  const days = [];
-  const cursor = new Date(`${FALLBACK_START}T00:00:00Z`);
-  const end = new Date(`${FALLBACK_END}T00:00:00Z`);
-  while (cursor <= end) {
-    const iso = cursor.toISOString().slice(0, 10);
-    const entry = map.get(iso);
-    days.push({
-      date: iso,
-      count: entry ? entry.count : 0,
-      level: entry ? entry.level : 0,
-    });
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
-  }
-  return days;
-}
+import AnimatedCounter from './AnimatedCounter';
+import {
+  GITHUB_USERNAME,
+  MONTHS_SHORT,
+  useGitHubContributions,
+  computeGitHubStats,
+} from '../services/githubContributions';
 
 function formatDayMonth(isoDate) {
   if (!isoDate) return '';
@@ -63,34 +19,6 @@ function formatFullDate(isoDate) {
   if (!isoDate) return '';
   const [y, m, d] = isoDate.split('-').map(Number);
   return `${d} ${MONTHS_SHORT[m - 1] || ''} ${y}`;
-}
-
-function computeStats(contributions) {
-  let total = 0;
-  let activeDays = 0;
-  let maxStreak = 0;
-  let run = 0;
-  let bestDay = { count: 0, date: '' };
-
-  for (const day of contributions) {
-    total += day.count;
-    if (day.count > 0) {
-      activeDays += 1;
-      run += 1;
-      if (run > maxStreak) maxStreak = run;
-    } else {
-      run = 0;
-    }
-    if (day.count > bestDay.count) {
-      bestDay = { count: day.count, date: day.date };
-    }
-  }
-
-  const activePct = contributions.length
-    ? Math.round((activeDays / contributions.length) * 100)
-    : 0;
-
-  return { total, maxStreak, bestDay, activePct };
 }
 
 function groupIntoWeeks(contributions) {
@@ -126,122 +54,13 @@ function getCellClass(level, isBest) {
   }
 }
 
-function AnimatedCounter({ value, suffix = '', active }) {
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (!active) return;
-    let rafId = null;
-    const duration = 900;
-    const start = performance.now();
-
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(Math.round(eased * value));
-      if (t < 1) {
-        rafId = requestAnimationFrame(step);
-      }
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [value, active]);
-
-  return (
-    <span className="tabular-nums">
-      {active ? display : 0}
-      {suffix}
-    </span>
-  );
-}
-
-const GITHUB_MASK_URL = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' fill-rule='evenodd' clip-rule='evenodd' d='M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z'/%3E%3C/svg%3E")`;
-
-function GrainyShimmerGithubLogo() {
-  return (
-    <div
-      className="relative w-9 h-9 sm:w-11 sm:h-11"
-      style={{
-        WebkitMaskImage: GITHUB_MASK_URL,
-        maskImage: GITHUB_MASK_URL,
-        WebkitMaskRepeat: 'no-repeat',
-        maskRepeat: 'no-repeat',
-        WebkitMaskSize: 'contain',
-        maskSize: 'contain',
-        WebkitMaskPosition: 'center',
-        maskPosition: 'center',
-      }}
-    >
-      <GrainyBlobs
-        variant="text-shimmer"
-        palette="electric-blue"
-        interactive={false}
-      />
-    </div>
-  );
-}
-
 export default function GitHubContributionsSection() {
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-80px' });
-
-  const [contributions, setContributions] = useState(() => {
-    try {
-      const cached = sessionStorage.getItem(CACHE_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (
-          parsed &&
-          Array.isArray(parsed.contributions) &&
-          Date.now() - parsed.ts < CACHE_TTL_MS
-        ) {
-          return parsed.contributions;
-        }
-      }
-    } catch {
-      // Ignore storage errors
-    }
-    return buildFallbackDays();
-  });
-
+  const contributions = useGitHubContributions();
   const [hoveredDay, setHoveredDay] = useState(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    const controller = new AbortController();
-
-    fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`, {
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data || !Array.isArray(data.contributions) || !data.contributions.length) {
-          return;
-        }
-        setContributions(data.contributions);
-        try {
-          sessionStorage.setItem(
-            CACHE_KEY,
-            JSON.stringify({ ts: Date.now(), contributions: data.contributions })
-          );
-        } catch {
-          // Ignore storage quota errors
-        }
-      })
-      .catch(() => {
-        // Keep baked-in verified snapshot on offline/network errors
-      });
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, []);
-
-  const stats = useMemo(() => computeStats(contributions), [contributions]);
+  const stats = useMemo(() => computeGitHubStats(contributions), [contributions]);
   const weeks = useMemo(() => groupIntoWeeks(contributions), [contributions]);
 
   return (

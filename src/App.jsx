@@ -9,6 +9,7 @@ import RollingTicker from './components/RollingTicker';
 import VoiceChatWidget from './components/VoiceChatWidget';
 import SkillsCapsulesSection from './components/SkillsCapsulesSection';
 import GitHubContributionsSection from './components/GitHubContributionsSection';
+import GitHubRhythmSection from './components/GitHubRhythmSection';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
@@ -133,6 +134,9 @@ export default function App() {
 
         {/* 7. Live GitHub Contributions Activity Section */}
         <GitHubContributionsSection />
+
+        {/* 8. GitHub Weekly Coding Rhythm Section */}
+        <GitHubRhythmSection />
       </main>
 
       {/* Floating Voice & Chat AI Agent (Dot) */}
