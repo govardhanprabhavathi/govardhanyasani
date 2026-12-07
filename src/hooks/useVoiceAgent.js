@@ -8,7 +8,9 @@ import { sendAgentMessage } from '../services/aiAgentService';
  * Coordinates chat messages, full-screen ChatGPT voice mode,
  * microphone speech recognition, Gemini AI reasoning, and voice playback.
  */
-export function useVoiceAgent() {
+const WAKE_STORAGE_KEY = 'dot_wakeword_enabled';
+
+export function useVoiceAgent({ onWakeActivate } = {}) {
   const [messages, setMessages] = useState([
     {
       id: 'welcome-msg',
@@ -23,6 +25,12 @@ export function useVoiceAgent() {
   const [interimTranscript, setInterimTranscript] = useState('');
   const [isVoiceMuted, setIsVoiceMuted] = useState(false);
   const [isSupported, setIsSupported] = useState(true);
+  const [isWakeWordEnabled, setIsWakeWordEnabled] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem(WAKE_STORAGE_KEY) === 'true';
+  });
+  const [isWakeListening, setIsWakeListening] = useState(false);
+  const [wakePermissionDenied, setWakePermissionDenied] = useState(false);
 
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
@@ -33,9 +41,27 @@ export function useVoiceAgent() {
   const isVoiceModeRef = useRef(isVoiceMode);
   isVoiceModeRef.current = isVoiceMode;
 
+  const onWakeActivateRef = useRef(onWakeActivate);
+  onWakeActivateRef.current = onWakeActivate;
+
   useEffect(() => {
     setIsSupported(voiceEngine.isSupported || typeof window !== 'undefined');
+
+    // If mic permission was already granted previously and user didn't turn Hey Dot off, auto-arm it
+    if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: 'microphone' })
+        .then((status) => {
+          if (status.state === 'granted' && localStorage.getItem(WAKE_STORAGE_KEY) !== 'false') {
+            setIsWakeWordEnabled(true);
+            localStorage.setItem(WAKE_STORAGE_KEY, 'true');
+          }
+        })
+        .catch(() => {});
+    }
+
     return () => {
+      voiceEngine.stopWakeWordListening();
       voiceEngine.stopListening();
       voiceEngine.stopSpeaking();
     };
@@ -127,10 +153,17 @@ export function useVoiceAgent() {
    * Start listening to user microphone
    */
   const startListening = useCallback(() => {
+    voiceEngine.stopWakeWordListening();
     voiceEngine.stopSpeaking();
     setIsVoiceMode(true);
     setAgentState('listening');
     setInterimTranscript('');
+
+    // Auto-arm "Hey Dot" for future idle state once user interacts with mic (unless explicitly disabled)
+    if (typeof window !== 'undefined' && localStorage.getItem(WAKE_STORAGE_KEY) !== 'false') {
+      localStorage.setItem(WAKE_STORAGE_KEY, 'true');
+      setIsWakeWordEnabled(true);
+    }
 
     voiceEngine.startListening({
       onResult: (transcript) => {
@@ -144,6 +177,11 @@ export function useVoiceAgent() {
       onError: (err) => {
         setAgentState('idle');
         setInterimTranscript('');
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          setWakePermissionDenied(true);
+          setIsWakeWordEnabled(false);
+          localStorage.setItem(WAKE_STORAGE_KEY, 'false');
+        }
       },
       onEnd: () => {
         // Will transition to 'thinking' in onFinalResult or return to 'idle'
@@ -153,6 +191,74 @@ export function useVoiceAgent() {
       }
     });
   }, [agentState, sendMessage]);
+
+  /**
+   * Enable / disable "Hey Dot" passive wake-word listening
+   */
+  const enableWakeWord = useCallback(async () => {
+    if (!voiceEngine.isSupported) return false;
+    setWakePermissionDenied(false);
+
+    try {
+      if (navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+      }
+      localStorage.setItem(WAKE_STORAGE_KEY, 'true');
+      setIsWakeWordEnabled(true);
+      return true;
+    } catch (err) {
+      setWakePermissionDenied(true);
+      setIsWakeWordEnabled(false);
+      localStorage.setItem(WAKE_STORAGE_KEY, 'false');
+      return false;
+    }
+  }, []);
+
+  const disableWakeWord = useCallback(() => {
+    voiceEngine.stopWakeWordListening();
+    setIsWakeListening(false);
+    setIsWakeWordEnabled(false);
+    localStorage.setItem(WAKE_STORAGE_KEY, 'false');
+  }, []);
+
+  const toggleWakeWord = useCallback(() => {
+    if (isWakeWordEnabled) {
+      disableWakeWord();
+    } else {
+      enableWakeWord();
+    }
+  }, [isWakeWordEnabled, disableWakeWord, enableWakeWord]);
+
+  const syncWakeWordListener = useCallback((shouldListen) => {
+    if (!shouldListen || !isWakeWordEnabled || !voiceEngine.isSupported || isVoiceModeRef.current || agentState !== 'idle') {
+      voiceEngine.stopWakeWordListening();
+      setIsWakeListening(false);
+      return;
+    }
+
+    voiceEngine.startWakeWordListening({
+      onWake: (trailingQuery) => {
+        setIsWakeListening(false);
+        if (onWakeActivateRef.current) onWakeActivateRef.current();
+        if (trailingQuery) {
+          setIsVoiceMode(true);
+          sendMessage(trailingQuery, true);
+        } else {
+          startListening();
+        }
+      },
+      onDenied: () => {
+        setWakePermissionDenied(true);
+        setIsWakeWordEnabled(false);
+        setIsWakeListening(false);
+        localStorage.setItem(WAKE_STORAGE_KEY, 'false');
+      },
+      onStatusChange: (active) => {
+        setIsWakeListening(active);
+      }
+    });
+  }, [isWakeWordEnabled, agentState, sendMessage, startListening]);
 
   /**
    * Toggle voice mode listening
@@ -216,6 +322,9 @@ export function useVoiceAgent() {
     interimTranscript,
     isVoiceMuted,
     isSupported,
+    isWakeWordEnabled,
+    isWakeListening,
+    wakePermissionDenied,
     sendMessage,
     startListening,
     stopListening,
@@ -223,6 +332,8 @@ export function useVoiceAgent() {
     exitVoiceMode,
     stopSpeaking,
     toggleVoiceMute,
-    clearChat
+    clearChat,
+    toggleWakeWord,
+    syncWakeWordListener
   };
 }

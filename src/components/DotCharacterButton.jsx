@@ -626,7 +626,7 @@ export function DotCharacter3DCanvas({ variant = 'blue', isHovered = false }) {
  * Cute Small 3D Plush Rounded-Triangle Blue "Dot" Character Button
  * Framed with generous margins so no edges or animations ever clip.
  */
-export default function DotCharacterButton({ onClick }) {
+export default function DotCharacterButton({ onClick, isWakeActive = false }) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -636,7 +636,8 @@ export default function DotCharacterButton({ onClick }) {
         onClick={onClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        aria-label="Open Chat with Dot AI"
+        title={isWakeActive ? 'Listening for "Hey Dot" — click to open' : 'Chat with Dot'}
+        aria-label={isWakeActive ? 'Open Chat with Dot AI (listening for Hey Dot)' : 'Open Chat with Dot AI'}
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 14 }}
@@ -647,6 +648,15 @@ export default function DotCharacterButton({ onClick }) {
         <div className="relative w-24 h-24 sm:w-28 sm:h-28 pointer-events-none">
           <DotCharacter3DCanvas variant="blue" isHovered={isHovered} />
         </div>
+        {isWakeActive && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2 right-2 flex h-2.5 w-2.5"
+          >
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-400 border border-white/40" />
+          </span>
+        )}
       </motion.button>
     </aside>
   );
