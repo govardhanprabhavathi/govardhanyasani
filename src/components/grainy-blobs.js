@@ -8,6 +8,7 @@ const VARIANT_INDEX = {
   star: 6,
   "rising-waves": 7,
   "floating-blobs": 8,
+  "text-shimmer": 9,
 };
 const PALETTES = {
   cyan: {
@@ -17,6 +18,14 @@ const PALETTES = {
     core: [0.85, 0.98, 1.0],
     cssFallback:
       "radial-gradient(circle at 68% 50%, rgba(0,229,255,0.22), rgba(0,85,255,0.14) 36%, transparent 72%)",
+  },
+  "electric-blue": {
+    deep: [0.01, 0.04, 0.26],
+    mid: [0.0, 0.34, 1.0],
+    bright: [0.08, 0.72, 1.0],
+    core: [0.76, 0.94, 1.0],
+    cssFallback:
+      "radial-gradient(circle at 68% 50%, rgba(0,136,255,0.24), rgba(0,68,255,0.14) 36%, transparent 72%)",
   },
   amber: {
     deep: [0.28, 0.04, 0.01],
@@ -230,7 +239,7 @@ const FRAGMENT_SHADER_SRC = `
       float swellBody = max(body1 * 0.28, max(body2 * 0.44, body3 * 0.56));
       float rawWave = swellBody * (0.58 + 0.42 * travel) + crestGlow * 0.88 + baseMask * hoverSpot * 0.52;
       sheen = clamp(0.92 * (1.0 - exp(-rawWave * 1.28)), 0.0, 1.0);
-    } else {
+    } else if (uVariant < 8.5) {
       float hScale = mix(0.45, 0.85, smoothstep(0.45, 1.15, aspect));
       float maxX = max(0.03, aspect * 0.50 - 0.25 * hScale);
       float maxY = max(0.10, 0.50 - 0.24 * hScale);
@@ -315,6 +324,21 @@ const FRAGMENT_SHADER_SRC = `
       float shimmerWave = 0.5 + 0.5 * sin(p.x * 4.5 - p.y * 3.8 + t * 1.1 + flowNoise * 3.2);
       baseMask = edge * edgeFeather;
       sheen = clamp(baseMask * (0.28 + 0.36 * coreGlow + 0.26 * shimmerWave + hoverSpot * 0.55), 0.0, 0.92);
+    } else {
+      float slowT = uTime * 0.18;
+      float driftA = noise(p * 2.2 + vec2(slowT * 0.6, -slowT * 0.4));
+      float stipple = hash12(gl_FragCoord.xy);
+      float stipple2 = hash12(gl_FragCoord.xy + vec2(37.1, 91.7));
+      float denseGrain = (stipple + stipple2) * 0.5;
+      float sparklePhase = 0.5 + 0.5 * sin(uTime * 0.8 + driftA * 6.2831 + stipple * 6.2831);
+      float smoothGrad = clamp(0.62 + 0.24 * driftA + 0.10 * sin(p.x * 2.0 + p.y * 1.4 - slowT), 0.48, 0.96);
+      float grainDelta = (denseGrain - 0.5) * 0.18 + (sparklePhase - 0.5) * 0.14;
+      float lum = clamp(smoothGrad + grainDelta, 0.44, 1.0);
+      vec3 col = mix(uDeep, uMid, smoothstep(0.10, 0.48, lum));
+      col = mix(col, uBright, smoothstep(0.48, 0.82, lum));
+      col = mix(col, uCore, smoothstep(0.82, 0.99, lum));
+      gl_FragColor = vec4(col, 1.0);
+      return;
     }
     baseMask = clamp(baseMask, 0.0, 1.0);
     float energy = clamp(max(baseMask * 0.13, sheen), 0.0, 1.0);
@@ -420,7 +444,7 @@ export function mountGrainyBlobs(
   const uCore = gl.getUniformLocation(program, "uCore");
   const syncSize = () => {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, variant === "text-shimmer" ? 3 : 2);
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));
     canvas.width = Math.round(width * dpr);

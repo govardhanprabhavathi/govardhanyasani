@@ -8,8 +8,7 @@ import FloatingHeaderName from './components/FloatingHeaderName';
 import RollingTicker from './components/RollingTicker';
 import VoiceChatWidget from './components/VoiceChatWidget';
 import SkillsCapsulesSection from './components/SkillsCapsulesSection';
-import GlyphScrollRevealSection from './components/GlyphScrollRevealSection';
-import ContactSection from './components/ContactSection';
+import GitHubContributionsSection from './components/GitHubContributionsSection';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
@@ -20,6 +19,7 @@ export default function App() {
   const [preloaderKey, setPreloaderKey] = useState(0);
   const [isPreloaderActive, setIsPreloaderActive] = useState(true);
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
+  const [isHeaderDocked, setIsHeaderDocked] = useState(false);
   const [canMount3D, setCanMount3D] = useState(false);
 
   const handleHeroReveal = useCallback(() => {
@@ -91,13 +91,13 @@ export default function App() {
         GLOBAL TOP-LAYER FLOATING HEADER NAME:
         Rendered at root with z-[9999], morphs into header and stays permanently visible across all sections
       */}
-      <FloatingHeaderName isRevealed={isHeroRevealed} />
+      <FloatingHeaderName isRevealed={isHeroRevealed} onDockChange={setIsHeaderDocked} />
 
       {/* 
         TOP SOLID ROLLING TICKER BANNER:
         Rendered at z-[10000] cleanly OVER the vertical grid lines
       */}
-      <RollingTicker isRevealed={isHeroRevealed} />
+      <RollingTicker isRevealed={isHeroRevealed} isHeaderDocked={isHeaderDocked} />
 
       {/* Main Content Sections in New Sequential Order */}
       <main className="w-full">
@@ -131,13 +131,8 @@ export default function App() {
           <SkillsCapsulesSection />
         </div>
 
-        {/* 7. Vision & Concept: Glyph Scroll Reveal Section (kept out of cv-auto so useScroll target offsets stay exact) */}
-        <GlyphScrollRevealSection />
-
-        {/* 8. Black Background Contact & Footer Section */}
-        <div className="cv-auto">
-          <ContactSection />
-        </div>
+        {/* 7. Live GitHub Contributions Activity Section */}
+        <GitHubContributionsSection />
       </main>
 
       {/* Floating Voice & Chat AI Agent (Dot) */}
