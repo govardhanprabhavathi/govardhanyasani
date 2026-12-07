@@ -127,7 +127,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
   const animState = useRef({
     phase: 'wave', // 'wave' | 'awake' | 'yawn' | 'sleep'
     phaseTime: 0,
-    awakeDuration: 42.4, // 2.6s wave + 42.4s awake = yawns at 45s after entry
+    awakeDuration: 42.2, // 2.8s wave + 42.2s awake = yawns at 45s after entry
     sleepDuration: 7.5,
     nextBlinkTime: 1.0,
     blinkProgress: -1,
@@ -240,9 +240,9 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     }
     s.prevHovered = isHovered;
 
-    // Continuous phase transitions: wave (2.6s) -> awake (42.4s => yawn at 45s) -> yawn (3.2s) -> sleep (7.5s) -> awake
+    // Continuous phase transitions: wave (2.8s) -> awake (42.2s => yawn at 45s) -> yawn (3.2s) -> sleep (7.5s) -> awake
     const YAWN_DURATION = 3.2;
-    if (s.phase === 'wave' && s.phaseTime >= 2.6) {
+    if (s.phase === 'wave' && s.phaseTime >= 2.8) {
       s.phase = 'awake';
       s.phaseTime = 0;
       s.nextBlinkTime = t + 0.8;
@@ -377,15 +377,31 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       let targetScale = 0.001;
 
       if (s.phase === 'wave') {
-        const wp = s.phaseTime / 2.6;
-        const emerge = wp < 0.16 ? wp / 0.16 : wp > 0.84 ? Math.max(0, (1 - wp) / 0.16) : 1;
-        targetX = -0.84;
-        targetY = 0.06 + Math.sin(s.phaseTime * 10.5) * 0.07;
+        // Brief 0.22s settle as button fades in, then 3.5 smooth continuous waves on a single synced arc, then smooth tuck
+        const WAVE_TOTAL = 2.8;
+        const activeT = Math.max(0, s.phaseTime - 0.22);
+        const activeDur = WAVE_TOTAL - 0.22;
+        const wp = Math.min(1, activeT / activeDur);
+        const smooth = (x) => x * x * (3 - 2 * x);
+        const emerge = s.phaseTime < 0.22
+          ? 0.001
+          : wp < 0.14
+          ? smooth(wp / 0.14)
+          : wp > 0.84
+          ? smooth(Math.max(0, (1 - wp) / 0.16))
+          : 1;
+
+        // Single unified frequency so X, Y, and rotZ move in one continuous arc with zero beating/pauses
+        const wavePhase = activeT * 10.5;
+        const swing = Math.sin(wavePhase);
+        const arcLift = Math.cos(wavePhase);
+        targetX = -0.82 - swing * 0.045;
+        targetY = 0.08 + arcLift * 0.045;
         targetZ = 0.28;
         targetRotX = -0.12;
         targetRotY = 0.2;
-        targetRotZ = 0.42 + Math.sin(s.phaseTime * 11.5) * 0.38;
-        targetScale = emerge * 1.38;
+        targetRotZ = 0.46 + swing * 0.44;
+        targetScale = Math.max(0.001, emerge * 1.38);
       } else if (s.phase === 'yawn') {
         const yp = yawnProgress;
         const cover = yp < 0.22 ? yp / 0.22 : yp > 0.78 ? Math.max(0, (1 - yp) / 0.22) : 1;
@@ -401,7 +417,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         targetScale = Math.min(1.26, smoothCover * 1.32);
       }
 
-      const lerpRate = s.phase === 'wave' || s.phase === 'yawn' ? 11 : 12;
+      const lerpRate = s.phase === 'wave' ? 20 : s.phase === 'yawn' ? 12 : 14;
       pawGroupRef.current.position.x = THREE.MathUtils.damp(pawGroupRef.current.position.x, targetX, lerpRate, delta);
       pawGroupRef.current.position.y = THREE.MathUtils.damp(pawGroupRef.current.position.y, targetY, lerpRate, delta);
       pawGroupRef.current.position.z = THREE.MathUtils.damp(pawGroupRef.current.position.z, targetZ, lerpRate, delta);
@@ -409,7 +425,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       pawGroupRef.current.rotation.y = THREE.MathUtils.damp(pawGroupRef.current.rotation.y, targetRotY, lerpRate, delta);
       pawGroupRef.current.rotation.z = THREE.MathUtils.damp(pawGroupRef.current.rotation.z, targetRotZ, lerpRate, delta);
 
-      const nextScale = THREE.MathUtils.damp(pawGroupRef.current.scale.x, targetScale, 12, delta);
+      const nextScale = THREE.MathUtils.damp(pawGroupRef.current.scale.x, targetScale, 16, delta);
       pawGroupRef.current.scale.setScalar(nextScale);
       pawGroupRef.current.visible = nextScale > 0.03;
     }
@@ -605,7 +621,7 @@ export default function DotCharacterButton({ onClick }) {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 14 }}
-        transition={{ type: 'spring', damping: 20, stiffness: 260, delay: 0.2 }}
+        transition={{ type: 'spring', damping: 20, stiffness: 260, delay: 0.05 }}
         whileTap={{ scale: 0.92 }}
         className="group relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 cursor-pointer select-none focus:outline-none bg-transparent"
       >
