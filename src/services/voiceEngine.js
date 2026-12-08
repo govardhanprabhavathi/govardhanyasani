@@ -8,15 +8,10 @@
 class VoiceEngine {
   constructor() {
     this.recognition = null;
-    this.wakeRecognition = null;
     this.synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     this.selectedVoice = null;
     this.isListening = false;
     this.isSpeaking = false;
-    this.isWakeListening = false;
-    this.wakeShouldRun = false;
-    this.wakeRestartTimer = null;
-    this.wakeDebounceTimer = null;
     this.isSupported = false;
 
     this.initRecognition();
@@ -94,7 +89,6 @@ class VoiceEngine {
     }
 
     try {
-      this.stopWakeWordListening(); // release mic before starting command capture
       this.stopSpeaking(); // stop any current speech playback
 
       this.recognition.onstart = () => {
@@ -152,134 +146,6 @@ class VoiceEngine {
       }
       this.isListening = false;
     }
-  }
-
-  /**
-   * Starts passive background wake-word listening for "Hey Dot"
-   * @param {Object} callbacks - { onWake(trailingQuery), onDenied(), onStatusChange(active) }
-   */
-  startWakeWordListening({ onWake, onDenied, onStatusChange } = {}) {
-    if (typeof window === 'undefined') return;
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
-    if (this.isListening || this.isSpeaking) return;
-
-    this.wakeShouldRun = true;
-    if (this.isWakeListening) return;
-
-    const launchWake = () => {
-      if (!this.wakeShouldRun || this.isListening || this.isSpeaking) return;
-
-      try {
-        const rec = new SpeechRecognition();
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.lang = 'en-US';
-        this.wakeRecognition = rec;
-
-        let pendingTrailing = '';
-        let firedForUtterance = false;
-
-        const fireWake = (trailing) => {
-          if (firedForUtterance || !this.wakeShouldRun) return;
-          firedForUtterance = true;
-          if (this.wakeDebounceTimer) {
-            clearTimeout(this.wakeDebounceTimer);
-            this.wakeDebounceTimer = null;
-          }
-          this.stopWakeWordListening();
-          if (onWake) onWake(trailing);
-        };
-
-        rec.onstart = () => {
-          this.isWakeListening = true;
-          if (onStatusChange) onStatusChange(true);
-        };
-
-        rec.onresult = (event) => {
-          if (firedForUtterance || !this.wakeShouldRun) return;
-
-          let combined = '';
-          let hasFinal = false;
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            combined += event.results[i][0].transcript + ' ';
-            if (event.results[i].isFinal) hasFinal = true;
-          }
-
-          const match = combined.match(/\b(hey|hi|ok|okay)\s+(dot|dots|dott)\b(.*)$/i);
-          if (match) {
-            const trailing = (match[3] || '').replace(/^[,\s.!?]+/, '').trim();
-            pendingTrailing = trailing;
-
-            if (hasFinal) {
-              fireWake(pendingTrailing);
-            } else {
-              // Wait briefly to see if user continues speaking a command after "Hey Dot"
-              if (this.wakeDebounceTimer) clearTimeout(this.wakeDebounceTimer);
-              this.wakeDebounceTimer = setTimeout(() => {
-                fireWake(pendingTrailing);
-              }, 550);
-            }
-          }
-        };
-
-        rec.onerror = (event) => {
-          this.isWakeListening = false;
-          if (onStatusChange) onStatusChange(false);
-
-          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-            this.wakeShouldRun = false;
-            if (onDenied) onDenied();
-          }
-        };
-
-        rec.onend = () => {
-          this.isWakeListening = false;
-          this.wakeRecognition = null;
-          if (onStatusChange) onStatusChange(false);
-
-          if (this.wakeShouldRun && !this.isListening && !this.isSpeaking) {
-            if (this.wakeRestartTimer) clearTimeout(this.wakeRestartTimer);
-            this.wakeRestartTimer = setTimeout(() => {
-              launchWake();
-            }, 350);
-          }
-        };
-
-        rec.start();
-      } catch (err) {
-        this.isWakeListening = false;
-      }
-    };
-
-    launchWake();
-  }
-
-  /**
-   * Stops background wake-word listening cleanly
-   */
-  stopWakeWordListening() {
-    this.wakeShouldRun = false;
-    if (this.wakeRestartTimer) {
-      clearTimeout(this.wakeRestartTimer);
-      this.wakeRestartTimer = null;
-    }
-    if (this.wakeDebounceTimer) {
-      clearTimeout(this.wakeDebounceTimer);
-      this.wakeDebounceTimer = null;
-    }
-    if (this.wakeRecognition) {
-      try {
-        this.wakeRecognition.onresult = null;
-        this.wakeRecognition.onerror = null;
-        this.wakeRecognition.onend = null;
-        this.wakeRecognition.abort();
-      } catch (err) {
-        // ignore
-      }
-      this.wakeRecognition = null;
-    }
-    this.isWakeListening = false;
   }
 
   /**

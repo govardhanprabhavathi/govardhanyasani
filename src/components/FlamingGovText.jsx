@@ -108,8 +108,8 @@ function buildGovMaskCanvas(width, height) {
   ctx.clearRect(0, 0, off.width, off.height);
 
   // Monumental Unbounded 900 geometric display typography centered vertically
-  const targetWidth = off.width * 0.84;
-  let fontSize = Math.round(off.height * 0.7);
+  const targetWidth = off.width * 0.74;
+  let fontSize = Math.round(off.height * 0.66);
   ctx.font = `900 ${fontSize}px "Unbounded", "Inter", sans-serif`;
   const measured = ctx.measureText('GOV').width || 1;
   if (measured > targetWidth) {
@@ -121,6 +121,73 @@ function buildGovMaskCanvas(width, height) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
   ctx.fillText('GOV', off.width * 0.5, off.height * 0.52);
+
+  // Scan exact painted alpha islands for G, O, V so Dot stays strictly within letter bounds
+  const imgData = ctx.getImageData(0, 0, off.width, off.height).data;
+  const islands = [];
+  let inRun = false;
+  let runStart = 0;
+  let runMinY = off.height;
+
+  for (let x = 0; x < off.width; x++) {
+    let colTop = -1;
+    for (let y = 0; y < off.height; y++) {
+      if (imgData[(y * off.width + x) * 4 + 3] > 64) {
+        colTop = y;
+        break;
+      }
+    }
+    if (colTop >= 0) {
+      if (!inRun) {
+        inRun = true;
+        runStart = x;
+        runMinY = colTop;
+      } else if (colTop < runMinY) {
+        runMinY = colTop;
+      }
+    } else if (inRun) {
+      if (x - runStart >= 6) {
+        islands.push({
+          cx: ((runStart + x - 1) * 0.5) / off.width,
+          topY: runMinY / off.height,
+        });
+      }
+      inRun = false;
+    }
+  }
+  if (inRun && off.width - runStart >= 6) {
+    islands.push({
+      cx: ((runStart + off.width - 1) * 0.5) / off.width,
+      topY: runMinY / off.height,
+    });
+  }
+
+  if (islands.length >= 3) {
+    off._govSpots = {
+      gx: islands[0].cx,
+      ox: islands[1].cx,
+      vx: islands[2].cx,
+      gTop: islands[0].topY,
+      oTop: islands[1].topY,
+      vTop: islands[2].topY,
+    };
+  } else {
+    const gWidth = ctx.measureText('G').width;
+    const goWidth = ctx.measureText('GO').width;
+    const govMetrics = ctx.measureText('GOV');
+    const totalWidth = govMetrics.width || 1;
+    const startX = off.width * 0.5 - totalWidth * 0.5;
+    const ascent = govMetrics.actualBoundingBoxAscent || fontSize * 0.37;
+    const fallbackTop = Math.max(0.05, (off.height * 0.52 - ascent) / off.height);
+    off._govSpots = {
+      gx: (startX + gWidth * 0.5) / off.width,
+      ox: (startX + (gWidth + goWidth) * 0.5) / off.width,
+      vx: (startX + (goWidth + totalWidth) * 0.5) / off.width,
+      gTop: fallbackTop,
+      oTop: fallbackTop,
+      vTop: fallbackTop,
+    };
+  }
 
   return off;
 }
@@ -202,6 +269,9 @@ export default function FlamingGovText() {
       canvas.height = Math.round(cssH * dpr);
 
       const maskCanvas = buildGovMaskCanvas(cssW * 1.5, cssH * 1.5);
+      if (maskCanvas._govSpots) {
+        canvas.dataset.govSpots = JSON.stringify(maskCanvas._govSpots);
+      }
       gl.bindTexture(gl.TEXTURE_2D, textTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
     };
@@ -307,11 +377,12 @@ export default function FlamingGovText() {
   }, []);
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-5xl mx-auto px-2 sm:px-6 flex justify-center">
+    <div ref={containerRef} className="relative w-full max-w-2xl mx-auto px-2 sm:px-6 flex justify-center">
       <canvas
+        id="gov-wordmark-canvas"
         ref={canvasRef}
         aria-label="GOV — Grainy Electric Blue & White Shimmer Typography"
-        className="w-full h-[150px] sm:h-[210px] md:h-[270px] lg:h-[310px] block"
+        className="w-full h-[105px] sm:h-[145px] md:h-[175px] lg:h-[195px] block"
       />
     </div>
   );

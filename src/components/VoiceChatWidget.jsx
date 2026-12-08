@@ -132,27 +132,14 @@ export default function VoiceChatWidget({ isRevealed = true }) {
     isVoiceMode,
     interimTranscript,
     isVoiceMuted,
-    isSupported,
-    isWakeWordEnabled,
-    isWakeListening,
-    wakePermissionDenied,
     sendMessage,
     startListening,
     toggleVoiceMode,
     exitVoiceMode,
     stopSpeaking,
     toggleVoiceMute,
-    clearChat,
-    toggleWakeWord,
-    syncWakeWordListener
-  } = useVoiceAgent({
-    onWakeActivate: () => setIsOpen(true)
-  });
-
-  // Sync background "Hey Dot" wake-word listener whenever widget state changes
-  useEffect(() => {
-    syncWakeWordListener(isRevealed && !isOpen && !isVoiceMode);
-  }, [isRevealed, isOpen, isVoiceMode, syncWakeWordListener]);
+    clearChat
+  } = useVoiceAgent();
 
   // Scroll to bottom of chat in text mode
   useEffect(() => {
@@ -254,10 +241,7 @@ export default function VoiceChatWidget({ isRevealed = true }) {
       <AnimatePresence>
         {!isOpen && isRevealed && (
           <Suspense fallback={null}>
-            <DotCharacterButton
-              onClick={() => setIsOpen(true)}
-              isWakeActive={isWakeWordEnabled && isWakeListening}
-            />
+            <DotCharacterButton onClick={() => setIsOpen(true)} />
           </Suspense>
         )}
       </AnimatePresence>
@@ -300,47 +284,11 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                       <path d="M3 6.5H15M3 11.5H10.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     </svg>
                   </button>
-                  {hasUserMessages ? (
+                  {hasUserMessages && (
                     <div className="flex items-center space-x-2 px-3 py-1 rounded-full bg-black/35 border border-white/15">
                       <span className="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]" />
                       <span className="text-xs sm:text-sm font-semibold tracking-tight text-white">Dot</span>
                     </div>
-                  ) : (
-                    isSupported && (
-                      <button
-                        type="button"
-                        onClick={toggleWakeWord}
-                        title={
-                          wakePermissionDenied
-                            ? 'Microphone access blocked — allow microphone in browser settings'
-                            : isWakeWordEnabled
-                              ? 'Disable "Hey Dot" hands-free wake word'
-                              : 'Enable "Hey Dot" hands-free wake word'
-                        }
-                        className={`flex items-center space-x-2 px-3 py-1 rounded-full border text-xs font-medium transition cursor-pointer ${
-                          isWakeWordEnabled
-                            ? 'bg-sky-500/20 border-sky-400/45 text-sky-100 hover:bg-sky-500/30'
-                            : 'bg-black/35 border-white/15 text-zinc-200 hover:bg-black/55'
-                        }`}
-                      >
-                        <span
-                          className={`w-2 h-2 rounded-full ${
-                            isWakeWordEnabled
-                              ? 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]'
-                              : wakePermissionDenied
-                                ? 'bg-rose-400'
-                                : 'bg-zinc-400'
-                          }`}
-                        />
-                        <span>
-                          {wakePermissionDenied
-                            ? 'Mic Blocked'
-                            : isWakeWordEnabled
-                              ? 'Hey Dot On'
-                              : 'Enable Hey Dot'}
-                        </span>
-                      </button>
-                    )
                   )}
                 </div>
 
@@ -516,19 +464,6 @@ export default function VoiceChatWidget({ isRevealed = true }) {
                       {isVoiceMuted ? <Volume2 className="w-3.5 h-3.5 text-zinc-400" /> : <VolumeX className="w-3.5 h-3.5 text-zinc-400" />}
                       <span>{isVoiceMuted ? "Unmute Voice" : "Mute Voice"}</span>
                     </button>
-
-                    {isSupported && (
-                      <button
-                        onClick={() => {
-                          toggleWakeWord();
-                          setShowOptions(false);
-                        }}
-                        className="px-3 py-2 text-left hover:bg-white/10 rounded-xl flex items-center space-x-2 transition cursor-pointer"
-                      >
-                        <Mic className={`w-3.5 h-3.5 ${isWakeWordEnabled ? 'text-sky-400' : 'text-zinc-400'}`} />
-                        <span>{isWakeWordEnabled ? 'Hey Dot Wake Word: On' : 'Hey Dot Wake Word: Off'}</span>
-                      </button>
-                    )}
 
                     <button
                       onClick={() => {
