@@ -290,7 +290,7 @@ export default function Preloader({ onReveal, onComplete }) {
             }}
           >
             <defs>
-              {/* Exact Geometric Mask of 1, ● (O), and 9 with userSpaceOnUse units for WebKit/Safari compatibility */}
+              {/* Exact Vector Outlines extracted from Open Sauce Sans 800 so 1●9 renders identically on every device & offline */}
               <mask
                 id="govMask"
                 maskUnits="userSpaceOnUse"
@@ -300,31 +300,18 @@ export default function Preloader({ onReveal, onComplete }) {
                 width="420"
                 height="160"
               >
-                {/* Digit '1' */}
-                <text
-                  x="130"
-                  y="118"
-                  textAnchor="middle"
+                {/* Digit '1' (Open Sauce Sans ExtraBold 800) */}
+                <path
                   fill="#FFFFFF"
-                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
-                  fontWeight="800"
-                  fontSize="120"
-                >
-                  1
-                </text>
+                  d="M128.92 118L128.92 59.32Q128.92 53.80 130.12 49.12L128.68 48.52Q126.28 52.24 123.16 54.88Q119.08 58.48 114.10 60.70Q109.12 62.92 104.32 63.52L104.32 46Q113.32 44.08 119.80 38.98Q126.28 33.88 129.52 26.44L148.24 26.44L148.24 118Z"
+                />
 
-                {/* Center Letter 'O' from Open Sauce Sans */}
-                <text
-                  x="210"
-                  y="118"
-                  textAnchor="middle"
+                {/* Center Letter 'O' (Open Sauce Sans ExtraBold 800) */}
+                <path
                   fill="#FFFFFF"
-                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
-                  fontWeight="800"
-                  fontSize="120"
-                >
-                  O
-                </text>
+                  fillRule="evenodd"
+                  d="M209.94 119.92Q195.18 119.92 185.04 113.44Q174.90 106.96 169.92 96.16Q164.94 85.36 164.94 72.16Q164.94 58.96 169.92 48.22Q174.90 37.48 184.98 31.06Q195.06 24.64 209.94 24.64Q224.70 24.64 234.84 31.06Q244.98 37.48 249.96 48.22Q254.94 58.96 254.94 72.16Q254.94 85.36 249.96 96.16Q244.98 106.96 234.84 113.44Q224.70 119.92 209.94 119.92ZM209.94 102.52Q221.58 102.52 228.12 94.30Q234.66 86.08 234.66 72.16Q234.66 58.36 228.12 50.20Q221.58 42.04 209.94 42.04Q198.42 42.04 191.82 50.20Q185.22 58.36 185.22 72.16Q185.22 85.96 191.82 94.24Q198.42 102.52 209.94 102.52Z"
+                />
 
                 {/* Solid white fill for inner counter of 'O' */}
                 <circle
@@ -334,18 +321,12 @@ export default function Preloader({ onReveal, onComplete }) {
                   fill="#FFFFFF"
                 />
 
-                {/* Digit '9' with matching optical gap from O */}
-                <text
-                  x="306"
-                  y="118"
-                  textAnchor="middle"
+                {/* Digit '9' (Open Sauce Sans ExtraBold 800) */}
+                <path
                   fill="#FFFFFF"
-                  fontFamily="'Open Sauce Sans', 'Open Sauce One', 'Open Sauce Two', sans-serif"
-                  fontWeight="800"
-                  fontSize="120"
-                >
-                  9
-                </text>
+                  fillRule="evenodd"
+                  d="M304.68 24.64Q321.36 24.64 330.54 36.28Q339.72 47.92 339.72 70.12Q339.72 94 330.42 106.96Q321.12 119.92 304.20 119.92Q290.52 119.92 282.18 112.48Q273.84 105.04 272.40 91.84L289.56 91.84Q290.76 97.60 294.60 100.54Q298.44 103.48 304.20 103.48Q311.40 103.48 315.42 99.46Q319.44 95.44 321 87.88Q321.12 87.40 321.60 84.52Q322.08 81.64 323.28 78.76L321.84 77.92Q317.64 83.44 312.60 85.48Q307.56 87.52 301.92 87.52Q293.28 87.52 286.62 83.92Q279.96 80.32 276.18 73.48Q272.40 66.64 272.40 57.40Q272.40 47.80 276.54 40.36Q280.68 32.92 288 28.78Q295.32 24.64 304.68 24.64ZM305.04 41.08Q298.68 41.08 295.26 45.58Q291.84 50.08 291.84 57.40Q291.84 64.36 295.26 68.50Q298.68 72.64 305.04 72.64Q311.64 72.64 315.48 68.50Q319.32 64.36 319.32 57.40Q319.32 50.08 315.48 45.58Q311.64 41.08 305.04 41.08Z"
+                />
               </mask>
 
               {/* Diagonal Electric Blue & Diamond White Shimmer Beam Gradient */}
