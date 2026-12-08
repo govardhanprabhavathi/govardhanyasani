@@ -28,15 +28,38 @@ function buildLowDetailPortraitBuffer(img) {
   const lowSize = 64;
   low.width = lowSize;
   low.height = lowSize;
-  const lowCtx = low.getContext('2d');
-  if (!lowCtx) return img;
+  const lowCtx = low.getContext('2d', { willReadFrequently: true });
+  if (!lowCtx) return { canvas: img, centerShiftRatio: 0 };
 
   lowCtx.imageSmoothingEnabled = true;
   lowCtx.imageSmoothingQuality = 'high';
   lowCtx.fillStyle = '#000000';
   lowCtx.fillRect(0, 0, lowSize, lowSize);
   lowCtx.drawImage(img, 0, 0, lowSize, lowSize);
-  return low;
+
+  // Detect head & neck horizontal bounding box (y < 72%) so silhouette centers precisely under GOV
+  const lowData = lowCtx.getImageData(0, 0, lowSize, lowSize).data;
+  let minHeadX = lowSize;
+  let maxHeadX = 0;
+  const maxY = Math.floor(lowSize * 0.74);
+  for (let y = 0; y < maxY; y++) {
+    for (let x = 0; x < lowSize; x++) {
+      const idx = (y * lowSize + x) * 4;
+      const lum = (0.299 * lowData[idx] + 0.587 * lowData[idx + 1] + 0.114 * lowData[idx + 2]) / 255;
+      if (lum > 0.10) {
+        if (x < minHeadX) minHeadX = x;
+        if (x > maxHeadX) maxHeadX = x;
+      }
+    }
+  }
+
+  let centerShiftRatio = 0;
+  if (maxHeadX > minHeadX) {
+    const headMidX = (minHeadX + maxHeadX) * 0.5;
+    centerShiftRatio = (lowSize * 0.5 - headMidX) / lowSize;
+  }
+
+  return { canvas: low, centerShiftRatio };
 }
 
 function buildPortraitCells(img, width, height) {
@@ -55,13 +78,14 @@ function buildPortraitCells(img, width, height) {
   const offCtx = off.getContext('2d', { willReadFrequently: true });
   if (!offCtx) return { cells: [], cols, rows };
 
-  const softSource = buildLowDetailPortraitBuffer(img);
+  const { canvas: softSource, centerShiftRatio } = buildLowDetailPortraitBuffer(img);
+  const shiftX = Math.round(centerShiftRatio * offW);
 
   offCtx.imageSmoothingEnabled = true;
   offCtx.imageSmoothingQuality = 'high';
   offCtx.fillStyle = '#000000';
   offCtx.fillRect(0, 0, offW, offH);
-  offCtx.drawImage(softSource, 0, 0, offW, offH);
+  offCtx.drawImage(softSource, shiftX, 0, offW, offH);
 
   const imgData = offCtx.getImageData(0, 0, offW, offH).data;
   const cellW = width / cols;
@@ -96,10 +120,11 @@ function buildPortraitCells(img, width, height) {
 
       const avgLum = sumLum / (sampleScale * sampleScale);
       const lum = (0.45 * maxLum + 0.55 * avgLum) * edgeFadeX * edgeFadeY;
+      const threshold = ny > 0.70 ? 0.055 : 0.088;
 
-      if (lum < 0.09) continue;
+      if (lum < threshold) continue;
 
-      const norm = Math.min(1, Math.max(0, (lum - 0.09) / 0.72));
+      const norm = Math.min(1, Math.max(0, (lum - threshold) / 0.72));
       const tone = Math.pow(norm, 0.85);
       const bucket = Math.min(3, Math.floor(tone * 3.99));
 
@@ -414,7 +439,7 @@ export default function AsciiFacePortrait() {
       <canvas
         ref={canvasRef}
         aria-label="Interactive Electric Blue ASCII Glyph Portrait of Govardhan — hover or drag to distort and spread"
-        className="w-[96vw] max-w-[440px] sm:max-w-[540px] md:max-w-[620px] lg:max-w-[660px] aspect-square block select-none cursor-grab active:cursor-grabbing touch-pan-y"
+        className="w-[96vw] max-w-[440px] sm:max-w-[540px] md:max-w-[620px] lg:max-w-[660px] mx-auto aspect-square block select-none cursor-grab active:cursor-grabbing touch-pan-y"
       />
     </div>
   );
