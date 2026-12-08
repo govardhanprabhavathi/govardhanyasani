@@ -262,10 +262,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
   const isWhite = variant === 'white';
 
   const animState = useRef({
-    phase: isWhite ? 'awake' : 'wave', // 'wave' once on entry/close -> 'awake' -> 'yawn' -> 'sleep' (until tapped)
+    phase: isWhite ? 'awake' : 'wave', // 'wave' once on entry/close -> 'awake' (45s) -> 'yawn' -> 'sleep' (until tapped)
     phaseTime: 0,
     warmedFrames: 0,
-    awakeDuration: 42.0, // 3.0s wave + 42.0s awake = yawns at 45s after entry
+    awakeDuration: 45.0,
     nextBlinkTime: 1.0,
     blinkProgress: -1,
     blinkMode: 'both',
@@ -382,7 +382,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       if (s.phase === 'yawn' || s.phase === 'sleep') {
         s.phase = 'awake';
         s.phaseTime = 0;
-        s.awakeDuration = 42.0;
+        s.awakeDuration = 45.0;
         s.hopEnergy = 1.0;
         s.blinkProgress = 0;
         s.blinkMode = 'double-both';
@@ -399,9 +399,9 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     }
     s.prevHovered = isHovered;
 
-    // Lifecycle: wave once (3.0s) -> awake (42.0s) -> yawn (3.2s) -> sleep continuously until tapped
+    // Lifecycle: wave once (3.0s) -> awake doing actions (45.0s) -> yawn (3.2s) -> sleep continuously until tapped
     const gb = govBehaviorRef?.current;
-    const isGovActive = Boolean(gb && gb.blend > 0.12) && s.phase !== 'sleep' && s.phase !== 'yawn';
+    const isGovActive = Boolean(gb && gb.blend > 0.12) && s.phase === 'awake';
 
     const WAVE_DURATION = 3.0;
     const YAWN_DURATION = 3.2;
@@ -409,7 +409,13 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       s.phase = 'awake';
       s.phaseTime = 0;
       s.nextBlinkTime = t + 0.8;
-    } else if (!isGovActive && s.phase === 'awake' && !isHovered && s.phaseTime >= s.awakeDuration) {
+    } else if (
+      s.phase === 'awake' &&
+      !isHovered &&
+      s.phaseTime >= s.awakeDuration &&
+      !s.prevFullTurnAxis &&
+      !(gb?.isHopping)
+    ) {
       s.phase = 'yawn';
       s.phaseTime = 0;
       s.idleAction = null;
@@ -420,9 +426,13 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
       s.phaseTime = 0;
     }
 
+    if (gb) {
+      gb.isResting = s.phase === 'yawn' || s.phase === 'sleep';
+    }
+
     // Show Zzz as soon as Dot finishes exhaling into snooze (last 25% of yawn) and throughout sleep
     const yawnProgress = s.phase === 'yawn' ? Math.min(1, s.phaseTime / YAWN_DURATION) : 0;
-    const isSleepingNow = !isGovActive && (s.phase === 'sleep' || (s.phase === 'yawn' && yawnProgress > 0.78));
+    const isSleepingNow = s.phase === 'sleep' || (s.phase === 'yawn' && yawnProgress > 0.78);
     if (s.reportedSleeping !== isSleepingNow) {
       s.reportedSleeping = isSleepingNow;
       if (onSleepChange) onSleepChange(isSleepingNow);
@@ -897,6 +907,7 @@ export default function DotCharacterButton({ onClick }) {
   const govBehaviorRef = useRef({
     blend: 0,
     isHopping: false,
+    isResting: false,
     hopT: 0,
     funnyAction: pickRandomFunnyAction(),
     actionT: 0,
@@ -910,9 +921,10 @@ export default function DotCharacterButton({ onClick }) {
   };
 
   const handleDotClick = (e) => {
-    if (isSleepingRef.current) {
+    if (isSleepingRef.current || govBehaviorRef.current.isResting) {
       e.preventDefault();
       wakeSignalRef.current += 1;
+      govBehaviorRef.current.isResting = false;
       isSleepingRef.current = false;
       setIsSleeping(false);
       return;
@@ -959,7 +971,7 @@ export default function DotCharacterButton({ onClick }) {
       let govY = restY;
 
       const govEl = document.getElementById('gov-wordmark-canvas');
-      if (govEl && !reducedMotion && !isSleepingRef.current) {
+      if (govEl && !reducedMotion && (!govBehaviorRef.current.isResting || blend > 0.05)) {
         const rect = govEl.getBoundingClientRect();
         if (rect.width > 40 && rect.top < winH * 0.85 && rect.bottom > 10) {
           nearGov = true;
@@ -974,7 +986,7 @@ export default function DotCharacterButton({ onClick }) {
 
           const letterFracs = [spots.gx, spots.ox, spots.vx];
           const topFracs = [spots.gTop ?? 0.16, spots.oTop ?? 0.16, spots.vTop ?? 0.16];
-          if (blend > 0.90) {
+          if (blend > 0.90 && !govBehaviorRef.current.isResting) {
             seqTime += dt;
           }
 
