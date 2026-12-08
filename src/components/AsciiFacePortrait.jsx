@@ -106,6 +106,11 @@ function buildPortraitCells(img, width, height) {
       cells.push({
         x: (col + 0.5) * cellW,
         y: (row + 0.5) * cellH,
+        dx: 0,
+        dy: 0,
+        vx: 0,
+        vy: 0,
+        swirlSign: Math.random() > 0.5 ? 1 : -1,
         nx,
         ny,
         tier: bucket,
@@ -142,6 +147,17 @@ export default function AsciiFacePortrait() {
     let rafId = null;
     let isVisible = false;
     let loadedImg = null;
+    let hasActiveDisplacement = false;
+    const pointer = {
+      active: false,
+      dragging: false,
+      x: -9999,
+      y: -9999,
+      prevX: -9999,
+      prevY: -9999,
+      vx: 0,
+      vy: 0,
+    };
 
     const rebuild = () => {
       if (!loadedImg) return;
@@ -175,7 +191,7 @@ export default function AsciiFacePortrait() {
         return;
       }
 
-      if (!reducedMotion && now - lastDrawTime < 32) {
+      if (!reducedMotion && !pointer.active && !hasActiveDisplacement && now - lastDrawTime < 32) {
         rafId = requestAnimationFrame(renderFrame);
         return;
       }
@@ -187,6 +203,16 @@ export default function AsciiFacePortrait() {
       ctx.textBaseline = 'middle';
 
       const buckets = [[], [], [], []];
+      const radius = pointer.dragging ? 148 : 84;
+      const radiusSq = radius * radius;
+      const forceScale = pointer.dragging ? 14.5 : 6.2;
+      const springK = pointer.dragging ? 0.16 : 0.28;
+      const damping = pointer.dragging ? 0.74 : 0.68;
+
+      pointer.vx *= 0.65;
+      pointer.vy *= 0.65;
+
+      let stillDisplaced = false;
 
       for (let i = 0; i < cells.length; i++) {
         const cell = cells[i];
@@ -196,8 +222,57 @@ export default function AsciiFacePortrait() {
           cell.nextFlip = now + cell.period * (0.65 + Math.random() * 0.7);
         }
 
+        if (!reducedMotion && pointer.active) {
+          const pdx = cell.x + cell.dx - pointer.x;
+          const pdy = cell.y + cell.dy - pointer.y;
+          const distSq = pdx * pdx + pdy * pdy;
+
+          if (distSq < radiusSq) {
+            const dist = Math.sqrt(distSq) || 0.001;
+            const falloff = 1 - dist / radius;
+            const strength = falloff * falloff * forceScale;
+            const nx = pdx / dist;
+            const ny = pdy / dist;
+            const tx = -ny * cell.swirlSign;
+            const ty = nx * cell.swirlSign;
+            const swirlFactor = pointer.dragging ? 0.52 : 0.28;
+            const dragVelFactor = pointer.dragging ? 0.55 : 0.32;
+
+            cell.vx += nx * strength + tx * strength * swirlFactor + pointer.vx * falloff * dragVelFactor;
+            cell.vy += ny * strength + ty * strength * swirlFactor + pointer.vy * falloff * dragVelFactor;
+          }
+        }
+
+        if (
+          cell.dx !== 0 ||
+          cell.dy !== 0 ||
+          cell.vx !== 0 ||
+          cell.vy !== 0
+        ) {
+          cell.vx = (cell.vx - cell.dx * springK) * damping;
+          cell.vy = (cell.vy - cell.dy * springK) * damping;
+          cell.dx += cell.vx;
+          cell.dy += cell.vy;
+
+          if (
+            Math.abs(cell.dx) < 0.08 &&
+            Math.abs(cell.dy) < 0.08 &&
+            Math.abs(cell.vx) < 0.05 &&
+            Math.abs(cell.vy) < 0.05
+          ) {
+            cell.dx = 0;
+            cell.dy = 0;
+            cell.vx = 0;
+            cell.vy = 0;
+          } else {
+            stillDisplaced = true;
+          }
+        }
+
         buckets[cell.bucket].push(cell);
       }
+
+      hasActiveDisplacement = stillDisplaced;
 
       const bucketColors = ['#0055FF', '#0D78FF', '#2494FF', '#58B4FF'];
       const bucketAlphas = [0.60, 0.80, 0.94, 1.0];
@@ -209,7 +284,7 @@ export default function AsciiFacePortrait() {
         ctx.globalAlpha = bucketAlphas[b];
         for (let j = 0; j < list.length; j++) {
           const c = list[j];
-          ctx.fillText(c.ch, c.x, c.y);
+          ctx.fillText(c.ch, c.x + c.dx, c.y + c.dy);
         }
       }
 
@@ -260,19 +335,86 @@ export default function AsciiFacePortrait() {
     );
     intersectionObserver.observe(canvas);
 
+    const updatePointerCoords = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const nextX = e.clientX - rect.left;
+      const nextY = e.clientY - rect.top;
+      if (pointer.prevX > -9000) {
+        pointer.vx = Math.max(-28, Math.min(28, nextX - pointer.prevX));
+        pointer.vy = Math.max(-28, Math.min(28, nextY - pointer.prevY));
+      }
+      pointer.prevX = nextX;
+      pointer.prevY = nextY;
+      pointer.x = nextX;
+      pointer.y = nextY;
+    };
+
+    const onPointerEnter = (e) => {
+      pointer.active = true;
+      pointer.prevX = -9999;
+      pointer.prevY = -9999;
+      updatePointerCoords(e);
+      startLoop();
+    };
+
+    const onPointerMove = (e) => {
+      pointer.active = true;
+      updatePointerCoords(e);
+      startLoop();
+    };
+
+    const onPointerDown = (e) => {
+      pointer.active = true;
+      pointer.dragging = true;
+      pointer.prevX = -9999;
+      pointer.prevY = -9999;
+      updatePointerCoords(e);
+      startLoop();
+    };
+
+    const onPointerUp = () => {
+      pointer.dragging = false;
+      pointer.vx = 0;
+      pointer.vy = 0;
+    };
+
+    const onPointerLeave = () => {
+      pointer.active = false;
+      pointer.dragging = false;
+      pointer.x = -9999;
+      pointer.y = -9999;
+      pointer.prevX = -9999;
+      pointer.prevY = -9999;
+      pointer.vx = 0;
+      pointer.vy = 0;
+    };
+
+    canvas.addEventListener('pointerenter', onPointerEnter, { passive: true });
+    canvas.addEventListener('pointermove', onPointerMove, { passive: true });
+    canvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointerleave', onPointerLeave);
+    canvas.addEventListener('pointercancel', onPointerLeave);
+
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      canvas.removeEventListener('pointerenter', onPointerEnter);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener('pointercancel', onPointerLeave);
     };
   }, []);
 
   return (
-    <div className="relative w-full flex justify-center items-end overflow-hidden pointer-events-none">
+    <div className="relative w-full flex justify-center items-end overflow-hidden pointer-events-auto">
       <canvas
         ref={canvasRef}
-        aria-label="Electric Blue ASCII Glyph Portrait of Govardhan"
-        className="w-[96vw] max-w-[440px] sm:max-w-[540px] md:max-w-[620px] lg:max-w-[660px] aspect-square block select-none"
+        aria-label="Interactive Electric Blue ASCII Glyph Portrait of Govardhan — hover or drag to distort and spread"
+        className="w-[96vw] max-w-[440px] sm:max-w-[540px] md:max-w-[620px] lg:max-w-[660px] aspect-square block select-none cursor-grab active:cursor-grabbing touch-pan-y"
       />
     </div>
   );
