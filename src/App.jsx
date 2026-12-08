@@ -14,6 +14,7 @@ const loadSkillsCapsules = () => import('./components/SkillsCapsulesSection');
 const loadGitHubParticle = () => import('./components/GitHubParticleSection');
 const loadNextIdea = () => import('./components/NextIdeaSection');
 const loadBlueRise = () => import('./components/BlueRiseSection');
+const loadSilverHound = () => import('./components/SilverHoundSection');
 const loadVoiceChatWidget = () => import('./components/VoiceChatWidget');
 
 const AudioSynthesizerSection = lazy(loadAudioSynthesizer);
@@ -23,6 +24,7 @@ const SkillsCapsulesSection = lazy(loadSkillsCapsules);
 const GitHubParticleSection = lazy(loadGitHubParticle);
 const NextIdeaSection = lazy(loadNextIdea);
 const BlueRiseSection = lazy(loadBlueRise);
+const SilverHoundSection = lazy(loadSilverHound);
 const VoiceChatWidget = lazy(loadVoiceChatWidget);
 
 export default function App() {
@@ -31,6 +33,7 @@ export default function App() {
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
   const [isHeaderDocked, setIsHeaderDocked] = useState(false);
   const [canMount3D, setCanMount3D] = useState(false);
+  const [showBlueAsciiMode, setShowBlueAsciiMode] = useState(true);
 
   const handleHeroReveal = useCallback(() => {
     setIsHeroRevealed(true);
@@ -128,6 +131,7 @@ export default function App() {
       loadGitHubParticle();
       loadNextIdea();
       loadBlueRise();
+      loadSilverHound();
     };
 
     const idleId =
@@ -243,15 +247,26 @@ export default function App() {
 
         {/* 8. White Section: Rolling Pan-Up/Down Headline & Next Element */}
         <Suspense fallback={<div className="w-full h-[245vh] bg-white" />}>
-          <NextIdeaSection />
+          <NextIdeaSection
+            showBlueAsciiMode={showBlueAsciiMode}
+            onToggleBlueAsciiMode={() => setShowBlueAsciiMode((prev) => !prev)}
+          />
         </Suspense>
 
-        {/* 9. Rising Blue U-Shape Blending into Black Footer Section */}
-        <div className="cv-auto">
-          <Suspense fallback={<div className="w-full min-h-[760px] bg-black" />}>
-            <BlueRiseSection />
-          </Suspense>
-        </div>
+        {/* 9. Conditional Ending Section: Blue Rise + ASCII Portrait (ON) vs Silver Hound Film-Grain Portrait (OFF) */}
+        {showBlueAsciiMode ? (
+          <div className="cv-auto">
+            <Suspense fallback={<div className="w-full min-h-[760px] bg-black" />}>
+              <BlueRiseSection />
+            </Suspense>
+          </div>
+        ) : (
+          <div className="relative z-30 bg-white">
+            <Suspense fallback={<div className="w-full min-h-[700px] bg-white" />}>
+              <SilverHoundSection />
+            </Suspense>
+          </div>
+        )}
       </main>
 
       {/* Floating Voice & Chat AI Agent (Dot) */}

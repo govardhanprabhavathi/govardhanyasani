@@ -1,15 +1,113 @@
 import React, { useEffect, useRef } from 'react';
 
+// Exact cyan palette & grainy shimmer pipeline from grainy-blobs.js
+const CYAN_PALETTE = {
+  deep: [0.04, 0.03, 0.24],
+  mid: [0.02, 0.34, 0.96],
+  bright: [0.0, 0.86, 1.0],
+  core: [0.85, 0.98, 1.0],
+};
+
+const VERTEX_SHADER_SRC = `
+  attribute vec2 aPosition;
+  varying vec2 vUv;
+  void main() {
+    vUv = aPosition * 0.5 + 0.5;
+    gl_Position = vec4(aPosition, 0.0, 1.0);
+  }
+`;
+
+const FRAGMENT_SHADER_SRC = `
+  precision highp float;
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uTime;
+  uniform sampler2D uTextTex;
+  uniform vec2 uPointer;
+  uniform float uHover;
+  uniform vec3 uDeep;
+  uniform vec3 uMid;
+  uniform vec3 uBright;
+  uniform vec3 uCore;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+      mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  void main() {
+    float aspect = uResolution.x / max(1.0, uResolution.y);
+    vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
+    vec2 cursorP = (uPointer - 0.5) * vec2(aspect, 1.0);
+    float t = uTime * 0.78;
+
+    float cursorDist = length(p - cursorP);
+    float hoverSpot = exp(-cursorDist * cursorDist * 4.2) * uHover;
+
+    // Crisp flame-free GOV silhouette mask
+    float textMask = texture2D(uTextTex, vUv).a;
+
+    // Flowing organic grainy shimmer waves purely inside the GOV letterforms
+    float n1 = noise(p * 3.8 + vec2(t * 0.52, -t * 0.44));
+    float n2 = noise(p * 6.8 - vec2(t * 0.68, t * 0.36));
+    float wave = 0.5 + 0.5 * sin(p.x * 4.2 - p.y * 3.1 + t * 1.25 + n1 * 3.4);
+    float shimmerEnergy = 0.36 + 0.38 * wave + 0.26 * n2 + hoverSpot * 0.65;
+
+    float energy = clamp(textMask * shimmerEnergy, 0.0, 1.0);
+
+    // Exact grainy-blobs.js stipple dithering & sparkle shimmer pipeline
+    float stipple = hash12(floor(gl_FragCoord.xy));
+    float slowField = noise(p * 4.4 + vec2(t * 0.55, -t * 0.42));
+    float sparklePhase = 0.5 + 0.5 * sin(uTime * 2.8 + slowField * 6.2831 + stipple * 6.2831);
+    float shimmerLift = (sparklePhase - 0.46) * (0.15 + 0.08 * uHover) * smoothstep(0.08, 0.78, energy);
+    float boosted = clamp(energy + shimmerLift, 0.0, 1.0);
+    float dither = smoothstep(stipple - 0.16, stipple + 0.16, boosted * 1.08);
+    float coreSmooth = smoothstep(0.70, 0.99, boosted);
+    float lum = clamp(mix(dither * boosted * 1.15, boosted, 0.24 * coreSmooth), 0.0, 1.0);
+
+    vec3 col = mix(uDeep, uMid, smoothstep(0.06, 0.46, lum));
+    col = mix(col, uBright, smoothstep(0.46, 0.84, lum));
+    col = mix(col, uCore, smoothstep(0.84, 0.99, clamp(lum * 0.78 + textMask * 0.22, 0.0, 1.0)));
+
+    float alpha = clamp(smoothstep(0.02, 0.32, lum) * textMask * 0.98, 0.0, 1.0);
+    gl_FragColor = vec4(col * alpha, alpha);
+  }
+`;
+
+function compileShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
 function buildGovMaskCanvas(width, height) {
   const off = document.createElement('canvas');
   off.width = Math.max(256, Math.round(width));
   off.height = Math.max(128, Math.round(height));
-  const ctx = off.getContext('2d', { willReadFrequently: true });
+  const ctx = off.getContext('2d');
   if (!ctx) return off;
 
   ctx.clearRect(0, 0, off.width, off.height);
 
-  // Monumental Unbounded 900 geometric display typography centered horizontally & vertically
+  // Monumental Unbounded 900 geometric display typography centered vertically
   const targetWidth = off.width * 0.74;
   let fontSize = Math.round(off.height * 0.66);
   ctx.font = `900 ${fontSize}px "Unbounded", "Inter", sans-serif`;
@@ -94,51 +192,6 @@ function buildGovMaskCanvas(width, height) {
   return off;
 }
 
-function buildGrainOverlayTile() {
-  const size = 128;
-  const tile = document.createElement('canvas');
-  tile.width = size;
-  tile.height = size;
-  const tCtx = tile.getContext('2d');
-  if (!tCtx) return tile;
-
-  const imgData = tCtx.createImageData(size, size);
-  const data = imgData.data;
-  let seed = 48271;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-
-  for (let i = 0; i < data.length; i += 4) {
-    const r = rand();
-    if (r < 0.28) {
-      // Crisp deep shadow grain pixel
-      data[i] = 4;
-      data[i + 1] = 10;
-      data[i + 2] = 56;
-      data[i + 3] = Math.round(145 + rand() * 85);
-    } else if (r > 0.80) {
-      // Crisp bright icy/white stipple sparkle pixel
-      data[i] = 225;
-      data[i + 1] = 250;
-      data[i + 2] = 255;
-      data[i + 3] = Math.round(115 + rand() * 115);
-    } else if (r > 0.60) {
-      // Electric cyan grain pixel
-      data[i] = 0;
-      data[i + 1] = 212;
-      data[i + 2] = 255;
-      data[i + 3] = Math.round(70 + rand() * 80);
-    } else {
-      data[i + 3] = 0;
-    }
-  }
-
-  tCtx.putImageData(imgData, 0, 0);
-  return tile;
-}
-
 export default function FlamingGovText() {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -148,22 +201,58 @@ export default function FlamingGovText() {
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const gl = canvas.getContext('webgl', {
+      alpha: true,
+      antialias: false,
+      premultipliedAlpha: true,
+    });
+    if (!gl) return;
+
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC);
+    if (!vs || !fs) return;
+
+    const program = gl.createProgram();
+    if (!program) return;
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+
+    const aPosition = gl.getAttribLocation(program, 'aPosition');
+    gl.enableVertexAttribArray(aPosition);
+    gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0);
+
+    const textTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, textTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    const uResolution = gl.getUniformLocation(program, 'uResolution');
+    const uTime = gl.getUniformLocation(program, 'uTime');
+    const uTextTex = gl.getUniformLocation(program, 'uTextTex');
+    const uPointer = gl.getUniformLocation(program, 'uPointer');
+    const uHover = gl.getUniformLocation(program, 'uHover');
+    const uDeep = gl.getUniformLocation(program, 'uDeep');
+    const uMid = gl.getUniformLocation(program, 'uMid');
+    const uBright = gl.getUniformLocation(program, 'uBright');
+    const uCore = gl.getUniformLocation(program, 'uCore');
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const grainTile = buildGrainOverlayTile();
-    let grainPattern = ctx.createPattern(grainTile, 'repeat');
-
-    let cssW = 624;
-    let cssH = 195;
-    let dpr = 1;
-    let maskCanvas = null;
     let rafId = null;
     let isVisible = false;
-    let lastDrawTime = -100;
     const startTime = performance.now();
-
     let targetPtrX = 0.5;
     let targetPtrY = 0.5;
     let curPtrX = 0.5;
@@ -173,118 +262,50 @@ export default function FlamingGovText() {
 
     const syncTextureAndSize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cssW = Math.max(240, Math.round(rect.width));
-      cssH = Math.max(105, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(240, Math.round(rect.width));
+      const cssH = Math.max(110, Math.round(rect.height));
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      grainPattern = ctx.createPattern(grainTile, 'repeat');
 
-      maskCanvas = buildGovMaskCanvas(canvas.width, canvas.height);
+      const maskCanvas = buildGovMaskCanvas(cssW * 1.5, cssH * 1.5);
       if (maskCanvas._govSpots) {
         canvas.dataset.govSpots = JSON.stringify(maskCanvas._govSpots);
       }
+      gl.bindTexture(gl.TEXTURE_2D, textTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
     };
 
     const drawFrame = (now) => {
-      if (!maskCanvas) return;
-
-      if (!reducedMotion && now - lastDrawTime < 28) {
-        rafId = requestAnimationFrame(drawFrame);
-        return;
-      }
-      lastDrawTime = now;
-
-      const t = reducedMotion ? 1.8 : (now - startTime) * 0.001;
+      if (gl.isContextLost()) return;
       curPtrX += (targetPtrX - curPtrX) * 0.085;
       curPtrY += (targetPtrY - curPtrY) * 0.085;
       curHover += (targetHover - curHover) * 0.085;
 
-      ctx.save();
-      ctx.clearRect(0, 0, cssW, cssH);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(program);
 
-      // 1. Paint flowing deep-blue -> electric-blue -> icy-cyan blobs across canvas
-      const baseGrad = ctx.createLinearGradient(0, 0, cssW, cssH);
-      baseGrad.addColorStop(0, '#07124A');
-      baseGrad.addColorStop(0.5, '#054BE6');
-      baseGrad.addColorStop(1, '#081858');
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssW, cssH);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, textTex);
+      gl.uniform1i(uTextTex, 0);
+      gl.uniform2f(uResolution, canvas.width, canvas.height);
+      gl.uniform1f(uTime, reducedMotion ? 1.8 : (now - startTime) * 0.001);
+      gl.uniform2f(uPointer, curPtrX, curPtrY);
+      gl.uniform1f(uHover, curHover);
+      gl.uniform3fv(uDeep, CYAN_PALETTE.deep);
+      gl.uniform3fv(uMid, CYAN_PALETTE.mid);
+      gl.uniform3fv(uBright, CYAN_PALETTE.bright);
+      gl.uniform3fv(uCore, CYAN_PALETTE.core);
 
-      const blobs = [
-        {
-          x: cssW * (0.24 + 0.16 * Math.sin(t * 0.72)),
-          y: cssH * (0.48 + 0.26 * Math.cos(t * 0.61)),
-          r: cssW * 0.34,
-          c0: 'rgba(217, 250, 255, 0.96)',
-          c1: 'rgba(0, 218, 255, 0.80)',
-          c2: 'rgba(5, 87, 245, 0)',
-        },
-        {
-          x: cssW * (0.56 + 0.18 * Math.cos(t * 0.58 + 1.4)),
-          y: cssH * (0.52 + 0.24 * Math.sin(t * 0.81 + 0.8)),
-          r: cssW * 0.32,
-          c0: 'rgba(180, 245, 255, 0.92)',
-          c1: 'rgba(0, 174, 255, 0.78)',
-          c2: 'rgba(10, 20, 90, 0)',
-        },
-        {
-          x: cssW * (0.80 + 0.12 * Math.sin(t * 0.66 + 2.6)),
-          y: cssH * (0.45 + 0.28 * Math.cos(t * 0.54 + 2.0)),
-          r: cssW * 0.28,
-          c0: 'rgba(225, 252, 255, 0.94)',
-          c1: 'rgba(20, 185, 255, 0.72)',
-          c2: 'rgba(5, 65, 210, 0)',
-        },
-      ];
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
 
-      for (let i = 0; i < blobs.length; i++) {
-        const b = blobs[i];
-        const rg = ctx.createRadialGradient(b.x, b.y, b.r * 0.05, b.x, b.y, b.r);
-        rg.addColorStop(0, b.c0);
-        rg.addColorStop(0.42, b.c1);
-        rg.addColorStop(1, b.c2);
-        ctx.fillStyle = rg;
-        ctx.fillRect(0, 0, cssW, cssH);
-      }
-
-      if (curHover > 0.02) {
-        const hx = curPtrX * cssW;
-        const hy = curPtrY * cssH;
-        const hr = cssW * 0.22;
-        const hg = ctx.createRadialGradient(hx, hy, 2, hx, hy, hr);
-        hg.addColorStop(0, `rgba(235, 254, 255, ${(0.9 * curHover).toFixed(3)})`);
-        hg.addColorStop(0.5, `rgba(0, 215, 255, ${(0.55 * curHover).toFixed(3)})`);
-        hg.addColorStop(1, 'rgba(0, 102, 255, 0)');
-        ctx.fillStyle = hg;
-        ctx.fillRect(0, 0, cssW, cssH);
-      }
-
-      // 2. Overlay organic multi-layer shifting stipple grain inside GOV
-      if (grainPattern) {
-        ctx.save();
-        ctx.globalAlpha = 0.85;
-        ctx.translate(Math.sin(t * 2.1) * 24, Math.cos(t * 1.7) * 24);
-        ctx.fillStyle = grainPattern;
-        ctx.fillRect(-32, -32, cssW + 64, cssH + 64);
-        ctx.restore();
-
-        ctx.save();
-        ctx.globalAlpha = 0.55;
-        ctx.translate(Math.cos(t * 2.8) * 18, Math.sin(t * 2.4) * 18);
-        ctx.fillStyle = grainPattern;
-        ctx.fillRect(-32, -32, cssW + 64, cssH + 64);
-        ctx.restore();
-      }
-
-      // 3. Crisp destination-in mask keeps everything 100% locked inside "GOV" letterforms
-      ctx.globalCompositeOperation = 'destination-in';
-      ctx.drawImage(maskCanvas, 0, 0, cssW, cssH);
-      ctx.restore();
-
+    const tick = (now) => {
+      drawFrame(now);
       if (isVisible && !reducedMotion) {
-        rafId = requestAnimationFrame(drawFrame);
+        rafId = requestAnimationFrame(tick);
       } else {
         rafId = null;
       }
@@ -292,18 +313,18 @@ export default function FlamingGovText() {
 
     const startLoop = () => {
       if (rafId === null && isVisible && !reducedMotion) {
-        rafId = requestAnimationFrame(drawFrame);
+        rafId = requestAnimationFrame(tick);
       }
     };
 
     syncTextureAndSize();
-    drawFrame(performance.now());
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         syncTextureAndSize();
         drawFrame(performance.now());
       });
     }
+    drawFrame(performance.now());
 
     const resizeObserver = new ResizeObserver(() => {
       syncTextureAndSize();
@@ -330,7 +351,7 @@ export default function FlamingGovText() {
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       targetPtrX = (e.clientX - rect.left) / rect.width;
-      targetPtrY = (e.clientY - rect.top) / rect.height;
+      targetPtrY = 1 - (e.clientY - rect.top) / rect.height;
       targetHover = 1;
     };
     const onPointerLeave = () => {
@@ -346,6 +367,11 @@ export default function FlamingGovText() {
       intersectionObserver.disconnect();
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
+      gl.deleteTexture(textTex);
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
     };
   }, []);
 

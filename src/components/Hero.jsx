@@ -1,42 +1,29 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import HeroMob from '../Hero_Mob.png';
 import HeroDeskW from '../Hero_Desk_W.png';
 import HeroDeskUW from '../Hero_Desk_UW.png';
+import RollingTicker from './RollingTicker';
 
 /**
  * Editorial Monochrome Hero Section
  * 
  * - Pure continuous document scroll (No sticky sliding overlay)
  * - Responsive Background Photography (Mob, Wide Desktop, Ultrawide)
- * - Slows/pauses ambient CSS waves automatically when scrolled offscreen
+ * - Fixed Stationary 1-Unit Double Grid Lines (Slowly fades out as scroll starts)
+ * - Top Rolling Blue Container with White Marquee Text
  */
 export default function Hero({ isRevealed }) {
-  const sectionRef = useRef(null);
-  const [isInView, setIsInView] = useState(true);
   const { scrollY } = useScroll();
 
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.01 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  // Grid lines fade out smoothly on scroll start (0px -> 220px)
+  const gridOpacity = useTransform(scrollY, [0, 220], [1, 0]);
 
   // Background image slight fade on scroll
   const bgOpacity = useTransform(scrollY, [0, 450], [1, 0.3]);
 
   return (
-    <section
-      ref={sectionRef}
-      className={`relative w-full h-screen h-[100dvh] overflow-hidden bg-black select-none font-inter text-white flex items-center justify-center ${
-        isInView ? '' : 'hero-offscreen'
-      }`}
-    >
+    <section className="relative w-full h-screen h-[100dvh] overflow-hidden bg-black select-none font-inter text-white flex items-center justify-center">
       
       {/* 1. Responsive Background Photography with Dedicated GPU Layer */}
       <motion.div 
@@ -80,9 +67,9 @@ export default function Hero({ isRevealed }) {
         style={{ transform: 'translate3d(0, 0, 0)', backfaceVisibility: 'hidden' }}
       >
         <div 
-          className="absolute bottom-0 left-0 right-0 h-36 md:h-32 pointer-events-none"
+          className="absolute bottom-0 left-0 right-0 h-24 md:h-20 pointer-events-none"
           style={{
-            background: 'linear-gradient(to top, #000000 0%, rgba(0,0,0,0.88) 26%, rgba(0,0,0,0.48) 60%, rgba(0,0,0,0.14) 84%, transparent 100%)'
+            background: 'linear-gradient(to top, #000000 0%, rgba(0,0,0,0.65) 40%, transparent 100%)'
           }}
         />
         <div className="black-orb black-orb-1" />

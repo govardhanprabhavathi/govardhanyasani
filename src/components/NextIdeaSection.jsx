@@ -26,7 +26,10 @@ function buildUPath(sideY, valleyY) {
   return `M -240 ${sideY.toFixed(1)} L 0 ${sideY.toFixed(1)} C 190 ${shoulderY.toFixed(1)}, 320 ${valleyY.toFixed(1)}, 720 ${valleyY.toFixed(1)} C 1120 ${valleyY.toFixed(1)}, 1250 ${shoulderY.toFixed(1)}, 1440 ${sideY.toFixed(1)} L 1680 ${sideY.toFixed(1)} L 1680 680 L -240 680 Z`;
 }
 
-export default function NextIdeaSection() {
+export default function NextIdeaSection({
+  showBlueAsciiMode = true,
+  onToggleBlueAsciiMode,
+}) {
   const sectionRef = useRef(null);
   const lineRef = useRef(null);
   const charRefs = useRef([]);
@@ -132,29 +135,33 @@ export default function NextIdeaSection() {
         iconEl.style.transform = `translate3d(0, ${popY.toFixed(2)}px, 0) scale(${popScale.toFixed(4)}) rotate(${item.rotate}deg)`;
       }
 
-      // Phase 3 (0.70 -> 0.98): Electric blue U-shape rises smoothly from the bottom sides, blending into black
-      const uRaw = clamp01((p - 0.70) / 0.28);
-      const uEase = easeOutCubic(uRaw);
-      const sideY = 560 - uEase * 500;   // rises smoothly to 60 on left & right sides
-      const valleyY = 580 - uEase * 225; // smoothly settles around 355 in center, leaving generous room for dense gradual black fade
-
+      // Phase 3 (0.70 -> 0.98): Electric blue U-shape rises smoothly from the bottom sides when toggle is ON
       if (blueWaveWrapRef.current) {
-        blueWaveWrapRef.current.style.opacity = clamp01(uRaw * 2.2).toFixed(3);
-      }
-      if (blueAuraPathRef.current) {
-        blueAuraPathRef.current.setAttribute('d', buildUPath(sideY - 28, valleyY - 24));
-      }
-      if (blueMainPathRef.current) {
-        blueMainPathRef.current.setAttribute('d', buildUPath(sideY, valleyY));
-      }
-      if (blueDeepPathRef.current) {
-        blueDeepPathRef.current.setAttribute('d', buildUPath(sideY + 75, valleyY + 55));
+        if (!showBlueAsciiMode) {
+          blueWaveWrapRef.current.style.opacity = '0';
+        } else {
+          const uRaw = clamp01((p - 0.70) / 0.28);
+          const uEase = easeOutCubic(uRaw);
+          const sideY = 560 - uEase * 500;   // rises smoothly to 60 on left & right sides
+          const valleyY = 580 - uEase * 225; // smoothly settles around 355 in center, leaving generous room for dense gradual black fade
+
+          blueWaveWrapRef.current.style.opacity = clamp01(uRaw * 2.2).toFixed(3);
+          if (blueAuraPathRef.current) {
+            blueAuraPathRef.current.setAttribute('d', buildUPath(sideY - 28, valleyY - 24));
+          }
+          if (blueMainPathRef.current) {
+            blueMainPathRef.current.setAttribute('d', buildUPath(sideY, valleyY));
+          }
+          if (blueDeepPathRef.current) {
+            blueDeepPathRef.current.setAttribute('d', buildUPath(sideY + 75, valleyY + 55));
+          }
+        }
       }
     };
 
     applyProgress(smoothProgress.get());
     return smoothProgress.on('change', applyProgress);
-  }, [smoothProgress]);
+  }, [smoothProgress, showBlueAsciiMode]);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(email);
@@ -166,7 +173,7 @@ export default function NextIdeaSection() {
     <section
       ref={sectionRef}
       id="next-idea"
-      className="relative w-full h-[245vh] bg-white text-black font-inter select-none -mt-1 sm:-mt-2 z-20"
+      className={`relative w-full ${showBlueAsciiMode ? 'h-[245vh]' : 'h-[155vh]'} bg-white text-black font-inter select-none -mt-1 sm:-mt-2 z-20`}
     >
       <div className="sticky top-0 w-full h-screen h-[100dvh] flex flex-col items-center justify-center overflow-hidden px-2 sm:px-4">
         {/* Pure Monochrome Black Tool/Tech Logos Popping Across White Space (No Backgrounds) */}
@@ -262,16 +269,38 @@ export default function NextIdeaSection() {
                 <span>LinkedIn</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
+
+              {/* Small Toggle Pill Beside LinkedIn: ON = Blue Rise & ASCII Art, OFF = Alternate Section */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showBlueAsciiMode}
+                aria-label={showBlueAsciiMode ? 'Switch next section to alternate view' : 'Switch next section to blue rise and ASCII art view'}
+                title={showBlueAsciiMode ? 'Blue Rise & ASCII Art: ON' : 'Blue Rise & ASCII Art: OFF'}
+                onClick={onToggleBlueAsciiMode}
+                className={`relative inline-flex items-center shrink-0 w-12 h-[34px] sm:w-14 sm:h-[40px] rounded-full p-1 transition-colors duration-300 cursor-pointer border ${
+                  showBlueAsciiMode
+                    ? 'bg-[#0055FF] border-[#0055FF] shadow-[0_4px_14px_rgba(0,85,255,0.32)]'
+                    : 'bg-zinc-200 border-black/10 hover:bg-zinc-300'
+                }`}
+              >
+                <span
+                  className={`inline-block w-[24px] h-[24px] sm:w-[30px] sm:h-[30px] rounded-full bg-white shadow-sm transition-transform duration-300 ease-out ${
+                    showBlueAsciiMode ? 'translate-x-[14px] sm:translate-x-[16px]' : 'translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Phase 3: Feather-Soft Electric Blue U-Shape Rising from Bottom Edges & Blending into Black */}
-        <div
-          ref={blueWaveWrapRef}
-          style={{ opacity: 0 }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[52vh] sm:h-[58vh] z-[5] overflow-hidden"
-        >
+        {/* Phase 3: Feather-Soft Electric Blue U-Shape Rising from Bottom Edges & Blending into Black (Only when ON) */}
+        {showBlueAsciiMode && (
+          <div
+            ref={blueWaveWrapRef}
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[52vh] sm:h-[58vh] z-[5] overflow-hidden"
+          >
           <svg
             viewBox="0 0 1440 520"
             preserveAspectRatio="none"
@@ -344,6 +373,7 @@ export default function NextIdeaSection() {
             }}
           />
         </div>
+        )}
       </div>
     </section>
   );
