@@ -101,7 +101,8 @@ html {
 .black-orb {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.72) 32%, rgba(0, 0, 0, 0.34) 60%, rgba(0, 0, 0, 0.08) 82%, transparent 100%);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.68) 38%, rgba(0, 0, 0, 0.28) 68%, rgba(0, 0, 0, 0.06) 86%, transparent 100%);
+  filter: blur(20px);
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   will-change: transform;
@@ -169,8 +170,9 @@ html {
 /* Desktop & Laptop (>= 768px): Reduced height, lower position, gentle fade strength */
 @media (min-width: 768px) {
   .black-orb {
-    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.54) 34%, rgba(0, 0, 0, 0.20) 62%, rgba(0, 0, 0, 0.04) 84%, transparent 100%);
-    opacity: 0.85;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.52) 40%, rgba(0, 0, 0, 0.18) 70%, rgba(0, 0, 0, 0.03) 88%, transparent 100%);
+    filter: blur(18px);
+    opacity: 0.88;
   }
   
   .black-orb-1 {

@@ -80,9 +80,9 @@ export default function Hero({ isRevealed }) {
         style={{ transform: 'translate3d(0, 0, 0)', backfaceVisibility: 'hidden' }}
       >
         <div 
-          className="absolute bottom-0 left-0 right-0 h-24 md:h-20 pointer-events-none"
+          className="absolute bottom-0 left-0 right-0 h-36 md:h-32 pointer-events-none"
           style={{
-            background: 'linear-gradient(to top, #000000 0%, rgba(0,0,0,0.65) 40%, transparent 100%)'
+            background: 'linear-gradient(to top, #000000 0%, rgba(0,0,0,0.88) 26%, rgba(0,0,0,0.48) 60%, rgba(0,0,0,0.14) 84%, transparent 100%)'
           }}
         />
         <div className="black-orb black-orb-1" />
