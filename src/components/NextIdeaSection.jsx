@@ -83,7 +83,7 @@ export default function NextIdeaSection() {
         const offsetPx = dir * 72 * (1 - charEase);
 
         el.style.transform = `translate3d(0, ${offsetPx.toFixed(2)}px, 0)`;
-        el.style.opacity = charEase.toFixed(3);
+        el.style.opacity = Math.pow(charEase, 1.35).toFixed(3);
 
         // Shimmer electric blue while panning in, turning crisp black upon joining the line
         if (charEase >= 0.99) {
@@ -194,8 +194,8 @@ export default function NextIdeaSection() {
           )}
         </div>
 
-        {/* Stage 1: Rolling Headline with Alternating Vertical Letter Pans */}
-        <div className="relative z-10 w-full flex items-center justify-center overflow-hidden py-4 sm:py-6">
+        {/* Stage 1: Rolling Headline with Alternating Vertical Letter Pans (no clipping box) */}
+        <div className="relative z-10 w-full flex items-center justify-center overflow-visible py-4 sm:py-6">
           <h2
             ref={lineRef}
             className="font-extrabold text-black whitespace-nowrap will-change-transform flex items-baseline justify-center text-[clamp(1.42rem,5.7vw,5.85rem)] leading-[1.12]"
