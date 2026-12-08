@@ -114,7 +114,22 @@ function createRoundedTriangleBodyGeometry() {
   return geo;
 }
 
-const FUNNY_ACTIONS = ['peek-wave', 'belly-jiggle', 'spin-peek', 'happy-bounce'];
+const TWO_PI = Math.PI * 2;
+const FUNNY_ACTIONS = [
+  'spin',
+  'shocked',
+  'flip',
+  'backflip',
+  'barrel-roll',
+  'belly-jiggle',
+  'happy-bounce',
+  'curious-tilt',
+  'sneeze',
+];
+
+function normalizeAnglePi(angle) {
+  return (((angle + Math.PI) % TWO_PI) + TWO_PI) % TWO_PI - Math.PI;
+}
 
 function pickRandomFunnyAction(excludeAction = '') {
   const pool = FUNNY_ACTIONS.filter((a) => a !== excludeAction);
@@ -123,26 +138,66 @@ function pickRandomFunnyAction(excludeAction = '') {
 
 function computeFunnyActionPose(actionName, actionT, actionDur) {
   const ap = Math.max(0, Math.min(1, actionT / Math.max(0.1, actionDur)));
-  // Smooth bell envelope (0 -> 1 -> 0) ensures zero angle/scale snaps at action transitions
   const env = Math.sin(ap * Math.PI);
+  const smooth = (x) => {
+    const c = Math.max(0, Math.min(1, x));
+    return c * c * (3 - 2 * c);
+  };
+
   let squashY = 1.0;
   let liftY = 0;
-  const rotX = 0;
+  let rotX = 0;
   let rotY = 0;
   let rotZ = 0;
+  let leftEye = null;
   let rightEye = null;
   let mouthOpen = 0;
-  let pawWave = false;
+  let fullTurnAxis = null;
 
   switch (actionName) {
-    case 'peek-wave': {
-      rotZ = 0.20 * env;
-      rotY = -0.18 * env;
-      pawWave = true;
-      if (ap > 0.25 && ap < 0.75) {
-        const winkC = Math.sin(((ap - 0.25) / 0.50) * Math.PI);
-        rightEye = Math.max(0.16, 1 - winkC * 0.84);
-      }
+    case 'spin': {
+      fullTurnAxis = 'y';
+      const spinP = smooth((ap - 0.08) / 0.80);
+      rotY = spinP * TWO_PI;
+      liftY = Math.sin(spinP * Math.PI) * 0.09;
+      squashY = 1 + Math.sin(spinP * Math.PI) * 0.08;
+      break;
+    }
+    case 'shocked': {
+      const pop = ap < 0.25 ? smooth(ap / 0.25) : 1 - smooth((ap - 0.55) / 0.45);
+      const shockEnv = Math.max(0, pop);
+      const hop = ap < 0.35 ? Math.sin((ap / 0.35) * Math.PI) : 0;
+      liftY = hop * 0.11;
+      squashY = 1 + shockEnv * 0.14 - hop * 0.04;
+      rotX = -0.22 * shockEnv;
+      rotZ = Math.sin(ap * Math.PI * 3) * 0.06 * shockEnv;
+      leftEye = 1 + 0.30 * shockEnv;
+      rightEye = 1 + 0.30 * shockEnv;
+      mouthOpen = 0.94 * shockEnv;
+      break;
+    }
+    case 'flip': {
+      fullTurnAxis = 'x';
+      const fp = smooth((ap - 0.10) / 0.76);
+      rotX = fp * TWO_PI;
+      liftY = Math.sin(fp * Math.PI) * 0.22;
+      squashY = ap > 0.84 ? 1 - Math.sin(((ap - 0.84) / 0.16) * Math.PI) * 0.14 : 1 + Math.sin(fp * Math.PI) * 0.06;
+      break;
+    }
+    case 'backflip': {
+      fullTurnAxis = 'x';
+      const fp = smooth((ap - 0.10) / 0.76);
+      rotX = -fp * TWO_PI;
+      liftY = Math.sin(fp * Math.PI) * 0.24;
+      squashY = ap > 0.84 ? 1 - Math.sin(((ap - 0.84) / 0.16) * Math.PI) * 0.14 : 1 + Math.sin(fp * Math.PI) * 0.06;
+      break;
+    }
+    case 'barrel-roll': {
+      fullTurnAxis = 'z';
+      const rp = smooth((ap - 0.12) / 0.76);
+      rotZ = rp * TWO_PI;
+      liftY = Math.sin(rp * Math.PI) * 0.20;
+      squashY = ap > 0.86 ? 1 - Math.sin(((ap - 0.86) / 0.14) * Math.PI) * 0.12 : 1.04;
       break;
     }
     case 'belly-jiggle': {
@@ -151,26 +206,52 @@ function computeFunnyActionPose(actionName, actionT, actionDur) {
       mouthOpen = env * 0.78;
       break;
     }
-    case 'spin-peek': {
-      rotY = Math.sin(ap * Math.PI * 2) * 0.44 * env;
-      rotZ = Math.sin(ap * Math.PI * 2) * 0.12 * env;
-      squashY = 1 + Math.abs(Math.sin(ap * Math.PI * 2)) * 0.06 * env;
+    case 'happy-bounce': {
+      liftY = Math.abs(Math.sin(ap * Math.PI * 2)) * 0.09 * env;
+      squashY = 1 - 0.09 * Math.cos(ap * Math.PI * 4) * env;
+      rotZ = Math.sin(ap * Math.PI * 2) * 0.14 * env;
       break;
     }
-    case 'happy-bounce': {
-      liftY = Math.abs(Math.sin(ap * Math.PI * 2)) * 0.08 * env;
-      squashY = 1 - 0.08 * Math.cos(ap * Math.PI * 4) * env;
-      rotZ = Math.sin(ap * Math.PI * 2) * 0.14 * env;
+    case 'curious-tilt': {
+      rotZ = 0.24 * env;
+      rotY = Math.sin(ap * Math.PI * 2) * 0.34 * env;
+      leftEye = 1 + 0.18 * env;
+      rightEye = 1 - 0.38 * env;
+      break;
+    }
+    case 'sneeze': {
+      if (ap < 0.48) {
+        const p = smooth(ap / 0.48);
+        rotX = -0.22 * p;
+        squashY = 1 + 0.10 * p;
+        leftEye = 1 - 0.65 * p;
+        rightEye = 1 - 0.65 * p;
+      } else if (ap < 0.70) {
+        const p = (ap - 0.48) / 0.22;
+        const burst = Math.sin(p * Math.PI);
+        rotX = 0.28 * burst;
+        liftY = 0.08 * burst;
+        squashY = 1 - 0.16 * burst;
+        leftEye = 0.32;
+        rightEye = 0.32;
+        mouthOpen = 0.55 * burst;
+      } else {
+        const p = (ap - 0.70) / 0.30;
+        const shake = Math.sin(p * Math.PI * 3) * (1 - p);
+        rotZ = 0.14 * shake;
+        leftEye = 0.32 + 0.68 * smooth(p);
+        rightEye = 0.32 + 0.68 * smooth(p);
+      }
       break;
     }
     default:
       break;
   }
 
-  return { squashY, liftY, rotX, rotY, rotZ, rightEye, mouthOpen, pawWave, ap };
+  return { squashY, liftY, rotX, rotY, rotZ, leftEye, rightEye, mouthOpen, fullTurnAxis };
 }
 
-function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleepChange, govBehaviorRef = null }) {
+function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleepChange, govBehaviorRef = null, wakeSignalRef = null }) {
   const rootRef = useRef(null);
   const leftEyeOpenRef = useRef(null);
   const rightEyeOpenRef = useRef(null);
@@ -181,11 +262,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
   const isWhite = variant === 'white';
 
   const animState = useRef({
-    phase: 'wave', // 'wave' | 'awake' | 'yawn' | 'sleep'
+    phase: isWhite ? 'awake' : 'wave', // 'wave' once on entry/close -> 'awake' -> 'yawn' -> 'sleep' (until tapped)
     phaseTime: 0,
     warmedFrames: 0,
     awakeDuration: 42.0, // 3.0s wave + 42.0s awake = yawns at 45s after entry
-    sleepDuration: 7.5,
     nextBlinkTime: 1.0,
     blinkProgress: -1,
     blinkMode: 'both',
@@ -193,6 +273,8 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     hopEnergy: 0,
     prevHovered: false,
     reportedSleeping: false,
+    lastWakeSignal: 0,
+    prevFullTurnAxis: null,
     idleAction: null,
     idleActionTime: 0,
     idleActionDur: 1.85,
@@ -293,52 +375,49 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     }
     s.phaseTime += delta;
 
-    // Hover immediately wakes Dot with a cheerful hop & wink
-    if (isHovered && !s.prevHovered) {
-      s.hopEnergy = 1.0;
+    // Only user tap wakes a snoozing/yawning Dot — hovering never wakes it on its own
+    const currentWakeSig = wakeSignalRef?.current ?? 0;
+    if (currentWakeSig !== s.lastWakeSignal) {
+      s.lastWakeSignal = currentWakeSig;
       if (s.phase === 'yawn' || s.phase === 'sleep') {
         s.phase = 'awake';
         s.phaseTime = 0;
-        s.awakeDuration = 40.0;
+        s.awakeDuration = 42.0;
+        s.hopEnergy = 1.0;
+        s.blinkProgress = 0;
+        s.blinkMode = 'double-both';
+        s.nextBlinkTime = t + 1.4;
       }
+    }
+
+    // Gentle hover bounce ONLY when already awake (does not wake sleeping Dot)
+    if (isHovered && !s.prevHovered && s.phase === 'awake') {
+      s.hopEnergy = 1.0;
       s.blinkProgress = 0;
       s.blinkMode = s.blinkCount % 2 === 0 ? 'wink-right' : 'wink-left';
       s.blinkCount += 1;
     }
     s.prevHovered = isHovered;
 
-    // Continuous phase transitions: wave (3.0s) -> awake (42.0s => yawn at 45s) -> yawn (3.2s) -> sleep (7.5s) -> awake
+    // Lifecycle: wave once (3.0s) -> awake (42.0s) -> yawn (3.2s) -> sleep continuously until tapped
     const gb = govBehaviorRef?.current;
-    const isGovActive = Boolean(gb && gb.blend > 0.12);
+    const isGovActive = Boolean(gb && gb.blend > 0.12) && s.phase !== 'sleep' && s.phase !== 'yawn';
 
     const WAVE_DURATION = 3.0;
     const YAWN_DURATION = 3.2;
-    if (isGovActive) {
-      if (s.phase === 'yawn' || s.phase === 'sleep') {
-        s.phase = 'awake';
-        s.phaseTime = 0;
-        s.awakeDuration = 42.0;
-      }
-    } else if (s.phase === 'wave' && s.phaseTime >= WAVE_DURATION) {
+    if (s.phase === 'wave' && s.phaseTime >= WAVE_DURATION) {
       s.phase = 'awake';
       s.phaseTime = 0;
       s.nextBlinkTime = t + 0.8;
-    } else if (s.phase === 'awake' && !isHovered && s.phaseTime >= s.awakeDuration) {
+    } else if (!isGovActive && s.phase === 'awake' && !isHovered && s.phaseTime >= s.awakeDuration) {
       s.phase = 'yawn';
       s.phaseTime = 0;
+      s.idleAction = null;
       s.blinkProgress = -1;
     } else if (s.phase === 'yawn' && s.phaseTime >= YAWN_DURATION) {
-      // Flow directly from yawn into continuous snooze with zero gap
+      // Flow directly from yawn into continuous snooze until tapped by user
       s.phase = 'sleep';
       s.phaseTime = 0;
-      s.sleepDuration = 7.0 + Math.random() * 2.0;
-    } else if (s.phase === 'sleep' && s.phaseTime >= s.sleepDuration) {
-      s.phase = 'awake';
-      s.phaseTime = 0;
-      s.awakeDuration = 38.0 + Math.random() * 7.0;
-      s.blinkProgress = 0;
-      s.blinkMode = 'double-both';
-      s.nextBlinkTime = t + 1.4;
     }
 
     // Show Zzz as soon as Dot finishes exhaling into snooze (last 25% of yawn) and throughout sleep
@@ -360,10 +439,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     let actionRotX = 0;
     let actionRotY = 0;
     let actionRotZ = 0;
+    let actionLeftEye = null;
     let actionRightEye = null;
     let actionMouthOpen = 0;
-    let actionPawWave = false;
-    let actionAp = 0;
+    let fullTurnAxis = null;
     let hasActiveAction = false;
 
     if (isGovActive && gb) {
@@ -380,10 +459,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         actionRotX = pose.rotX;
         actionRotY = pose.rotY;
         actionRotZ = pose.rotZ;
+        actionLeftEye = pose.leftEye;
         actionRightEye = pose.rightEye;
         actionMouthOpen = pose.mouthOpen;
-        actionPawWave = pose.pawWave;
-        actionAp = pose.ap;
+        fullTurnAxis = pose.fullTurnAxis;
       }
     } else if (s.phase === 'awake') {
       if (s.idleAction === null) {
@@ -392,7 +471,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
           s.idleAction = pickRandomFunnyAction(s.lastIdleAction);
           s.lastIdleAction = s.idleAction;
           s.idleActionTime = 0;
-          s.idleActionDur = 1.75 + Math.random() * 0.35;
+          s.idleActionDur = 1.65 + Math.random() * 0.35;
         }
       } else {
         s.idleActionTime += delta;
@@ -407,10 +486,10 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
           actionRotX = pose.rotX;
           actionRotY = pose.rotY;
           actionRotZ = pose.rotZ;
+          actionLeftEye = pose.leftEye;
           actionRightEye = pose.rightEye;
           actionMouthOpen = pose.mouthOpen;
-          actionPawWave = pose.pawWave;
-          actionAp = pose.ap;
+          fullTurnAxis = pose.fullTurnAxis;
         }
       }
     } else {
@@ -479,6 +558,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
     }
 
     if (leftEyeOpenRef.current && rightEyeOpenRef.current) {
+      if (actionLeftEye !== null) leftSquash = actionLeftEye;
       if (actionRightEye !== null) rightSquash = actionRightEye;
       const leftWidthBoost = 1 + (1 - leftSquash) * 0.22;
       const rightWidthBoost = 1 + (1 - rightSquash) * 0.22;
@@ -558,19 +638,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         let targetRotZ = 0.2;
         let targetScale = 0.001;
 
-        if (actionPawWave) {
-          const smooth = (x) => x * x * (3 - 2 * x);
-          const emerge = actionAp < 0.22 ? smooth(actionAp / 0.22) : actionAp > 0.78 ? smooth((1 - actionAp) / 0.22) : 1;
-          const waveAngle = actionAp * Math.PI * 4;
-          const swing = Math.sin(waveAngle) * emerge;
-          targetX = THREE.MathUtils.lerp(-0.46, -0.82, emerge) - swing * 0.04;
-          targetY = THREE.MathUtils.lerp(-0.18, 0.08, emerge);
-          targetZ = THREE.MathUtils.lerp(-0.18, 0.28, emerge);
-          targetRotX = -0.12 * emerge;
-          targetRotY = 0.2 * emerge;
-          targetRotZ = 0.46 * emerge + swing * 0.42;
-          targetScale = Math.max(0.001, emerge * 1.32);
-        } else if (s.phase === 'yawn') {
+        if (s.phase === 'yawn') {
           const yp = yawnProgress;
           const cover = yp < 0.22 ? yp / 0.22 : yp > 0.78 ? Math.max(0, (1 - yp) / 0.22) : 1;
           const smoothCover = Math.sin(cover * Math.PI * 0.5);
@@ -584,7 +652,7 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
           targetScale = Math.max(0.001, Math.min(1.26, smoothCover * 1.32));
         }
 
-        const lerpRate = actionPawWave ? 18 : s.phase === 'yawn' ? 12 : 14;
+        const lerpRate = s.phase === 'yawn' ? 12 : 14;
         pawGroupRef.current.position.x = THREE.MathUtils.damp(pawGroupRef.current.position.x, targetX, lerpRate, delta);
         pawGroupRef.current.position.y = THREE.MathUtils.damp(pawGroupRef.current.position.y, targetY, lerpRate, delta);
         pawGroupRef.current.position.z = THREE.MathUtils.damp(pawGroupRef.current.position.z, targetZ, lerpRate, delta);
@@ -652,10 +720,30 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
         targetRotZ = -0.09 + Math.sin(t * 0.9) * 0.025;
       }
 
-      const rotRate = hasActiveAction ? 8 : 6;
-      rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, targetRotY, rotRate, delta);
-      rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, targetRotX, rotRate, delta);
-      rootRef.current.rotation.z = THREE.MathUtils.damp(rootRef.current.rotation.z, targetRotZ, rotRate, delta);
+      // Unwrap completed 360-degree turn cleanly to [-PI, PI] so exit transition never winds backwards
+      if (s.prevFullTurnAxis && s.prevFullTurnAxis !== fullTurnAxis) {
+        if (s.prevFullTurnAxis === 'x') rootRef.current.rotation.x = normalizeAnglePi(rootRef.current.rotation.x);
+        if (s.prevFullTurnAxis === 'y') rootRef.current.rotation.y = normalizeAnglePi(rootRef.current.rotation.y);
+        if (s.prevFullTurnAxis === 'z') rootRef.current.rotation.z = normalizeAnglePi(rootRef.current.rotation.z);
+      }
+      s.prevFullTurnAxis = fullTurnAxis;
+
+      const rotRate = hasActiveAction ? 10 : 6;
+      if (fullTurnAxis === 'y') {
+        rootRef.current.rotation.y = targetRotY;
+      } else {
+        rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, targetRotY, rotRate, delta);
+      }
+      if (fullTurnAxis === 'x') {
+        rootRef.current.rotation.x = targetRotX;
+      } else {
+        rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, targetRotX, rotRate, delta);
+      }
+      if (fullTurnAxis === 'z') {
+        rootRef.current.rotation.z = targetRotZ;
+      } else {
+        rootRef.current.rotation.z = THREE.MathUtils.damp(rootRef.current.rotation.z, targetRotZ, rotRate, delta);
+      }
     }
 
     if (eyesGroupRef.current) {
@@ -729,9 +817,20 @@ function PlushTriangleDotMesh({ isHovered, pointerRef, variant = 'blue', onSleep
 /**
  * Reusable 3D Plush Rounded-Triangle Dot Canvas with generous framing (zero edge clipping)
  */
-export function DotCharacter3DCanvas({ variant = 'blue', isHovered = false, govBehaviorRef = null }) {
+export function DotCharacter3DCanvas({
+  variant = 'blue',
+  isHovered = false,
+  govBehaviorRef = null,
+  wakeSignalRef = null,
+  onSleepStateChange = null,
+}) {
   const pointerRef = useRef({ x: 0, y: 0 });
   const [isSleeping, setIsSleeping] = useState(false);
+
+  const handleSleepChange = (sleeping) => {
+    setIsSleeping(sleeping);
+    onSleepStateChange?.(sleeping);
+  };
 
   useEffect(() => {
     const handlePointerMove = (e) => {
@@ -769,7 +868,14 @@ export function DotCharacter3DCanvas({ variant = 'blue', isHovered = false, govB
           <directionalLight position={[2.8, 4.2, 4.2]} intensity={2.15} color="#ffffff" />
           <directionalLight position={[-3.2, 1.8, -2.2]} intensity={1.35} color="#60a5fa" />
           <pointLight position={[0.4, 1.1, 3.6]} intensity={1.1} color="#ffffff" />
-          <PlushTriangleDotMesh isHovered={isHovered} pointerRef={pointerRef} variant={variant} onSleepChange={setIsSleeping} govBehaviorRef={govBehaviorRef} />
+          <PlushTriangleDotMesh
+            isHovered={isHovered}
+            pointerRef={pointerRef}
+            variant={variant}
+            onSleepChange={handleSleepChange}
+            govBehaviorRef={govBehaviorRef}
+            wakeSignalRef={wakeSignalRef}
+          />
         </Canvas>
       </Suspense>
     </div>
@@ -784,16 +890,35 @@ const GOV_ROUTE = [2, 1, 0, 1]; // V -> O -> G -> O -> V
  */
 export default function DotCharacterButton({ onClick }) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isSleeping, setIsSleeping] = useState(false);
   const asideRef = useRef(null);
+  const isSleepingRef = useRef(false);
+  const wakeSignalRef = useRef(0);
   const govBehaviorRef = useRef({
     blend: 0,
     isHopping: false,
     hopT: 0,
     funnyAction: pickRandomFunnyAction(),
     actionT: 0,
-    actionDur: 1.85,
+    actionDur: 1.75,
     dir: -1,
   });
+
+  const handleSleepStateChange = (sleeping) => {
+    isSleepingRef.current = sleeping;
+    setIsSleeping(sleeping);
+  };
+
+  const handleDotClick = (e) => {
+    if (isSleepingRef.current) {
+      e.preventDefault();
+      wakeSignalRef.current += 1;
+      isSleepingRef.current = false;
+      setIsSleeping(false);
+      return;
+    }
+    onClick?.(e);
+  };
 
   useLayoutEffect(() => {
     const el = asideRef.current;
@@ -834,7 +959,7 @@ export default function DotCharacterButton({ onClick }) {
       let govY = restY;
 
       const govEl = document.getElementById('gov-wordmark-canvas');
-      if (govEl && !reducedMotion) {
+      if (govEl && !reducedMotion && !isSleepingRef.current) {
         const rect = govEl.getBoundingClientRect();
         if (rect.width > 40 && rect.top < winH * 0.85 && rect.bottom > 10) {
           nearGov = true;
@@ -938,11 +1063,11 @@ export default function DotCharacterButton({ onClick }) {
     >
       <motion.button
         type="button"
-        onClick={onClick}
+        onClick={handleDotClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        title="Chat with Dot"
-        aria-label="Open Chat with Dot AI"
+        title={isSleeping ? 'Tap to wake Dot' : 'Chat with Dot'}
+        aria-label={isSleeping ? 'Tap to wake sleeping Dot AI' : 'Open Chat with Dot AI'}
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 14 }}
@@ -951,7 +1076,13 @@ export default function DotCharacterButton({ onClick }) {
         className="group relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 cursor-pointer pointer-events-auto select-none focus:outline-none bg-transparent"
       >
         <div className="relative w-24 h-24 sm:w-28 sm:h-28 pointer-events-none">
-          <DotCharacter3DCanvas variant="blue" isHovered={isHovered} govBehaviorRef={govBehaviorRef} />
+          <DotCharacter3DCanvas
+            variant="blue"
+            isHovered={isHovered}
+            govBehaviorRef={govBehaviorRef}
+            wakeSignalRef={wakeSignalRef}
+            onSleepStateChange={handleSleepStateChange}
+          />
         </div>
       </motion.button>
     </aside>
