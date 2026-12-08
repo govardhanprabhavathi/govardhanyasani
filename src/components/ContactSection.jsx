@@ -202,17 +202,8 @@ export default function ContactSection() {
             <LiveISTClock />
           </div>
 
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-3 gap-y-1 text-center sm:text-right">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end text-center sm:text-right">
             <span>© {new Date().getFullYear()} Govardhan Yasani. All rights reserved.</span>
-            <span className="text-zinc-600" aria-hidden="true">•</span>
-            <a
-              href="https://www.pixcross.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-zinc-400 hover:text-white transition-colors"
-            >
-              Made by Pixcross
-            </a>
           </div>
         </div>
 
