@@ -140,7 +140,7 @@ export default function AsciiFacePortrait() {
     let fontStr = '';
     let lastDrawTime = -100;
     let rafId = null;
-    let isVisible = true;
+    let isVisible = false;
     let loadedImg = null;
 
     const rebuild = () => {
@@ -233,13 +233,14 @@ export default function AsciiFacePortrait() {
     img.onload = () => {
       loadedImg = img;
       rebuild();
+      renderFrame(performance.now());
       startLoop();
     };
     img.src = asciiRefUrl;
 
     const resizeObserver = new ResizeObserver(() => {
       rebuild();
-      if (reducedMotion && loadedImg) {
+      if (loadedImg) {
         renderFrame(performance.now());
       }
     });
@@ -247,10 +248,15 @@ export default function AsciiFacePortrait() {
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
-        if (isVisible) startLoop();
+        isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible) {
+          startLoop();
+        } else if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
       },
-      { threshold: 0.02 }
+      { rootMargin: '260px 0px', threshold: 0.01 }
     );
     intersectionObserver.observe(canvas);
 

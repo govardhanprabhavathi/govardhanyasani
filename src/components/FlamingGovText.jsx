@@ -251,7 +251,7 @@ export default function FlamingGovText() {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = null;
-    let isVisible = true;
+    let isVisible = false;
     const startTime = performance.now();
     let targetPtrX = 0.5;
     let targetPtrY = 0.5;
@@ -325,7 +325,6 @@ export default function FlamingGovText() {
       });
     }
     drawFrame(performance.now());
-    startLoop();
 
     const resizeObserver = new ResizeObserver(() => {
       syncTextureAndSize();
@@ -335,7 +334,7 @@ export default function FlamingGovText() {
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
+        isVisible = entries[0]?.isIntersecting ?? false;
         if (isVisible) {
           drawFrame(performance.now());
           startLoop();
@@ -344,7 +343,7 @@ export default function FlamingGovText() {
           rafId = null;
         }
       },
-      { rootMargin: '180px 0px', threshold: 0.01 }
+      { rootMargin: '250px 0px', threshold: 0.01 }
     );
     intersectionObserver.observe(container);
 

@@ -954,8 +954,27 @@ export default function DotCharacterButton({ onClick }) {
     let lastStepIndex = 0;
     let prevTime = performance.now();
     let rafId = null;
+    let lastTransform = '';
+
+    const setAsideTransform = (x, y, s) => {
+      if (!asideRef.current) return;
+      const next = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+      if (next !== lastTransform) {
+        lastTransform = next;
+        asideRef.current.style.transformOrigin = 'center 70%';
+        asideRef.current.style.transform = next;
+      }
+    };
+
+    const scheduleStep = () => {
+      if (rafId === null) {
+        prevTime = performance.now();
+        rafId = requestAnimationFrame(updatePosition);
+      }
+    };
 
     const updatePosition = (now) => {
+      rafId = null;
       const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
       prevTime = now;
 
@@ -1019,18 +1038,15 @@ export default function DotCharacterButton({ onClick }) {
             const eased = hp * hp * (3 - 2 * hp);
             currentFrac = fromFrac + (toFrac - fromFrac) * eased;
             currentTopFrac = fromTop + (toTop - fromTop) * eased;
-            // Little small cute bounce between G, O, V
             hopLiftPx = Math.sin(hp * Math.PI) * 12;
             gb.isHopping = true;
             gb.hopT = hp;
             gb.dir = toFrac >= fromFrac ? 1 : -1;
           }
 
-          // Clamp strictly within painted G..V horizontal bounds so Dot never crosses outside GOV
           const clampedFrac = Math.max(spots.gx, Math.min(spots.vx, currentFrac));
           const letterTopY = rect.top + rect.height * currentTopFrac;
           govX = rect.left + rect.width * clampedFrac - btnSize * 0.5;
-          // 0.69 places the 3D plush base snugly right atop the G/O/V top stroke
           govY = letterTopY - btnSize * 0.69 - hopLiftPx;
         }
       }
@@ -1053,17 +1069,25 @@ export default function DotCharacterButton({ onClick }) {
       const curY = restY + (govY - restY) * smoothBlend - flightArc;
       const curScale = 1 - smoothBlend * 0.24;
 
-      if (asideRef.current) {
-        asideRef.current.style.transformOrigin = 'center 70%';
-        asideRef.current.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) scale(${curScale.toFixed(3)})`;
-      }
+      setAsideTransform(curX, curY, curScale);
 
-      rafId = requestAnimationFrame(updatePosition);
+      // Keep high-FPS loop active ONLY while jumping/blending on GOV; sleep until scroll/resize otherwise
+      if (nearGov || blend > 0) {
+        rafId = requestAnimationFrame(updatePosition);
+      }
     };
 
-    rafId = requestAnimationFrame(updatePosition);
+    const handleScrollOrResize = () => {
+      scheduleStep();
+    };
+
+    scheduleStep();
+    window.addEventListener('scroll', handleScrollOrResize, { passive: true });
+    window.addEventListener('resize', handleScrollOrResize, { passive: true });
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScrollOrResize);
+      window.removeEventListener('resize', handleScrollOrResize);
     };
   }, []);
 

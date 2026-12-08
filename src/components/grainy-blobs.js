@@ -361,7 +361,7 @@ export function mountGrainyBlobs(
     "(prefers-reduced-motion: reduce)"
   ).matches;
   let rafId = null;
-  let isVisible = true;
+  let isVisible = false;
   const startTime = performance.now();
   let targetPtrX = 0.5;
   let targetPtrY = 0.5;
@@ -461,7 +461,6 @@ export function mountGrainyBlobs(
   };
   syncSize();
   drawFrame(performance.now());
-  startLoop();
   const resizeObserver = new ResizeObserver(() => {
     syncSize();
     drawFrame(performance.now());
@@ -469,7 +468,7 @@ export function mountGrainyBlobs(
   resizeObserver.observe(canvas);
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
-      isVisible = entries[0]?.isIntersecting ?? true;
+      isVisible = entries[0]?.isIntersecting ?? false;
       if (isVisible) {
         drawFrame(performance.now());
         startLoop();
@@ -478,7 +477,7 @@ export function mountGrainyBlobs(
         rafId = null;
       }
     },
-    { rootMargin: "200px 0px", threshold: 0.01 }
+    { rootMargin: "250px 0px", threshold: 0.01 }
   );
   intersectionObserver.observe(container);
   const handleContextLost = (e) => {

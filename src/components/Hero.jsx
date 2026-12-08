@@ -1,29 +1,42 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import HeroMob from '../Hero_Mob.png';
 import HeroDeskW from '../Hero_Desk_W.png';
 import HeroDeskUW from '../Hero_Desk_UW.png';
-import RollingTicker from './RollingTicker';
 
 /**
  * Editorial Monochrome Hero Section
  * 
  * - Pure continuous document scroll (No sticky sliding overlay)
  * - Responsive Background Photography (Mob, Wide Desktop, Ultrawide)
- * - Fixed Stationary 1-Unit Double Grid Lines (Slowly fades out as scroll starts)
- * - Top Rolling Blue Container with White Marquee Text
+ * - Slows/pauses ambient CSS waves automatically when scrolled offscreen
  */
 export default function Hero({ isRevealed }) {
+  const sectionRef = useRef(null);
+  const [isInView, setIsInView] = useState(true);
   const { scrollY } = useScroll();
 
-  // Grid lines fade out smoothly on scroll start (0px -> 220px)
-  const gridOpacity = useTransform(scrollY, [0, 220], [1, 0]);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Background image slight fade on scroll
   const bgOpacity = useTransform(scrollY, [0, 450], [1, 0.3]);
 
   return (
-    <section className="relative w-full h-screen h-[100dvh] overflow-hidden bg-black select-none font-inter text-white flex items-center justify-center">
+    <section
+      ref={sectionRef}
+      className={`relative w-full h-screen h-[100dvh] overflow-hidden bg-black select-none font-inter text-white flex items-center justify-center ${
+        isInView ? '' : 'hero-offscreen'
+      }`}
+    >
       
       {/* 1. Responsive Background Photography with Dedicated GPU Layer */}
       <motion.div 

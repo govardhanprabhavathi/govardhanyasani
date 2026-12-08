@@ -152,7 +152,7 @@ export default function GitHubParticleSection() {
     let particles = [];
     let stars = [];
     let rafId = null;
-    let isVisible = true;
+    let isVisible = false;
     const startTime = performance.now();
 
     const pointer = {
@@ -430,17 +430,17 @@ export default function GitHubParticleSection() {
     };
 
     rebuild();
-    startLoop();
+    renderFrame(performance.now());
 
     const resizeObserver = new ResizeObserver(() => {
       rebuild();
-      if (reducedMotion) renderFrame(performance.now());
+      renderFrame(performance.now());
     });
     resizeObserver.observe(canvas);
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
+        isVisible = entries[0]?.isIntersecting ?? false;
         if (isVisible) {
           startLoop();
         } else if (rafId !== null) {
@@ -448,7 +448,7 @@ export default function GitHubParticleSection() {
           rafId = null;
         }
       },
-      { rootMargin: '180px 0px', threshold: 0.01 }
+      { rootMargin: '260px 0px', threshold: 0.01 }
     );
     intersectionObserver.observe(container);
 

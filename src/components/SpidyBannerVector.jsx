@@ -39,7 +39,7 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
     let mouseY = -9999;
     let isHovered = false;
     const shockwaves = [];
-    let animationFrameId;
+    let animationFrameId = null;
 
     const updatePointer = (clientX, clientY) => {
       if (!canvas) return;
@@ -95,7 +95,7 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
       }
     };
 
-    container.addEventListener('pointermove', handlePointerMove);
+    container.addEventListener('pointermove', handlePointerMove, { passive: true });
     container.addEventListener('pointerleave', handlePointerLeave);
     container.addEventListener('pointerdown', handlePointerDown);
     container.addEventListener('touchmove', handleTouchMove, { passive: true });
@@ -103,6 +103,8 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
     container.addEventListener('touchend', handlePointerLeave);
 
     let cachedWidth = 0;
+    let isInView = false;
+
     const updateSize = () => {
       const rect = container.getBoundingClientRect();
       if (rect.width > 0 && rect.width !== cachedWidth) {
@@ -110,6 +112,12 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(rect.width * dpr);
         canvas.height = Math.floor(rect.width * (baseH / baseW) * dpr);
+      }
+    };
+
+    const startRenderLoop = () => {
+      if (animationFrameId === null && isInView) {
+        animationFrameId = requestAnimationFrame(render);
       }
     };
 
@@ -143,6 +151,8 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
         // Path batching containers for high-performance single-pass rendering
         const blackPath = new Path2D();
         const redPath = new Path2D();
+
+        let anyActive = isHovered || shockwaves.length > 0;
 
         // Calculate all 1692 boxes with wave indentation
         for (let i = 0; i < boxes.length; i++) {
@@ -181,6 +191,11 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
           }
 
           box.intensity += (targetIntensity - box.intensity) * 0.065;
+          if (box.intensity > 0.002) {
+            anyActive = true;
+          } else {
+            box.intensity = 0;
+          }
 
           const pushScale = 1.0 - box.intensity * 0.42;
           const w = baseSize * pushScale;
@@ -200,17 +215,50 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
         // Render red spider emblem boxes in 1 draw call
         ctx.fillStyle = '#FF1515';
         ctx.fill(redPath);
-      }
 
-      animationFrameId = requestAnimationFrame(render);
+        if (isInView && anyActive) {
+          animationFrameId = requestAnimationFrame(render);
+        } else {
+          animationFrameId = null;
+        }
+      } else {
+        animationFrameId = null;
+      }
     };
 
-    // Immediate frame 0 render
+    const wakeInteractive = () => {
+      startRenderLoop();
+    };
+    container.addEventListener('pointerenter', wakeInteractive, { passive: true });
+    container.addEventListener('pointermove', wakeInteractive, { passive: true });
+    container.addEventListener('pointerdown', wakeInteractive);
+    container.addEventListener('touchstart', wakeInteractive, { passive: true });
+
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        isInView = Boolean(entry?.isIntersecting);
+        if (isInView) {
+          render(performance.now());
+        } else if (animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+      },
+      { rootMargin: '200px 0px', threshold: 0.01 }
+    );
+    intersectionObserver.observe(container);
+
+    // Immediate crisp frame 0 render
     render(performance.now());
 
     return () => {
       resizeObserver.disconnect();
+      intersectionObserver.disconnect();
       if (container) {
+        container.removeEventListener('pointerenter', wakeInteractive);
+        container.removeEventListener('pointermove', wakeInteractive);
+        container.removeEventListener('pointerdown', wakeInteractive);
+        container.removeEventListener('touchstart', wakeInteractive);
         container.removeEventListener('pointermove', handlePointerMove);
         container.removeEventListener('pointerleave', handlePointerLeave);
         container.removeEventListener('pointerdown', handlePointerDown);
@@ -218,7 +266,7 @@ export default function SpidyBannerVector({ className = "w-full h-auto block sel
         container.removeEventListener('touchstart', handleTouchStart);
         container.removeEventListener('touchend', handlePointerLeave);
       }
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
     };
   }, []);
 

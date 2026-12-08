@@ -2,20 +2,28 @@ import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import Preloader from './components/Preloader';
 import Hero from './components/Hero';
 import StatementSection from './components/StatementSection';
-import AudioSynthesizerSection from './components/AudioSynthesizerSection';
-import ProjectsBentoSection from './components/ProjectsBentoSection';
 import FloatingHeaderName from './components/FloatingHeaderName';
 import RollingTicker from './components/RollingTicker';
-import VoiceChatWidget from './components/VoiceChatWidget';
-import SkillsCapsulesSection from './components/SkillsCapsulesSection';
-import GitHubParticleSection from './components/GitHubParticleSection';
-import NextIdeaSection from './components/NextIdeaSection';
-import BlueRiseSection from './components/BlueRiseSection';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
+const loadAudioSynthesizer = () => import('./components/AudioSynthesizerSection');
 const loadProjectRoom3D = () => import('./components/ProjectRoom3D/ProjectRoom3D');
+const loadProjectsBento = () => import('./components/ProjectsBentoSection');
+const loadSkillsCapsules = () => import('./components/SkillsCapsulesSection');
+const loadGitHubParticle = () => import('./components/GitHubParticleSection');
+const loadNextIdea = () => import('./components/NextIdeaSection');
+const loadBlueRise = () => import('./components/BlueRiseSection');
+const loadVoiceChatWidget = () => import('./components/VoiceChatWidget');
+
+const AudioSynthesizerSection = lazy(loadAudioSynthesizer);
 const ProjectRoom3D = lazy(loadProjectRoom3D);
+const ProjectsBentoSection = lazy(loadProjectsBento);
+const SkillsCapsulesSection = lazy(loadSkillsCapsules);
+const GitHubParticleSection = lazy(loadGitHubParticle);
+const NextIdeaSection = lazy(loadNextIdea);
+const BlueRiseSection = lazy(loadBlueRise);
+const VoiceChatWidget = lazy(loadVoiceChatWidget);
 
 export default function App() {
   const [preloaderKey, setPreloaderKey] = useState(0);
@@ -106,21 +114,37 @@ export default function App() {
     };
   }, [isPreloaderActive, isHeroRevealed]);
 
-  // Defer 3D Room chunk download & WebGL initialization until after Dot's entrance wave (~3.8s) or when scrolling near #3d-room
+  // Defer below-the-fold chunks & 3D Room WebGL initialization so Preloader & Hero render instantaneously
   useEffect(() => {
-    if (isPreloaderActive || !isHeroRevealed || canMount3D) return;
+    if (isPreloaderActive || !isHeroRevealed) return;
 
     let cancelled = false;
-    const start3D = () => {
+    const warmChunks = () => {
       if (cancelled) return;
+      loadVoiceChatWidget();
+      loadAudioSynthesizer();
+      loadProjectsBento();
+      loadSkillsCapsules();
+      loadGitHubParticle();
+      loadNextIdea();
+      loadBlueRise();
+    };
+
+    const idleId =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(warmChunks, { timeout: 1400 })
+        : setTimeout(warmChunks, 600);
+
+    const start3D = () => {
+      if (cancelled || canMount3D) return;
       loadProjectRoom3D();
       setCanMount3D(true);
     };
 
-    const timerId = setTimeout(start3D, 3400);
+    const timerId = setTimeout(start3D, 3200);
 
     const handleScroll = () => {
-      if (window.scrollY > window.innerHeight * 0.6) {
+      if (window.scrollY > window.innerHeight * 0.5) {
         start3D();
       }
     };
@@ -128,6 +152,11 @@ export default function App() {
 
     return () => {
       cancelled = true;
+      if (typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      } else {
+        clearTimeout(idleId);
+      }
       clearTimeout(timerId);
       window.removeEventListener('scroll', handleScroll);
     };
@@ -176,8 +205,10 @@ export default function App() {
         <StatementSection />
 
         {/* 3. Audio Workstation (My Vibe / Music Console Section) */}
-        <section className="relative z-30 w-full bg-black flex flex-col items-center justify-center pt-16 sm:pt-24 pb-16 sm:pb-24">
-          <AudioSynthesizerSection />
+        <section className="cv-auto relative z-30 w-full bg-black flex flex-col items-center justify-center pt-16 sm:pt-24 pb-16 sm:pb-24">
+          <Suspense fallback={<div className="w-full h-[380px]" />}>
+            <AudioSynthesizerSection />
+          </Suspense>
         </section>
 
         {/* 4. Interactive 3D Project Room: Built So Far */}
@@ -191,28 +222,44 @@ export default function App() {
 
         {/* 5. Bento Grid Projects & Contact Showcase */}
         <div className="cv-auto">
-          <ProjectsBentoSection />
+          <Suspense fallback={<div className="w-full min-h-[700px] bg-black" />}>
+            <ProjectsBentoSection />
+          </Suspense>
         </div>
 
         {/* 6. Technical Stack & Skills Capsules (Powering the Build) */}
         <div className="cv-auto">
-          <SkillsCapsulesSection />
+          <Suspense fallback={<div className="w-full min-h-[420px] bg-black" />}>
+            <SkillsCapsulesSection />
+          </Suspense>
         </div>
 
         {/* 7. Interactive Particle-Morph GitHub Logo + Wine Glass Transition */}
         <div className="cv-auto">
-          <GitHubParticleSection />
+          <Suspense fallback={<div className="w-full min-h-[560px] bg-black" />}>
+            <GitHubParticleSection />
+          </Suspense>
         </div>
 
         {/* 8. White Section: Rolling Pan-Up/Down Headline & Next Element */}
-        <NextIdeaSection />
+        <Suspense fallback={<div className="w-full h-[245vh] bg-white" />}>
+          <NextIdeaSection />
+        </Suspense>
 
         {/* 9. Rising Blue U-Shape Blending into Black Footer Section */}
-        <BlueRiseSection />
+        <div className="cv-auto">
+          <Suspense fallback={<div className="w-full min-h-[760px] bg-black" />}>
+            <BlueRiseSection />
+          </Suspense>
+        </div>
       </main>
 
       {/* Floating Voice & Chat AI Agent (Dot) */}
-      <VoiceChatWidget isRevealed={isHeroRevealed} />
+      {isHeroRevealed && (
+        <Suspense fallback={null}>
+          <VoiceChatWidget isRevealed={isHeroRevealed} />
+        </Suspense>
+      )}
 
       {/* Vercel Web Analytics & Speed Insights */}
       <Analytics />

@@ -239,7 +239,7 @@ export default function ProjectsBentoSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-20px' }}
             transition={{ duration: 0.35, delay: 0.3 }}
-            className="col-span-2 bg-[#0e0e12]/95 backdrop-blur-md text-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 md:p-6 border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-all duration-300"
+            className="col-span-2 bg-[#0e0e12]/95 text-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 md:p-6 border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 shadow-[0_8px_32px_rgba(0,0,0,0.6)] hover:border-white/20 transition-colors duration-300"
           >
             <div className="flex items-center gap-3 sm:gap-4 md:gap-5 w-full sm:w-auto">
               {/* Clean Edge-to-Edge Pixcross Artwork Container */}
@@ -248,7 +248,8 @@ export default function ProjectsBentoSection() {
                   src={pixcrossImg}
                   alt="Pixcross Design Studio"
                   className="w-full h-full object-cover select-none pointer-events-none block"
-                  loading="eager"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
 

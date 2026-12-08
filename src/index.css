@@ -101,11 +101,15 @@ html {
 .black-orb {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.75) 35%, rgba(0, 0, 0, 0.35) 65%, rgba(0, 0, 0, 0.08) 85%, transparent 100%);
-  filter: blur(16px);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.72) 32%, rgba(0, 0, 0, 0.34) 60%, rgba(0, 0, 0, 0.08) 82%, transparent 100%);
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
+  will-change: transform;
   pointer-events: none;
+}
+
+.hero-offscreen .black-orb {
+  animation-play-state: paused !important;
 }
 
 /* Mobile: Sized for full coverage */
@@ -165,8 +169,7 @@ html {
 /* Desktop & Laptop (>= 768px): Reduced height, lower position, gentle fade strength */
 @media (min-width: 768px) {
   .black-orb {
-    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.55) 35%, rgba(0, 0, 0, 0.2) 65%, rgba(0, 0, 0, 0.04) 85%, transparent 100%);
-    filter: blur(14px);
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.54) 34%, rgba(0, 0, 0, 0.20) 62%, rgba(0, 0, 0, 0.04) 84%, transparent 100%);
     opacity: 0.85;
   }
   
