@@ -33,7 +33,7 @@ export default function App() {
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
   const [isHeaderDocked, setIsHeaderDocked] = useState(false);
   const [canMount3D, setCanMount3D] = useState(false);
-  const [showBlueAsciiMode, setShowBlueAsciiMode] = useState(true);
+  const [showBlueAsciiMode, setShowBlueAsciiMode] = useState(false);
 
   const handleHeroReveal = useCallback(() => {
     setIsHeroRevealed(true);
