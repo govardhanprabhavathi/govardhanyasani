@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, Copy, Check } from 'lucide-react';
-import { FLOATING_MONOCHROME_ICONS } from './MonochromeTechIcons';
-import { GOVARDHAN_PROFILE } from '../data/govardhanProfile';
+import { FLOATING_MONOCHROME_ICONS } from '../ui/MonochromeTechIcons';
+import { GOVARDHAN_PROFILE } from '../../data/govardhanProfile';
 
 const HEADLINE_TEXT = 'The Next Idea Could Start Here';
 const CHARS = HEADLINE_TEXT.split('');

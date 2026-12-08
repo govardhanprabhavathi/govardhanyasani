@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import HeroMob from '../Hero_Mob.png';
-import HeroDeskW from '../Hero_Desk_W.png';
-import HeroDeskUW from '../Hero_Desk_UW.png';
-import RollingTicker from './RollingTicker';
+import HeroMob from '../../assets/hero/Hero_Mob.png';
+import HeroDeskW from '../../assets/hero/Hero_Desk_W.png';
+import HeroDeskUW from '../../assets/hero/Hero_Desk_UW.png';
+import RollingTicker from '../layout/RollingTicker';
 
 /**
  * Editorial Monochrome Hero Section

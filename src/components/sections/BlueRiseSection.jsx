@@ -1,34 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { MapPin } from 'lucide-react';
-import FlamingGovText from './FlamingGovText';
-import AsciiFacePortrait from './AsciiFacePortrait';
-
-function LiveISTClock() {
-  const [currentTime, setCurrentTime] = useState('');
-
-  useEffect(() => {
-    const updateTime = () => {
-      try {
-        const now = new Date();
-        const formatter = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: true,
-        });
-        setCurrentTime(`${formatter.format(now)} IST`);
-      } catch {
-        setCurrentTime('IST');
-      }
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return <span>{currentTime || 'IST'}</span>;
-}
+import FlamingGovText from '../ui/FlamingGovText';
+import AsciiFacePortrait from '../ui/AsciiFacePortrait';
+import LiveISTClock from '../ui/LiveISTClock';
 
 export default function BlueRiseSection() {
   return (

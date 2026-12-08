@@ -10,8 +10,8 @@ import {
   RotateCcw,
   Key
 } from 'lucide-react';
-import { useVoiceAgent } from '../hooks/useVoiceAgent';
-import { getActiveGeminiKey, saveGeminiKey } from '../services/aiAgentService';
+import { useVoiceAgent } from '../../hooks/useVoiceAgent';
+import { getActiveGeminiKey, saveGeminiKey } from '../../services/aiAgentService';
 import ChatGPTVoiceMode from './ChatGPTVoiceMode';
 
 const loadDotCharacterButton = () => import('./DotCharacterButton');

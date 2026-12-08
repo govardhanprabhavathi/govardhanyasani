@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import songFile from '../Amma Loser.mpeg';
-import musicGif from '../music.gif';
+import songFile from '../../assets/media/Amma Loser.mpeg';
+import musicGif from '../../assets/media/music.gif';
 
 /**
  * Editorial Audio Workstation

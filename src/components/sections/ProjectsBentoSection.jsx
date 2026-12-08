@@ -1,8 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import pixcrossImg from '../pixcrossImg.jpg';
-import SpidyBannerVector from './SpidyBannerVector';
-import GrainyBlobs from './GrainyBlobs';
+import pixcrossImg from '../../assets/projects/pixcrossImg.jpg';
+import SpidyBannerVector from '../ui/SpidyBannerVector';
+import GrainyBlobs from '../ui/GrainyBlobs';
 import { Play, Download } from 'lucide-react';
 
 // Custom SVG Icons

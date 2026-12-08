@@ -4,19 +4,19 @@ import { Text, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import ProjectDisplay from './ProjectDisplay';
 
-import desk1 from '../../deskproject1.png';
-import desk2 from '../../deskproject2.png';
-import desk3 from '../../deskproject3.png';
-import desk4 from '../../deskproject4.png';
-import desk5 from '../../deskproject5.png';
-import desk6 from '../../deskproject6.png';
+import desk1 from '../../assets/projects/deskproject1.png';
+import desk2 from '../../assets/projects/deskproject2.png';
+import desk3 from '../../assets/projects/deskproject3.png';
+import desk4 from '../../assets/projects/deskproject4.png';
+import desk5 from '../../assets/projects/deskproject5.png';
+import desk6 from '../../assets/projects/deskproject6.png';
 
-import mob1 from '../../mobproject1.png';
-import mob2 from '../../mobproject2.png';
-import mob3 from '../../mobproject3.png';
-import mob4 from '../../mobproject4.png';
-import mob5 from '../../mobproject5.png';
-import mob6 from '../../mobproject6.png';
+import mob1 from '../../assets/projects/mobproject1.png';
+import mob2 from '../../assets/projects/mobproject2.png';
+import mob3 from '../../assets/projects/mobproject3.png';
+import mob4 from '../../assets/projects/mobproject4.png';
+import mob5 from '../../assets/projects/mobproject5.png';
+import mob6 from '../../assets/projects/mobproject6.png';
 
 export const PROJECTS_DATA = [
   {

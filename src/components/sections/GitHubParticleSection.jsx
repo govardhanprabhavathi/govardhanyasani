@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import skillsSecBottomImg from '../SkillsSecBottom.png';
+import skillsSecBottomImg from '../../assets/projects/SkillsSecBottom.png';
 
 // Change this hex/RGB color later to restyle all GitHub logo particles
 const PARTICLE_COLOR = '#ffffff';

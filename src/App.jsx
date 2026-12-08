@@ -1,21 +1,21 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
-import Preloader from './components/Preloader';
-import Hero from './components/Hero';
-import StatementSection from './components/StatementSection';
-import FloatingHeaderName from './components/FloatingHeaderName';
-import RollingTicker from './components/RollingTicker';
+import Preloader from './components/layout/Preloader';
+import Hero from './components/sections/Hero';
+import StatementSection from './components/sections/StatementSection';
+import FloatingHeaderName from './components/layout/FloatingHeaderName';
+import RollingTicker from './components/layout/RollingTicker';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
-const loadAudioSynthesizer = () => import('./components/AudioSynthesizerSection');
+const loadAudioSynthesizer = () => import('./components/sections/AudioSynthesizerSection');
 const loadProjectRoom3D = () => import('./components/ProjectRoom3D/ProjectRoom3D');
-const loadProjectsBento = () => import('./components/ProjectsBentoSection');
-const loadSkillsCapsules = () => import('./components/SkillsCapsulesSection');
-const loadGitHubParticle = () => import('./components/GitHubParticleSection');
-const loadNextIdea = () => import('./components/NextIdeaSection');
-const loadBlueRise = () => import('./components/BlueRiseSection');
-const loadSilverHound = () => import('./components/SilverHoundSection');
-const loadVoiceChatWidget = () => import('./components/VoiceChatWidget');
+const loadProjectsBento = () => import('./components/sections/ProjectsBentoSection');
+const loadSkillsCapsules = () => import('./components/sections/SkillsCapsulesSection');
+const loadGitHubParticle = () => import('./components/sections/GitHubParticleSection');
+const loadNextIdea = () => import('./components/sections/NextIdeaSection');
+const loadBlueRise = () => import('./components/sections/BlueRiseSection');
+const loadSilverHound = () => import('./components/sections/SilverHoundSection');
+const loadVoiceChatWidget = () => import('./components/voice/VoiceChatWidget');
 
 const AudioSynthesizerSection = lazy(loadAudioSynthesizer);
 const ProjectRoom3D = lazy(loadProjectRoom3D);

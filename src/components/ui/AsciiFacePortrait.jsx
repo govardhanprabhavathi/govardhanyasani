@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import asciiRefUrl from '../../ASCII REF.jpeg';
+import asciiRefUrl from '../../assets/portrait/ASCII REF.jpeg';
 
 const GLYPH_TIERS = [
   ['.', ',', ':', '-', '~', '_'],

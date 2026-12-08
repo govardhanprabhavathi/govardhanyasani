@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import SPIDY_GRID from '../spidyGridData.json';
+import SPIDY_GRID from '../../assets/projects/spidyGridData.json';
 
 export default function SpidyBannerVector({ className = "w-full h-auto block select-none" }) {
   const canvasRef = useRef(null);
