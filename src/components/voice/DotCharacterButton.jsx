@@ -935,12 +935,8 @@ export default function DotCharacterButton({ onClick }) {
   useLayoutEffect(() => {
     const el = asideRef.current;
     if (!el) return;
-    const winW = window.innerWidth;
-    const winH = window.innerHeight;
-    const pad = winW >= 640 ? 16 : 8;
-    const btnSize = winW >= 640 ? 112 : 96;
     el.style.transformOrigin = 'center 70%';
-    el.style.transform = `translate3d(${winW - btnSize - pad}px, ${winH - btnSize - pad}px, 0) scale(1)`;
+    el.style.transform = 'none';
   }, []);
 
   useEffect(() => {
@@ -954,11 +950,13 @@ export default function DotCharacterButton({ onClick }) {
     let lastStepIndex = 0;
     let prevTime = performance.now();
     let rafId = null;
-    let lastTransform = '';
+    let lastTransform = 'none';
 
-    const setAsideTransform = (x, y, s) => {
+    const setAsideOffset = (dx, dy, s, isAtRest) => {
       if (!asideRef.current) return;
-      const next = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+      const next = isAtRest
+        ? 'none'
+        : `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
       if (next !== lastTransform) {
         lastTransform = next;
         asideRef.current.style.transformOrigin = 'center 70%';
@@ -973,10 +971,9 @@ export default function DotCharacterButton({ onClick }) {
       }
     };
 
-    const updatePosition = (now) => {
-      rafId = null;
-      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
-      prevTime = now;
+    const computeAndApply = (now, advanceClock) => {
+      const dt = advanceClock ? Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000)) : 0;
+      if (advanceClock) prevTime = now;
 
       const winW = window.innerWidth;
       const winH = window.innerHeight;
@@ -992,7 +989,7 @@ export default function DotCharacterButton({ onClick }) {
       const govEl = document.getElementById('gov-wordmark-canvas');
       if (govEl && !reducedMotion && (!govBehaviorRef.current.isResting || blend > 0.05)) {
         const rect = govEl.getBoundingClientRect();
-        if (rect.width > 40 && rect.top < winH * 0.85 && rect.bottom > 10) {
+        if (rect.width > 40 && rect.top < winH * 0.88 && rect.bottom > 16) {
           nearGov = true;
           let spots = { gx: 0.28, ox: 0.50, vx: 0.72, gTop: 0.16, oTop: 0.16, vTop: 0.16 };
           if (govEl.dataset.govSpots) {
@@ -1005,7 +1002,7 @@ export default function DotCharacterButton({ onClick }) {
 
           const letterFracs = [spots.gx, spots.ox, spots.vx];
           const topFracs = [spots.gTop ?? 0.16, spots.oTop ?? 0.16, spots.vTop ?? 0.16];
-          if (blend > 0.90 && !govBehaviorRef.current.isResting) {
+          if (advanceClock && blend > 0.90 && !govBehaviorRef.current.isResting) {
             seqTime += dt;
           }
 
@@ -1056,28 +1053,52 @@ export default function DotCharacterButton({ onClick }) {
         govBehaviorRef.current.isHopping = false;
       }
 
-      const targetBlend = nearGov ? 1 : 0;
-      const lerpSpeed = nearGov ? 4.0 : 4.8;
-      blend += (targetBlend - blend) * Math.min(1, dt * lerpSpeed);
-      if (Math.abs(targetBlend - blend) < 0.002) blend = targetBlend;
+      if (advanceClock) {
+        const targetBlend = nearGov ? 1 : 0;
+        const lerpSpeed = nearGov ? 8.5 : 10.0;
+        blend += (targetBlend - blend) * Math.min(1, dt * lerpSpeed);
+        if (Math.abs(targetBlend - blend) < 0.002) blend = targetBlend;
+      }
 
       govBehaviorRef.current.blend = blend;
 
-      const smoothBlend = blend * blend * (3 - 2 * blend);
-      const flightArc = blend > 0.01 && blend < 0.99 ? Math.sin(blend * Math.PI) * Math.min(36, winH * 0.045) : 0;
-      const curX = restX + (govX - restX) * smoothBlend;
-      const curY = restY + (govY - restY) * smoothBlend - flightArc;
-      const curScale = 1 - smoothBlend * 0.24;
+      const isAtRest = !nearGov && blend === 0;
+      if (isAtRest) {
+        setAsideOffset(0, 0, 1, true);
+      } else {
+        const smoothBlend = blend * blend * (3 - 2 * blend);
+        const flightArc = blend > 0.01 && blend < 0.99 ? Math.sin(blend * Math.PI) * Math.min(36, winH * 0.045) : 0;
+        const dx = (govX - restX) * smoothBlend;
+        const dy = (govY - restY) * smoothBlend - flightArc;
+        const curScale = 1 - smoothBlend * 0.24;
+        setAsideOffset(dx, dy, curScale, false);
+      }
 
-      setAsideTransform(curX, curY, curScale);
+      return nearGov || blend > 0;
+    };
 
-      // Keep high-FPS loop active ONLY while jumping/blending on GOV; sleep until scroll/resize otherwise
-      if (nearGov || blend > 0) {
+    const updatePosition = (now) => {
+      rafId = null;
+      const keepLooping = computeAndApply(now, true);
+      if (keepLooping) {
         rafId = requestAnimationFrame(updatePosition);
       }
     };
 
     const handleScrollOrResize = () => {
+      const govEl = document.getElementById('gov-wordmark-canvas');
+      const winH = window.innerHeight;
+      let shouldCheck = blend > 0;
+      if (!shouldCheck && govEl) {
+        const rect = govEl.getBoundingClientRect();
+        shouldCheck = rect.width > 40 && rect.top < winH * 0.88 && rect.bottom > 16;
+      }
+      if (!shouldCheck) return;
+
+      // Sync position immediately on scroll while active so Dot never lags behind fast scroll on GOV
+      if (blend > 0) {
+        computeAndApply(performance.now(), false);
+      }
       scheduleStep();
     };
 
@@ -1095,7 +1116,7 @@ export default function DotCharacterButton({ onClick }) {
     <aside
       ref={asideRef}
       aria-label="Dot AI Assistant"
-      className="fixed top-0 left-0 z-[9999] font-inter pointer-events-none will-change-transform"
+      className="fixed bottom-2 right-2 sm:bottom-4 sm:right-4 z-[9999] font-inter pointer-events-none"
     >
       <motion.button
         type="button"

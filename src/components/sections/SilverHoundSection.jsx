@@ -32,7 +32,7 @@ export default function SilverHoundSection() {
       </div>
 
       {/* Completely black footer container below the image */}
-      <footer className="relative z-20 w-full bg-black text-zinc-300 pt-3 pb-5 sm:pt-4 sm:pb-6 px-4 sm:px-8 md:px-12 lg:px-20 -mt-px">
+      <footer className="relative z-20 w-full bg-black text-zinc-300 pt-3 pb-5 sm:pt-4 sm:pb-6 px-4 sm:px-8 md:px-12 lg:px-20 -mt-1">
         <div className="w-full max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs font-mono">
           <div className="flex items-center gap-2">
             <MapPin className="w-3.5 h-3.5 text-[#0055FF]" />

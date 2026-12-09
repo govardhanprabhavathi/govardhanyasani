@@ -8,7 +8,7 @@ export default function BlueRiseSection() {
   return (
     <section
       id="blue-black-transition"
-      className="relative w-full bg-black text-white -mt-px z-30 select-none overflow-hidden font-inter flex flex-col justify-between pt-12 sm:pt-16 md:pt-20 pb-0"
+      className="relative w-full bg-black text-white -mt-2 sm:-mt-3 z-30 select-none overflow-hidden font-inter flex flex-col justify-between pt-12 sm:pt-16 md:pt-20 pb-0"
     >
       {/* 1. Giant Grainy Shimmer Blobs GOV Wordmark */}
       <div className="w-full flex flex-col items-center justify-center relative z-10 mb-8 sm:mb-12 md:mb-16">

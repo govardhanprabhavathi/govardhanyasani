@@ -255,7 +255,7 @@ export default function App() {
 
         {/* 9. Conditional Ending Section: Blue Rise + ASCII Portrait (ON) vs Silver Hound Film-Grain Portrait (OFF) */}
         {showBlueAsciiMode ? (
-          <div className="cv-auto">
+          <div className="relative z-30 bg-black">
             <Suspense fallback={<div className="w-full min-h-[760px] bg-black" />}>
               <BlueRiseSection />
             </Suspense>
