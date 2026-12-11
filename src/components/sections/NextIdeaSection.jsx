@@ -3,6 +3,7 @@ import { useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, Copy, Check } from 'lucide-react';
 import { FLOATING_MONOCHROME_ICONS } from '../ui/MonochromeTechIcons';
 import { GOVARDHAN_PROFILE } from '../../data/govardhanProfile';
+import PortfolioRatingBar from '../ui/PortfolioRatingBar';
 
 const HEADLINE_TEXT = 'The Next Idea Could Start Here';
 const CHARS = HEADLINE_TEXT.split('');
@@ -175,7 +176,7 @@ export default function NextIdeaSection({
       id="next-idea"
       className={`relative w-full ${showBlueAsciiMode ? 'h-[245vh]' : 'h-[155vh]'} bg-white text-black font-inter select-none -mt-1 sm:-mt-2 z-20`}
     >
-      <div className="sticky top-0 w-full h-screen h-[100dvh] flex flex-col items-center justify-center overflow-hidden px-2 sm:px-4">
+      <div className="sticky top-0 w-full h-screen h-[100dvh] flex flex-col items-center justify-center overflow-hidden px-2 sm:px-4 pt-16 sm:pt-20 md:pt-24">
         {/* Pure Monochrome Black Tool/Tech Logos Popping Across White Space (No Backgrounds) */}
         <div className="absolute inset-0 pointer-events-none z-0">
           {FLOATING_MONOCHROME_ICONS.map(
@@ -291,6 +292,9 @@ export default function NextIdeaSection({
                 />
               </button>
             </div>
+
+            {/* Interactive 5-Star Portfolio Rating positioned cleanly in the gap below links */}
+            <PortfolioRatingBar />
           </div>
         </div>
 

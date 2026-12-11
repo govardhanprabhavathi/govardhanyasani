@@ -35,4 +35,7 @@ lerna-debug.log*
 .DS_Store
 Thumbs.db
 
+# Local runtime data
+.local
+
 .vercel

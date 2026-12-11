@@ -7,7 +7,7 @@ export default function SilverHoundSection() {
   return (
     <section
       id="silver-hound-ending"
-      className="relative w-full bg-white text-black -mt-40 sm:-mt-48 md:-mt-52 z-30 select-none overflow-hidden font-inter flex flex-col items-center justify-end pt-0 pb-0"
+      className="relative w-full bg-white text-black -mt-14 sm:-mt-20 md:-mt-24 z-30 select-none overflow-hidden font-inter flex flex-col items-center justify-end pt-0 pb-0"
     >
       {/* Direct full-resolution image cleanly above the black footer with subtle bottom join fade */}
       <div className="relative w-full flex justify-center items-end">
