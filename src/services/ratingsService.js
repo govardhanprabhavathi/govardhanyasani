@@ -1,5 +1,5 @@
-const USER_VOTE_STORAGE_KEY = 'gov_portfolio_user_rating_v1';
-const LOCAL_STATS_STORAGE_KEY = 'gov_portfolio_rating_stats_v1';
+const USER_VOTE_STORAGE_KEY = 'gov_portfolio_user_rating_v2';
+const LOCAL_STATS_STORAGE_KEY = 'gov_portfolio_rating_stats_v2';
 
 const EMPTY_COUNTS = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 
@@ -40,6 +40,8 @@ function normalizeStats(raw, mode = 'local') {
 
 export function getSavedVisitorRating() {
   try {
+    localStorage.removeItem('gov_portfolio_user_rating_v1');
+    localStorage.removeItem('gov_portfolio_rating_stats_v1');
     const val = Number(localStorage.getItem(USER_VOTE_STORAGE_KEY));
     return Number.isInteger(val) && val >= 1 && val <= 5 ? val : null;
   } catch {
@@ -88,7 +90,7 @@ function applyRatingLocally(stats, rating, previousRating) {
 }
 
 export async function fetchPortfolioRatings() {
-  const userRating = getSavedVisitorRating();
+  let userRating = getSavedVisitorRating();
   const cachedLocal = readLocalStats();
 
   try {
@@ -97,6 +99,14 @@ export async function fetchPortfolioRatings() {
       const data = await res.json();
       if (data?.configured) {
         const synced = normalizeStats(data, data.mode || 'remote');
+        if (synced.total === 0 && userRating !== null) {
+          userRating = null;
+          try {
+            localStorage.removeItem(USER_VOTE_STORAGE_KEY);
+          } catch {
+            // ignore storage errors
+          }
+        }
         writeLocalStats(synced);
         return { stats: synced, userRating };
       }

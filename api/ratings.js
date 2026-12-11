@@ -1,8 +1,17 @@
-const RATINGS_HASH_KEY = 'portfolio:ratings:v1';
+const RATINGS_HASH_KEY = 'portfolio:ratings:v2';
 
 function getRedisConfig() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+  let url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+  let token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+
+  // Support custom-prefixed Vercel Marketplace Redis env vars (e.g. RATINGS_KV_REST_API_URL)
+  if (!url || !token) {
+    for (const [k, v] of Object.entries(process.env)) {
+      if (!url && k.endsWith('_REST_API_URL') && v) url = v;
+      if (!token && k.endsWith('_REST_API_TOKEN') && !k.includes('READ_ONLY') && v) token = v;
+    }
+  }
+
   if (!url || !token) return null;
   return { url: url.replace(/\/+$/, ''), token };
 }

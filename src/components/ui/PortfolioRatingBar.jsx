@@ -80,13 +80,28 @@ export default function PortfolioRatingBar() {
 
   useEffect(() => {
     let mounted = true;
-    fetchPortfolioRatings().then(({ stats: loadedStats, userRating: savedVote }) => {
-      if (!mounted) return;
-      if (loadedStats) setStats(loadedStats);
-      if (savedVote) setUserRating(savedVote);
-    });
+    const syncRatings = () => {
+      fetchPortfolioRatings().then(({ stats: loadedStats, userRating: savedVote }) => {
+        if (!mounted) return;
+        if (loadedStats) setStats(loadedStats);
+        setUserRating(savedVote ?? null);
+      });
+    };
+
+    syncRatings();
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        syncRatings();
+      }
+    };
+    window.addEventListener('focus', syncRatings);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
     return () => {
       mounted = false;
+      window.removeEventListener('focus', syncRatings);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, []);
 
